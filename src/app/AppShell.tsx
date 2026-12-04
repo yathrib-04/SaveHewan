@@ -1,0 +1,151 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, Cloud } from 'lucide-react';
+import { Btn, LangSwitch, Sheet, useToast } from '../components/ui.tsx';
+import { CheckinScreen } from '../features/checkin/Checkin.tsx';
+import { Finder } from '../features/help/Finder.tsx';
+import { Help } from '../features/help/Help.tsx';
+import { PeopleScreen } from '../features/help/People.tsx';
+import { Sos } from '../features/help/Sos.tsx';
+import { Hewan } from '../features/hewan/Hewan.tsx';
+import { Home } from '../features/home/Home.tsx';
+import { LearnGame } from '../features/learn/LearnGame.tsx';
+import { ProofScreen } from '../features/safe/Proof.tsx';
+import { SafeBox } from '../features/safe/SafeBox.tsx';
+import { ShareScreen } from '../features/safe/Share.tsx';
+import { StoryScreen } from '../features/safe/Story.tsx';
+import { InstantSos } from '../features/setup/InstantSos.tsx';
+import { fill, useLang } from '../lib/i18n/index.ts';
+import { NavContext, type Nav, type ScreenName } from './nav.ts';
+import { useSession } from './session.tsx';
+
+const IDLE_MS = 2 * 60 * 1000;
+
+export function AppShell({ onExit }: { onExit: () => void }) {
+  const { s, L } = useLang();
+  const session = useSession();
+  const toast = useToast();
+  const [screen, setScreen] = useState<ScreenName>('home');
+  const [hist, setHist] = useState<ScreenName[]>([]);
+  const [call, setCall] = useState<'991' | '7711' | null>(null);
+  const [consentBusy, setConsentBusy] = useState(false);
+  const [consentHidden, setConsentHidden] = useState<string | null>(null);
+  const backOverride = useRef<(() => boolean) | null>(null);
+  const hideSuspended = useRef(0);
+  const scroller = useRef<HTMLDivElement>(null);
+
+  const go = useCallback((next: ScreenName) => {
+    backOverride.current = null;
+    setHist((h) => [...h, screen].slice(-20));
+    setScreen(next);
+    setCall(null);
+    scroller.current?.scrollTo(0, 0);
+  }, [screen]);
+  const back = useCallback(() => {
+    if (backOverride.current?.()) return;
+    backOverride.current = null;
+    const c = [...hist];
+    let prev = c.pop() ?? 'home';
+    while (prev === 'sos') prev = c.pop() ?? 'home';
+    setHist(c);
+    setScreen(prev);
+    scroller.current?.scrollTo(0, 0);
+  }, [hist]);
+  const home = useCallback(() => { backOverride.current = null; setHist([]); setScreen('home'); }, []);
+
+  // Auto-lock: 2 minutes without a touch, or the moment the page is hidden.
+  useEffect(() => {
+    let t = setTimeout(onExit, IDLE_MS);
+    const bump = () => { clearTimeout(t); t = setTimeout(onExit, IDLE_MS); };
+    const onHide = () => { if (document.visibilityState === 'hidden' && Date.now() > hideSuspended.current) onExit(); };
+    const evs = ['pointerdown', 'keydown', 'touchstart', 'scroll', 'input'] as const;
+    evs.forEach((e) => window.addEventListener(e, bump, { passive: true, capture: true }));
+    document.addEventListener('visibilitychange', onHide);
+    return () => { clearTimeout(t); evs.forEach((e) => window.removeEventListener(e, bump, { capture: true })); document.removeEventListener('visibilitychange', onHide); };
+  }, [onExit]);
+
+  const nav: Nav = useMemo(() => ({
+    screen, go, back, home, exit: onExit,
+    openCall: (n) => setCall(n),
+    setBackOverride: (fn) => { backOverride.current = fn; },
+    suspendHideLock: () => { hideSuspended.current = Date.now() + 60_000; },
+  }), [screen, go, back, home, onExit]);
+
+  // The file picker returns focus: resume normal auto-lock shortly after.
+  useEffect(() => {
+    const f = () => { if (hideSuspended.current) setTimeout(() => { hideSuspended.current = 0; }, 1500); };
+    window.addEventListener('focus', f);
+    return () => window.removeEventListener('focus', f);
+  }, []);
+
+  const consent = session.consentFor && consentHidden !== session.consentFor.id ? session.consentFor : null;
+  const centreName = consent?.names[L] ?? '';
+
+  const answer = async (yes: boolean) => {
+    if (!consent) return;
+    setConsentBusy(true);
+    try {
+      await session.respondConsent(consent, yes);
+      if (yes && screen !== 'share') go('share');
+    } catch { toast(s.netError); } finally { setConsentBusy(false); }
+  };
+
+  const showBrand = screen === 'home';
+  return (
+    <NavContext.Provider value={nav}>
+      <div className="h-full flex flex-col bg-bg">
+        <header className="col flex-none h-[60px] flex items-center justify-between border-b border-[#ECE8E2] bg-bg">
+          {showBrand ? (
+            <div className="flex items-center gap-2.5 pl-1">
+              <div className="font-bold text-[18px] tracking-[-0.3px]">SaveHewan<span className="text-accent">.</span></div>
+              <LangSwitch />
+            </div>
+          ) : (
+            <button type="button" onClick={back} aria-label={s.back} className="h-11 px-2.5 bg-transparent border-0 text-[16px] font-medium flex items-center gap-1">
+              <ChevronLeft size={22} aria-hidden />{s.back}
+            </button>
+          )}
+          <button type="button" onClick={onExit} aria-label="Quick exit to weather" className="h-11 px-3.5 border border-line2 bg-white rounded-full flex items-center gap-1.5 text-[14px] font-semibold">
+            <Cloud size={18} strokeWidth={1.8} aria-hidden />{s.exit}
+          </button>
+        </header>
+        {session.profile === 'b' && import.meta.env.VITE_DEMO_HINTS === '1' && (
+          <div className="col flex-none py-1.5 bg-chip text-muted text-[11px]">Demo note (never shown to her): decoy opened, silent alert sent.</div>
+        )}
+        <main ref={scroller} className="flex-1 overflow-y-auto min-h-0 flex flex-col no-scrollbar">
+          {screen === 'home' && <Home />}
+          {screen === 'help' && <Help />}
+          {screen === 'sos' && <Sos />}
+          {screen === 'people' && <PeopleScreen />}
+          {screen === 'finder' && <Finder />}
+          {screen === 'hewan' && <Hewan />}
+          {screen === 'safe' && <SafeBox />}
+          {screen === 'story' && <StoryScreen />}
+          {screen === 'proof' && <ProofScreen />}
+          {screen === 'share' && <ShareScreen />}
+          {screen === 'checkin' && <CheckinScreen />}
+          {screen === 'learn' && <LearnGame inApp />}
+          {screen === 'setup' && <InstantSos />}
+        </main>
+
+        {call && (
+          <Sheet onClose={() => setCall(null)} closeLabel={s.cancel}>
+            <div className="text-[22px] font-bold leading-snug">{s.callWarnTitle}</div>
+            <div className="text-[16px] text-muted leading-normal">{s.callWarnBody}</div>
+            <a href={`tel:${call}`} onClick={() => setCall(null)} className="min-h-[60px] rounded-[18px] bg-ink text-white text-[18px] font-bold flex items-center justify-center no-underline">{s.callNow + call}</a>
+            <Btn variant="accent" onClick={() => { setCall(null); go('sos'); }}>{s.useAlert}</Btn>
+          </Sheet>
+        )}
+
+        {consent && !call && (
+          <Sheet onClose={() => setConsentHidden(consent.id)} closeLabel={s.cancel}>
+            <div className="text-[13px] text-muted">SaveHewan</div>
+            <div className="text-[22px] font-bold leading-snug">{fill(s.consentTitle, { c: centreName })}</div>
+            <div className="text-[15px] text-muted leading-normal">{s.consentBody}</div>
+            <Btn variant="dark" big disabled={consentBusy} onClick={() => answer(true)}>{s.allow}</Btn>
+            <Btn disabled={consentBusy} onClick={() => answer(false)}>{s.deny}</Btn>
+          </Sheet>
+        )}
+      </div>
+    </NavContext.Provider>
+  );
+}

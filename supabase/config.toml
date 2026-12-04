@@ -1,0 +1,12 @@
+# Minimal Supabase CLI config. Run `supabase init` first if you want the full default file,
+# then keep these settings.
+project_id = "savehewan"
+
+[auth]
+# Her side signs in anonymously (no account, no phone number).
+enable_anonymous_sign_ins = true
+
+[functions.ussd]
+# The USSD aggregator cannot send a Supabase JWT. Protect it with the aggregator's IP allow-list
+# / shared secret (USSD_SHARED_SECRET) when going live.
+verify_jwt = false
