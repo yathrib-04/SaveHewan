@@ -1,0 +1,49 @@
+// Safety timer on the server: start / ok / extend. The scheduled `checkin-tick` fires overdue timers.
+import { parseAlert } from '../_shared/alertInput.ts';
+import { seal } from '../_shared/sealed.ts';
+import { json, makeLimiter, preflight } from '../_shared/server.ts';
+import { adminClient, callerId, logEvent } from '../_shared/supa.ts';
+
+const limit = makeLimiter(30, 10 * 60 * 1000);
+const SECRET = Deno.env.get('CHECKIN_SECRET') ?? '';
+const MAX_MIN = 240;
+
+Deno.serve(async (req) => {
+  const pre = preflight(req); if (pre) return pre;
+  const uid = await callerId(req);
+  if (!uid) return json({ error: 'auth' }, 401);
+  if (!limit(uid)) return json({ error: 'rate' }, 429);
+  if (SECRET.length < 32) return json({ error: 'server not configured' }, 500);
+  const b = await req.json().catch(() => null) as Record<string, unknown> | null;
+  const db = adminClient();
+
+  if (b?.action === 'start') {
+    const minutes = Number(b.minutes);
+    if (![30, 60, 120].includes(minutes)) return json({ error: 'minutes' }, 400);
+    const a = parseAlert({ ...b, reason: 'timer' });
+    if (!a) return json({ error: 'invalid' }, 400);
+    const due = new Date(Date.now() + minutes * 60_000).toISOString();
+    const { data, error } = await db.from('checkins').insert({
+      device_id: uid, due_at: due, subcity: a.subcity, lang: a.lang,
+      contacts_encrypted_for_send: await seal(SECRET, a.contacts),
+    }).select('id, due_at').single();
+    if (error) return json({ error: 'db' }, 500);
+    await logEvent('timer_started', a.lang);
+    return json(data);
+  }
+  const id = typeof b?.id === 'string' ? b.id : '';
+  if (b?.action === 'ok') {
+    await db.from('checkins').delete().eq('id', id).eq('device_id', uid).eq('status', 'running');
+    await logEvent('timer_ok');
+    return json({ ok: true });
+  }
+  if (b?.action === 'extend') {
+    const { data: row } = await db.from('checkins').select('due_at, created_at').eq('id', id).eq('device_id', uid).eq('status', 'running').maybeSingle();
+    if (!row) return json({ error: 'not found' }, 404);
+    const next = new Date(new Date(row.due_at).getTime() + 30 * 60_000);
+    if (next.getTime() - new Date(row.created_at).getTime() > MAX_MIN * 60_000) return json({ error: 'too long' }, 400);
+    const { data } = await db.from('checkins').update({ due_at: next.toISOString() }).eq('id', id).eq('device_id', uid).select('due_at').single();
+    return json(data);
+  }
+  return json({ error: 'action' }, 400);
+});

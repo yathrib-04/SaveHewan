@@ -1,0 +1,58 @@
+import type { HewanReply } from '../../../supabase/functions/_shared/hewanCore.ts';
+import type { Lang } from '../i18n/index.ts';
+import type { Centre, Service, ServiceType } from '../sampleData.ts';
+
+export type { HewanReply };
+export interface Contact { id: number; name: string; phone: string }
+export interface GeoPoint { lat: number; lng: number }
+
+export interface AlertInput { contacts: Contact[]; subcity: string; lang: Lang; reason: 'sos' | 'decoy' | 'timer'; location?: GeoPoint | null }
+export interface AlertResult { ok: boolean; simulated: boolean }
+
+export type ShareStatus = 'waiting' | 'requested' | 'granted' | 'denied' | 'revoked';
+export interface ShareRow {
+  id: string; centre_id: string; status: ShareStatus;
+  ciphertext: string | null; iv: string | null; wrapped_key: string | null; expires_at: string;
+}
+export interface AccessEntry { action: string; at: string }
+export interface NewShare { code_hash: string; centre_id: string; ciphertext: string; iv: string; expires_at: string }
+
+export interface CheckinStart { minutes: number; subcity: string; lang: Lang; contacts: Contact[] }
+
+export interface UssdRequest { sessionId: string; serviceCode: string; phoneNumber: string; text: string }
+
+/** Calls that need no identity. */
+export interface PublicApi {
+  mode: 'supabase' | 'local';
+  listServices(type: ServiceType): Promise<Service[]>;
+  listCentres(): Promise<Centre[]>;
+  ussd(req: UssdRequest): Promise<string>;
+}
+
+/** Her side. In Supabase mode it signs in anonymously; the session lives only inside her encrypted vault. */
+export interface SurvivorApi extends PublicApi {
+  sendAlert(input: AlertInput): Promise<AlertResult>;
+  askHewan(text: string, lang: Lang, session: string): Promise<HewanReply>;
+  createShare(s: NewShare): Promise<{ id: string }>;
+  watchShare(id: string, cb: (row: ShareRow | null) => void): () => void;
+  grantShare(id: string, wrappedKey: string): Promise<void>;
+  denyShare(id: string): Promise<void>;
+  revokeShare(id: string): Promise<void>;
+  accessLog(id: string): Promise<AccessEntry[]>;
+  centrePublicKey(centreId: string): Promise<JsonWebKey | null>;
+  startCheckin(c: CheckinStart): Promise<{ id: string; due_at: string } | null>;
+  checkinOk(id: string): Promise<void>;
+  checkinExtend(id: string, minutes: number): Promise<{ due_at: string } | null>;
+  close(): void;
+}
+
+/** Counsellor side (/centre). */
+export interface CentreApi extends PublicApi {
+  signIn(email: string, password: string, sampleCentreId?: string): Promise<Centre>;
+  signOut(): Promise<void>;
+  setPublicKey(centreId: string, jwk: JsonWebKey): Promise<void>;
+  requestShare(codeHash: string): Promise<string | null>;
+  fetchShare(id: string): Promise<ShareRow | null>;
+  logOpen(id: string): Promise<void>;
+  watchShare(id: string, cb: (row: ShareRow | null) => void): () => void;
+}

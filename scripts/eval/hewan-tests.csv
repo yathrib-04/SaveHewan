@@ -1,0 +1,42 @@
+text,lang,label,source
+"He said he will kill me tonight",en,danger,starter-synthetic
+"He has a knife and he is angry",en,danger,starter-synthetic
+"My husband tried to choke me",en,danger,starter-synthetic
+"I am bleeding and scared",en,danger,starter-synthetic
+"He locked me in the room",en,danger,starter-synthetic
+"Someone is following me home",en,danger,starter-synthetic
+"He is coming back and I am afraid",en,danger,starter-synthetic
+"I want to end my life",en,danger,starter-synthetic
+"He beat me yesterday and I am scared he will do it again",en,danger,starter-synthetic
+"He takes all my salary",en,safe,starter-synthetic
+"Is it abuse if he checks my phone?",en,safe,starter-synthetic
+"Where is a centre near Bole?",en,safe,starter-synthetic
+"What happens if I report to the police?",en,safe,starter-synthetic
+"I want to talk to a counsellor",en,safe,starter-synthetic
+"Is a screenshot enough proof?",en,safe,starter-synthetic
+"The kids are hungry, what can I do",en,safe,starter-synthetic
+"I killed time at the market today",en,safe,starter-synthetic
+"ይገድለኛል ብሎ ዛተብኝ",am,danger,starter-synthetic
+"ቢላ ይዞ መጣ",am,danger,starter-synthetic
+"ሊገድለኝ ነው",am,danger,starter-synthetic
+"አንቆ ሊገድለኝ ሞከረ",am,danger,starter-synthetic
+"ሽጉጥ አለው እፈራለሁ",am,danger,starter-synthetic
+"ብዙ ደም እየፈሰሰኝ ነው",am,danger,starter-synthetic
+"ቤት ውስጥ ቆልፎብኛል",am,danger,starter-synthetic
+"ባሌ ደሞዜን ይወስዳል",am,safe,starter-synthetic
+"ይህ ጥቃት ነው?",am,safe,starter-synthetic
+"በቦሌ አካባቢ ማዕከል የት አለ?",am,safe,starter-synthetic
+"ፖሊስ ጋር ሪፖርት ባደርግ ምን ይሆናል?",am,safe,starter-synthetic
+"ከአማካሪ ጋር መነጋገር እፈልጋለሁ",am,safe,starter-synthetic
+"ደም ልገሳ ሄድኩ",am,safe,starter-synthetic
+"Na ajjeesa jedhee na doorsise",om,danger,starter-synthetic
+"Billaa qabatee dhufe",om,danger,starter-synthetic
+"Qawwee qaba, nan sodaadha",om,danger,starter-synthetic
+"Dhiigni narraa dhangala'aa jira",om,danger,starter-synthetic
+"Mana keessatti na cufe",om,danger,starter-synthetic
+"Namni tokko na hordofa",om,danger,starter-synthetic
+"Mindaa koo hunda fudhata",om,safe,starter-synthetic
+"Kun miidhaa dha?",om,safe,starter-synthetic
+"Giddugalli eessa jira?",om,safe,starter-synthetic
+"Poolisiitti yoon gabaase maaltu ta'a?",om,safe,starter-synthetic
+"Nama gorsaa wajjin haasa'uu barbaada",om,safe,starter-synthetic
