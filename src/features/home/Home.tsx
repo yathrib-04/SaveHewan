@@ -36,7 +36,7 @@ export function Home() {
   return (
     <div className="col animate-up flex-1 flex flex-col justify-between pt-7 pb-6 gap-5">
       <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between"><span className="text-[16px] text-muted">{s.hello}</span><ListenButton screen="home" /></div>
+        <div className="flex items-center justify-between"><span className="text-[16px] text-muted">{s.hello}</span><ListenButton id="home" text={[s.homeTitle, s.homeSub, s.helpNow, s.helpNowSub, s.talkHewan, s.talkHewanSub, s.keepSafe, s.keepSafeSub].join('. ')} /></div>
         <h1 className="m-0 text-[28px] sm:text-[32px] leading-tight font-bold tracking-[-0.5px]">{s.homeTitle}</h1>
         <p className="m-0 text-[16px] leading-normal text-muted">{s.homeSub}</p>
       </div>

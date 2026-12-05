@@ -97,7 +97,7 @@ export function CheckinScreen() {
   return (
     <div className="col animate-up flex-1 py-6 flex flex-col justify-between gap-4">
       <div className="flex flex-col gap-3">
-        <div className="flex items-start justify-between gap-3"><h2 className="m-0 text-[28px] font-bold leading-tight">{s.ciTitle}</h2><ListenButton screen="checkin" /></div>
+        <div className="flex items-start justify-between gap-3"><h2 className="m-0 text-[28px] font-bold leading-tight">{s.ciTitle}</h2><ListenButton id="checkin" text={`${s.ciTitle} ${s.ciSub}`} /></div>
         <p className="m-0 text-[16px] text-muted leading-normal">{s.ciSub}</p>
         <div className="grid grid-cols-3 gap-2.5 mt-1.5">
           {[30, 60, 120].map((m) => <Option key={m} on={mins === m} onClick={() => setMins(m)} className="min-h-[72px] text-center text-[18px] font-bold px-1">{m} {s.min}</Option>)}

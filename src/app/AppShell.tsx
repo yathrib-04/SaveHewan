@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, Cloud } from 'lucide-react';
-import { Btn, LangSwitch, Sheet, useToast } from '../components/ui.tsx';
+import { Btn, LangSwitch, Sheet, stopAudio, useToast } from '../components/ui.tsx';
 import { CheckinScreen } from '../features/checkin/Checkin.tsx';
 import { Finder } from '../features/help/Finder.tsx';
 import { Help } from '../features/help/Help.tsx';
@@ -52,6 +52,9 @@ export function AppShell({ onExit }: { onExit: () => void }) {
     scroller.current?.scrollTo(0, 0);
   }, [hist]);
   const home = useCallback(() => { backOverride.current = null; setHist([]); setScreen('home'); }, []);
+
+  // Navigating away stops any Listen playback.
+  useEffect(() => stopAudio, [screen]);
 
   // Auto-lock: 2 minutes without a touch, or the moment the page is hidden.
   useEffect(() => {

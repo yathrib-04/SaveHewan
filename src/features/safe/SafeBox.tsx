@@ -19,7 +19,7 @@ export function SafeBox() {
   const { story, proofs } = useSession();
   return (
     <div className="col animate-up py-6 flex flex-col gap-3">
-      <div className="flex items-start justify-between gap-3"><h2 className="m-0 text-[28px] font-bold">{s.safeTitle}</h2><ListenButton screen="safe" /></div>
+      <div className="flex items-start justify-between gap-3"><h2 className="m-0 text-[28px] font-bold">{s.safeTitle}</h2><ListenButton id="safe" text={[s.safeTitle, s.safeSub, s.myStory, s.proof, s.shareOnce, s.shareOnceSub].join('. ')} /></div>
       <p className="m-0 mb-1.5 text-[16px] text-muted leading-normal">{s.safeSub}</p>
       <Row icon={FileText} title={s.myStory} sub={story ? s.storySaved : s.storyEmpty} onClick={() => go('story')} />
       <Row icon={Camera} title={s.proof} sub={proofs.length ? proofs.length + s.proofN : s.proofEmpty} onClick={() => go('proof')} />

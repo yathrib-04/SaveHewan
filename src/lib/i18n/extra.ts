@@ -65,7 +65,12 @@ export const EXTRA = {
     "Kun waan si qunnameef nan gadda. Dogoggora kee miti. Yoo dandeesse, battalumatti Giddugala Tajaajila Tokkoo (One-Stop Centre) dhaqi: yaaliiwwan tokko tokkoo fi walitti qabiinsi ragaa yeroo dhiyootti yoo ta'e caalaatti hojjetu. Itti aansee maal akka ta'u ati murteessita. Yaalii argachuun gabaasuu qabda jechuu miti. (Hogganaan fayyaa keenya deebii kana ni mirkaneessa.)",
   ],
   suSaving: ['Locking…', 'እየተቆለፈ ነው…', 'Cufamaa jira…'],
-  audioSoon: ['Audio for this screen is coming soon.', 'የዚህ ገጽ ድምፅ በቅርቡ ይመጣል።', 'Sagaleen fuula kanaa dhiheenyatti ni dhufa.'],
+  // REVIEW: native speaker
+  audioSoon: ['Audio for this language is coming soon.', 'ለዚህ ቋንቋ ድምፅ በቅርቡ ይመጣል።', 'Sagaleen afaan kanaatiif dhiheenyatti ni dhufa.'],
+  // REVIEW: native speaker
+  listen: ['Listen', 'አዳምጪ', 'Dhaggeeffadhu'],
+  // REVIEW: native speaker
+  stopListen: ['Stop', 'አቁሚ', 'Dhaabi'],
   netError: ['Could not connect. Try again, or call 991 or 7711.', 'መገናኘት አልተቻለም። እንደገና ሞክሪ፣ ወይም 991 ወይም 7711 ደውዪ።', 'Walqunnamuun hin danda\'amne. Irra deebi\'ii yaali, ykn 991 ykn 7711 bilbili.'],
   preciseLoc: ['Send my exact location with alerts', 'ከማንቂያዎች ጋር ትክክለኛ ቦታዬን ላክ', 'Akeekkachiisa wajjin bakka koo sirrii ergi'],
   preciseLocSub: ['Off: only your sub-city is sent.', 'ጠፍቷል፦ የሚላከው ክፍለ ከተማሽ ብቻ ነው።', 'Cufaa: kan ergamu kutaa magaalaa kee qofa.'],
