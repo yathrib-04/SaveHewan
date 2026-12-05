@@ -42,7 +42,7 @@ export function Weather({ onUnlock, onReset }: { onUnlock: (u: Unlocked) => void
   };
 
   return (
-    <main className="min-h-full bg-sky text-slate col py-[22px] flex flex-col gap-4">
+    <div className="min-h-full bg-sky text-slate col py-[22px] flex flex-col gap-4">
       <form className="flex gap-2 items-center" onSubmit={(e) => { e.preventDefault(); void search(); }} role="search">
         <input
           aria-label="Search city" value={q} placeholder="Search city" autoComplete="off" autoCorrect="off" spellCheck={false}
@@ -56,7 +56,7 @@ export function Weather({ onUnlock, onReset }: { onUnlock: (u: Unlocked) => void
       {notFound && <div className="text-[14px] text-slate2">No city found. Try Addis Ababa, Hawassa, Adama, Bahir Dar or Dire Dawa.</div>}
 
       <div className="flex flex-col items-center gap-0.5 pt-3.5 pb-1.5">
-        <h1 className="m-0 text-[20px] font-semibold">{city[0]}</h1>
+        <div className="text-[20px] font-semibold">{city[0]}</div>
         <div className="text-[88px] font-light leading-none tracking-[-3px]">{city[1]}°</div>
         <div className="text-[17px] text-[#3E4C59]">{city[2]}</div>
         <div className="text-[14px] text-slate2">H {city[3]}° · L {city[4]}°</div>
@@ -107,6 +107,6 @@ export function Weather({ onUnlock, onReset }: { onUnlock: (u: Unlocked) => void
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }

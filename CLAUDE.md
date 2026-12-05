@@ -20,7 +20,6 @@ node scripts/gen-seed.ts         # REQUIRED after editing src/lib/sampleData.ts 
 
 - "Found another Vite dev process" means an old `vite` is still alive, often one suspended with Ctrl+Z (state `T` in `ps`). Stop dev servers with Ctrl+C.
 - Browser end-to-end checks: build, then `npx vite preview --port 5191 --strictPort`, then drive it with `playwright-core` from a scratchpad (`executablePath: '/usr/bin/google-chrome'`, 375×667). Use `vite preview`, not a second `vite dev`: the dev server holds a per-project lock. For offline tests: wait for `navigator.serviceWorker.ready`, reload, then `context.setOffline(true)`.
-- Screenshots for design review: with the preview running, `node scripts/screens.ts` writes 375 and 1440 px PNGs to `docs/screens/`.
 - Type-check Edge Functions (Deno is not installed globally): `cd supabase/functions && npx -y deno@latest check --no-lock */index.ts`. `--no-lock` keeps `deno.lock` unchanged.
 
 ## Two backends, one interface
@@ -63,12 +62,6 @@ Edge Functions cannot import from `src/`, so shared logic lives in `supabase/fun
 - **Offline** (`src/lib/offline.ts`): `useOnline()` and `smsHref()`. Offline, the silent alert offers a prepared `sms:` link (with the "stays in sent messages" warning). Share and the safety timer say "Needs internet". Nothing sensitive is queued. Workbox has no `runtimeCaching`: API responses are never cached.
 - **Insights data flow**: `logEvent(event, lang, {subcity, abuse_type})` → a trigger on `events` (migration 3) adds to the monthly `insight_counts` counter and blanks both fields on the event row. Sources: her opt-in story count (`count-story` function) and USSD story reports. Access requires a row in `insight_partners`.
 - **Demo flag**: `DEMO` (`src/lib/demo.ts`) is true only with `?demo=1` in the URL. It shows judge hints, the counsellor link and "mark all levels done". Never show demo hints without it.
-
-## Design system
-
-- Build screens from `src/components/ui.tsx`: ActionCard, IconTile, Chip, QuizOption, BottomBar, ScreenHead/Title (the screen's h1), Notice, Sheet and the ListenButton pill. Use `ico()` for icons (size 22, stroke 1.75) and `field` for inputs. Don't hand-roll card or button styles.
-- Use the tokens in `src/index.css`. Small accent text uses `text-accent-ink`, because accent on cream is below 4.5:1. Gold and charcoal are for Tibeb and the certificate only.
-- `TibebBorder` (`src/components/Tibeb.tsx`) goes only in the header band, the 3 home card corners, the certificate frame and the Hewan notice. Never use it on the weather disguise.
 
 ## i18n rules
 

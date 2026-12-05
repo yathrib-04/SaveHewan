@@ -21,22 +21,22 @@ export function HowItProtects() {
   return (
     <div className="min-h-full col py-8 flex flex-col gap-5 leading-relaxed">
       <div>
-        <div className="text-[13px] tracking-[1.5px] text-ink-soft font-semibold">SAVEHEWAN · FOR JUDGES</div>
+        <div className="text-[13px] tracking-[1.5px] text-muted font-semibold">SAVEHEWAN · FOR JUDGES</div>
         <h1 className="m-0 text-[30px] font-bold leading-tight">How it protects her: the Do No Harm answers</h1>
       </div>
       {QA.map(([q, a]) => (
         <section key={q} className="bg-white border border-line rounded-[18px] p-4 flex flex-col gap-1.5">
           <h2 className="m-0 text-[18px] font-bold">{q}</h2>
-          <p className="m-0 text-[15px] text-ink">{a}</p>
+          <p className="m-0 text-[15px] text-[#3F3B37]">{a}</p>
         </section>
       ))}
       <section className="bg-white border border-line rounded-[18px] p-4 flex flex-col gap-1.5">
         <h2 className="m-0 text-[18px] font-bold">7. Anonymous insights (/insights): the privacy rule</h2>
-        <p className="m-0 text-[15px] text-ink">The organisers’ deck names the lack of GBV data as a key gap. Partner organisations can sign in and see <b>counts only</b>, by sub-city × type of abuse × month. <b>Any count below 10 shows as “fewer than 10”</b> (zero included), and when a total would let someone work out a hidden count by subtraction, a second count is hidden too. The rule runs on the server, so small numbers never reach the browser. There is no free text, no date finer than a month, no device ID, and no way to open one person’s record. Counts come only from stories she chose to add and from USSD reports (type only). Demo data is labelled SYNTHETIC.</p>
+        <p className="m-0 text-[15px] text-[#3F3B37]">The organisers’ deck names the lack of GBV data as a key gap. Partner organisations can sign in and see <b>counts only</b>, by sub-city × type of abuse × month. <b>Any count below 10 shows as “fewer than 10”</b> (zero included), and when a total would let someone work out a hidden count by subtraction, a second count is hidden too. The rule runs on the server, so small numbers never reach the browser. There is no free text, no date finer than a month, no device ID, and no way to open one person’s record. Counts come only from stories she chose to add and from USSD reports (type only). Demo data is labelled SYNTHETIC.</p>
       </section>
       <section className="bg-white border border-line rounded-[18px] p-4 flex flex-col gap-2">
         <h2 className="m-0 text-[18px] font-bold">Three levels of prevention (organisers’ framework)</h2>
-        <ul className="m-0 pl-5 text-[15px] text-ink flex flex-col gap-1">
+        <ul className="m-0 pl-5 text-[15px] text-[#3F3B37] flex flex-col gap-1">
           <li><b>Before violence:</b> the Learn game and Dig deeper cards change norms (myths, the 8 forms of abuse, helping a friend), open to anyone at <code>/learn</code>.</li>
           <li><b>Right after:</b> Help now (silent alert, 991, 7711, places near her), My story told once, and share-once with a centre.</li>
           <li><b>Long term:</b> Rebuild: Work and money support (skills training, savings, livelihood) in Find a safe place, and Hewan points there.</li>
@@ -44,7 +44,7 @@ export function HowItProtects() {
       </section>
       <section className="bg-white border border-line rounded-[18px] p-4 flex flex-col gap-2">
         <h2 className="m-0 text-[18px] font-bold">The survivor journey</h2>
-        <ol className="m-0 pl-5 text-[15px] text-ink flex flex-col gap-1">
+        <ol className="m-0 pl-5 text-[15px] text-[#3F3B37] flex flex-col gap-1">
           <li><b>Recognition:</b> the Learn game and Hewan’s “Is this abuse?”.</li>
           <li><b>Safety and immediate care:</b> Help now, and the after-assault card (One-Stop Centre, no hour limits).</li>
           <li><b>Healing:</b> counselling referrals in Find a safe place and “Talk to a person”.</li>
@@ -56,22 +56,22 @@ export function HowItProtects() {
       <section className="flex flex-col gap-2">
         <h2 className="m-0 text-[18px] font-bold">What is stored where</h2>
         <svg viewBox="0 0 720 300" role="img" aria-label="Diagram: her phone stores encrypted data; the server stores only ciphertext, wrapped keys and events; the centre browser holds the private key." className="w-full h-auto bg-white border border-line rounded-[18px]">
-          <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57534E" /></marker></defs>
+          <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5E5A55" /></marker></defs>
           {[
             { x: 20, title: 'Her phone (“Weather”)', lines: ['Story, proof, trusted people', 'AES-256-GCM, key from her code', 'Only verifier + salt stored', 'Share key, wrapped on “Yes”'] },
             { x: 260, title: 'Supabase (server)', lines: ['shares: ciphertext + wrapped key', 'access_log: action + time', 'events: name + language only', 'checkins: encrypted numbers, deleted'] },
             { x: 500, title: 'Centre browser', lines: ['RSA private key (not exportable)', 'Unwraps the share key', 'Decrypts in memory only', 'Closes on “Stop sharing”'] },
           ].map((b) => (
             <g key={b.x}>
-              <rect x={b.x} y="40" width="200" height="200" rx="14" fill="#FAF7F2" stroke="#E7DFD5" />
-              <text x={b.x + 14} y="70" fontSize="15" fontWeight="700" fill="#1C1917">{b.title}</text>
-              {b.lines.map((l, i) => <text key={i} x={b.x + 14} y={104 + i * 30} fontSize="12" fill="#57534E">{l}</text>)}
+              <rect x={b.x} y="40" width="200" height="200" rx="14" fill="#F8F7F5" stroke="#E3DED7" />
+              <text x={b.x + 14} y="70" fontSize="15" fontWeight="700" fill="#222226">{b.title}</text>
+              {b.lines.map((l, i) => <text key={i} x={b.x + 14} y={104 + i * 30} fontSize="12" fill="#5E5A55">{l}</text>)}
             </g>
           ))}
-          <path d="M222 120H256" stroke="#57534E" strokeWidth="2" markerEnd="url(#a)" /><text x="224" y="110" fontSize="10" fill="#57534E">cipher</text>
-          <path d="M462 120H496" stroke="#57534E" strokeWidth="2" markerEnd="url(#a)" /><text x="464" y="110" fontSize="10" fill="#57534E">cipher</text>
-          <path d="M496 190H462" stroke="#57534E" strokeWidth="2" markerEnd="url(#a)" /><text x="466" y="208" fontSize="10" fill="#57534E">pub key</text>
-          <text x="20" y="275" fontSize="12" fill="#57534E">The server never gets a plain key or a GPS position, and never stores her name or chat text.</text>
+          <path d="M222 120H256" stroke="#5E5A55" strokeWidth="2" markerEnd="url(#a)" /><text x="224" y="110" fontSize="10" fill="#5E5A55">cipher</text>
+          <path d="M462 120H496" stroke="#5E5A55" strokeWidth="2" markerEnd="url(#a)" /><text x="464" y="110" fontSize="10" fill="#5E5A55">cipher</text>
+          <path d="M496 190H462" stroke="#5E5A55" strokeWidth="2" markerEnd="url(#a)" /><text x="466" y="208" fontSize="10" fill="#5E5A55">pub key</text>
+          <text x="20" y="275" fontSize="12" fill="#5E5A55">The server never gets a plain key or a GPS position, and never stores her name or chat text.</text>
         </svg>
       </section>
     </div>

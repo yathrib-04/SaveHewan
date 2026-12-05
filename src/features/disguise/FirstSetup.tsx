@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Eye, EyeOff, KeyRound } from 'lucide-react';
-import { Btn, LangSwitch, cx, field as baseField } from '../../components/ui.tsx';
+import { Btn, LangSwitch } from '../../components/ui.tsx';
 import { createSetup } from '../../lib/db.ts';
 import { useLang } from '../../lib/i18n/index.ts';
 
-const field = cx(baseField, 'pr-14 text-[20px] tracking-[6px]');
+const field = 'h-14 pl-4 pr-14 rounded-2xl border border-line2 bg-white text-[20px] tracking-[6px] text-ink w-full';
 
 /** Numeric code input with a show/hide (eye) toggle. */
 function PinInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
@@ -14,7 +14,7 @@ function PinInput({ value, onChange }: { value: string; onChange: (v: string) =>
     <div className="relative">
       <input className={field} type={show ? 'text' : 'password'} inputMode="numeric" autoComplete="off" value={value} onChange={(e) => onChange(e.target.value)} />
       <button type="button" onClick={() => setShow(!show)} aria-label={show ? s.hideCode : s.showCode} aria-pressed={show}
-        className="absolute right-1.5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-xl flex items-center justify-center bg-transparent border-0 text-ink-soft hover:text-ink">
+        className="absolute right-1.5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-xl flex items-center justify-center bg-transparent border-0 text-muted hover:text-ink">
         {show ? <EyeOff size={22} aria-hidden /> : <Eye size={22} aria-hidden />}
       </button>
     </div>
@@ -43,14 +43,14 @@ export function FirstSetup({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <main className="min-h-full col py-6 flex flex-col gap-4 animate-up">
+    <div className="min-h-full col py-6 flex flex-col gap-4 animate-up">
       <div className="flex justify-between items-center">
         <div className="font-bold text-[18px]">SaveHewan<span className="text-accent">.</span></div>
         <LangSwitch />
       </div>
-      <div className="w-14 h-14 rounded-full bg-accent-tint text-accent-ink flex items-center justify-center mt-4"><KeyRound size={28} strokeWidth={1.75} aria-hidden /></div>
-      <h1 className="m-0 text-[28px] sm:text-[32px] font-bold leading-[1.2] tracking-[-0.01em]">{s.suWelcome}</h1>
-      <p className="m-0 text-[16px] text-ink-soft leading-normal">{s.suIntro}</p>
+      <div className="w-14 h-14 rounded-full bg-soft flex items-center justify-center mt-4"><KeyRound size={28} strokeWidth={1.8} aria-hidden /></div>
+      <h1 className="m-0 text-[28px] font-bold leading-tight">{s.suWelcome}</h1>
+      <p className="m-0 text-[16px] text-muted leading-normal">{s.suIntro}</p>
       <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); void save(); }}>
         <label className="flex flex-col gap-1.5 text-[16px] font-semibold">{s.suCode}
           <PinInput value={code} onChange={(v) => { setCode(digits(v)); setErr(''); }} />
@@ -58,14 +58,14 @@ export function FirstSetup({ onDone }: { onDone: () => void }) {
         <label className="flex flex-col gap-1.5 text-[16px] font-semibold">{s.suRepeat}
           <PinInput value={again} onChange={(v) => { setAgain(digits(v)); setErr(''); }} />
         </label>
-        <div className="text-[15px] font-semibold text-accent-ink bg-accent-tint border-[1.5px] border-accent rounded-2xl px-3.5 py-3">{s.suPinWarn}</div>
+        <div className="text-[14px] font-semibold text-accent-ink bg-accent-soft rounded-xl px-3 py-2.5">{s.suPinWarn}</div>
         <label className="flex flex-col gap-1.5 text-[16px] font-semibold mt-2">{s.suDecoy}
           <PinInput value={decoy} onChange={(v) => { setDecoy(digits(v)); setErr(''); }} />
-          <span className="text-[15px] font-normal text-ink-soft leading-normal">{s.suDecoyHelp}</span>
+          <span className="text-[14px] font-normal text-muted leading-normal">{s.suDecoyHelp}</span>
         </label>
         {err && <div role="alert" className="text-[15px] text-accent-ink">{err}</div>}
         <Btn type="submit" variant="accent" big disabled={busy} className="mt-2">{busy ? s.suSaving : s.suStart}</Btn>
       </form>
-    </main>
+    </div>
   );
 }
