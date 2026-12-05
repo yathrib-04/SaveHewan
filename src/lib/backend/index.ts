@@ -1,7 +1,7 @@
 import type { SupportedStorage } from '@supabase/supabase-js';
-import { localCentre, localSurvivor } from './local.ts';
-import { supabaseCentre, supabasePublic, supabaseSurvivor } from './supabase.ts';
-import type { CentreApi, PublicApi, SurvivorApi } from './types.ts';
+import { localCentre, localInsights, localSurvivor } from './local.ts';
+import { supabaseCentre, supabaseInsights, supabasePublic, supabaseSurvivor } from './supabase.ts';
+import type { CentreApi, InsightsApi, PublicApi, SurvivorApi } from './types.ts';
 
 export * from './types.ts';
 
@@ -16,4 +16,7 @@ export function makeCentreApi(): CentreApi {
 }
 export function publicApi(): PublicApi {
   return BACKEND_MODE === 'supabase' ? supabasePublic() : localSurvivor();
+}
+export function makeInsightsApi(): InsightsApi {
+  return BACKEND_MODE === 'supabase' ? supabaseInsights() : localInsights();
 }

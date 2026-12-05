@@ -4,7 +4,8 @@
 import { formatUssd, handleUssd } from '../../../supabase/functions/_shared/ussd.ts';
 import { makeShareCode } from '../crypto.ts';
 import { SAMPLE_CENTRES, SAMPLE_SERVICES } from '../sampleData.ts';
-import type { AccessEntry, CentreApi, PublicApi, ShareRow, SurvivorApi } from './types.ts';
+import type { AccessEntry, CentreApi, InsightsApi, PublicApi, ShareRow, SurvivorApi } from './types.ts';
+import { buildInsights, lastMonths, syntheticRows } from '../../../supabase/functions/_shared/insights.ts';
 
 const SHARES = 'wx-local-shares';
 const KEYS = 'wx-local-centre-keys';
@@ -91,6 +92,10 @@ export function localSurvivor(): SurvivorApi {
     async startCheckin() { return null; }, // local mode: the timer runs on the phone only
     async checkinOk() {},
     async checkinExtend() { return null; },
+    async countStory(c) {
+      console.info(`[local demo] story count NOT sent: ${c.types.length} type(s), sub-city only`);
+      return false;
+    },
     close() {},
   };
 }
@@ -119,5 +124,25 @@ export function localCentre(): CentreApi {
     async fetchShare(id) { return publicRow(readAll()[id]); },
     async logOpen(id) { update(id, (r) => ({ ...r, log: [...r.log, { action: 'opened', at: now() }] })); },
     watchShare: watch,
+  };
+}
+
+/** Local demo partner login. The data is SYNTHETIC, so this only shows the flow; with Supabase it is a real account. */
+export const LOCAL_PARTNER = { email: 'partner.demo@example.org', password: 'demo-partner' };
+export function localInsights(): InsightsApi {
+  let ok = false;
+  return {
+    mode: 'local',
+    async signIn(email, password) {
+      await delay(200);
+      if (email.trim().toLowerCase() !== LOCAL_PARTNER.email || password !== LOCAL_PARTNER.password) throw new Error('bad login');
+      ok = true;
+    },
+    async load() {
+      if (!ok) throw new Error('not signed in');
+      const months = lastMonths(6);
+      return buildInsights(syntheticRows(months), months);
+    },
+    async signOut() { ok = false; },
   };
 }

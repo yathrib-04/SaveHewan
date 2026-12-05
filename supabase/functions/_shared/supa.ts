@@ -1,5 +1,6 @@
 // Service-role client + caller identity, for Edge Functions only.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { isAbuseType, isSubcity, NOT_GIVEN, type AbuseType } from './taxonomy.ts';
 
 declare const Deno: { env: { get(k: string): string | undefined } };
 
@@ -16,7 +17,14 @@ export async function callerId(req: Request): Promise<string | null> {
   return error ? null : data.user?.id ?? null;
 }
 
-export async function logEvent(event: string, lang?: string | null): Promise<void> {
+/**
+ * Count an event. `count` (sub-city + abuse type) feeds the anonymous monthly insights: a database
+ * trigger adds it to insight_counts and then blanks both fields, so the stored event row never keeps them.
+ */
+export async function logEvent(event: string, lang?: string | null, count?: { subcity?: string | null; abuse_type: AbuseType }): Promise<void> {
   if (!/^[a-z_]{1,40}$/.test(event)) return;
-  await adminClient().from('events').insert({ event, lang: lang === 'am' || lang === 'om' || lang === 'en' ? lang : null });
+  await adminClient().from('events').insert({
+    event, lang: lang === 'am' || lang === 'om' || lang === 'en' ? lang : null,
+    ...(count && isAbuseType(count.abuse_type) ? { abuse_type: count.abuse_type, subcity: isSubcity(count.subcity) ? count.subcity : NOT_GIVEN } : {}),
+  });
 }
