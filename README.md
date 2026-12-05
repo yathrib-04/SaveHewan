@@ -8,7 +8,8 @@ Languages: Amharic (default), Afaan Oromoo and English. It is an installable PWA
 - Judges' page with the Do No Harm answers and a "what is stored where" diagram: **`/how-it-protects`**
 - USSD simulator: **`/ussd-demo`**
 - Counsellor (centre) screen: **`/centre`**
-- Public learning game, with no code needed: **`/learn`**
+- Public learning game and Dig deeper card decks (incl. Your rights), with no code needed: **`/learn`**
+- Anonymous insights for partner organisations (counts only, "fewer than 10" rule): **`/insights`**. Local demo login: `partner.demo@example.org` / `demo-partner` (synthetic data).
 
 > The only real numbers in this repo are **991** (police) and **7711** (helpline).
 > Every organisation, address, hour and other phone number is synthetic, marked **(sample)** or **[verify]**.
@@ -76,9 +77,9 @@ supabase link --project-ref <ref>
 #    select vault.create_secret('https://<ref>.supabase.co', 'project_url');
 #    select vault.create_secret('<service-role-key>', 'service_role_key');
 supabase db push                         # schema + RLS + RPCs + pg_cron jobs
-psql "$DATABASE_URL" -f supabase/seed.sql   # synthetic services, centres, reviewed answers
+psql "$DATABASE_URL" -f supabase/seed.sql   # synthetic services, centres, reviewed answers, SYNTHETIC insight counts
 supabase secrets set GEMINI_API_KEY=... GEMINI_MODEL=gemini-3.8-flash SMS_PROVIDER=mock CHECKIN_SECRET=... USSD_SHARED_SECRET=...
-supabase functions deploy hewan send-alert checkin checkin-tick
+supabase functions deploy hewan send-alert checkin checkin-tick count-story insights
 supabase functions deploy ussd --no-verify-jwt
 ```
 
@@ -92,10 +93,16 @@ insert into public.centre_members (user_id, centre_id)
 values ('<that user id>', '00000000-0000-4000-8000-000000000201');  -- Lideta One-Stop Centre (sample)
 ```
 
+**Link a demo partner account for `/insights`.** Create another Auth user, then:
+
+```sql
+insert into public.insight_partners (user_id, org) values ('<that user id>', 'Demo partner (sample)');
+```
+
 Sign in on `/centre`. The browser creates a non-exportable RSA-OAEP key pair, keeps the private key
 in its own IndexedDB, and publishes the public key to `centres.public_key_jwk`.
 
-`supabase/seed.sql` is generated from `src/lib/sampleData.ts` by `node scripts/gen-seed.ts`. Do not edit it by hand.
+`supabase/seed.sql` and `public/data/services.json` (the offline directory snapshot) are generated from `src/lib/sampleData.ts` by `node scripts/gen-seed.ts`. Do not edit them by hand.
 
 **Deploy the frontend.** Vercel builds with `npm run build` and serves `dist/`. `vercel.json` sets the CSP,
 `Referrer-Policy: no-referrer`, `X-Frame-Options` and other headers, plus SPA rewrites.
@@ -214,14 +221,16 @@ Everything below is synthetic and must be replaced with verified data before lau
 
 | What | Where | Marking |
 |---|---|---|
-| 9 services (medical, legal, counselling, shelter) in Addis sub-cities | `src/lib/sampleData.ts`, `supabase/seed.sql` | `(sample)` in every name, hours and phone `[verify]`, `is_sample = true` |
+| 12 services (medical, legal, counselling, shelter, work and money support) in Addis sub-cities | `src/lib/sampleData.ts`, `supabase/seed.sql` | `(sample)` in every name, hours and phone `[verify]`, `is_sample = true` |
 | 3 centres ("Lideta One-Stop Centre", "Yeka One-Stop Centre", "Free legal aid clinic, Arada") | `src/lib/content.ts` (`CENTRE_NAMES`), seed | `(sample)`, `is_sample = true` |
 | Shelter address | never shown | "Address shared by phone after a safety check" |
 | Hewan chip answers | `src/lib/i18n` (prototype copy) and `extra.ts` (new: online threats, after sexual assault, self-harm card); `supabase/seed.sql` `knowledge` is no longer read by the hewan function | `reviewed_by = 'team prototype v1'`; needs domain-lead review |
 | Weather data on the disguise page | `src/features/disguise/weatherData.ts` | invented, not a forecast |
 | Hewan eval sentences | `scripts/eval/hewan-tests.csv` | `starter-synthetic` |
 | SMS sending | `_shared/sms.ts` | mock provider; logs a masked number only |
-| Learn-game and topic copy | `src/lib/content.ts` | from the prototype; needs domain review |
+| Learn-game copy | `src/lib/content.ts` | from the prototype, plus 2 new questions (child marriage / FGM, trafficking); needs domain review |
+| Dig deeper card decks and Your rights | `src/lib/decks.ts` | rights cards use only the legal facts in the organisers' deck; EWLA `[verify contact]`; footer "Reviewed by: [legal lead name]"; needs legal-lead review |
+| Insight counts on `/insights` | `_shared/insights.ts` (`syntheticRows`), seed | labelled SYNTHETIC on the page, `synthetic = true` in the table |
 
 New copy that was not in the prototype, including Amharic and Afaan Oromoo strings that need native-speaker review, is listed in [docs/NEW_COPY_REVIEW.md](docs/NEW_COPY_REVIEW.md).
 
@@ -266,5 +275,7 @@ These numbers come from a small starter set and are **not** a claim about real-w
 - **Voice notes stay on the phone.** They are not included in a share; only the duration is sent.
 - **The public `/learn` page names SaveHewan**, as in the prototype. A shared phone could show it in history.
 - **New Amharic and Afaan Oromoo strings** need native-speaker review (see `docs/NEW_COPY_REVIEW.md`).
-- **Audio clips are not recorded yet.** The Listen button says "coming soon" until mp3 files exist in `public/audio/{am,om,en}/`.
+- **Audio clips are not recorded yet.** The Listen button uses a phone voice only where one exists for the language (most phones have none for Amharic or Afaan Oromoo), otherwise it says "coming soon". Clip ids: screen names (`home`, `help`, …), card ids (`rights-1`, …), `quiz-<level>-<n>`; add `public/audio/{am,om,en}/<id>.mp3` and rebuild.
+- **Insights counts are thin by design.** In-app stories are counted only if she ticks the opt-in, and only when online; USSD reports add the type but no sub-city. The "fewer than 10" rule plus secondary suppression is a simple, documented rule, not a formal disclosure audit. The one-count-per-device-per-day limit is per Edge Function instance (best effort).
+- **Offline:** tested in Chrome with the service worker and airplane mode. The SMS fallback opens the phone's SMS app; it cannot send by itself. Leaving the Learn game for Find a safe place returns to the Learn map, not the card you were on.
 - **The public USSD demo page** signs in anonymously (in memory) to call the server. Server-sent SMS is reserved for the aggregator.

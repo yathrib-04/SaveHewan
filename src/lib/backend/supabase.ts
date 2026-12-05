@@ -30,7 +30,14 @@ function publicApi(sb: SupabaseClient): PublicApi {
   return {
     mode: 'supabase',
     async listServices(type) {
-      return (must(await sb.from('services').select('id, type, name_am, name_om, name_en, subcity, hours, phone, is_sample').eq('type', type)) ?? []) as Service[];
+      try {
+        return (must(await sb.from('services').select('id, type, name_am, name_om, name_en, subcity, hours, phone, is_sample').eq('type', type)) ?? []) as Service[];
+      } catch (e) {
+        // Offline or server down: the pre-cached directory snapshot (public data, no personal details).
+        const snap = await fetch('/data/services.json').then((r) => r.json() as Promise<{ services: Service[] }>).catch(() => null);
+        if (!snap) throw e;
+        return snap.services.filter((x) => x.type === type);
+      }
     },
     async listCentres() {
       return (must(await sb.from('centres').select('id, name_am, name_om, name_en, is_sample').order('name_en')) ?? []) as Centre[];

@@ -199,4 +199,17 @@ export const EXTRA = {
   insBadLogin: ['Sign-in failed, or this account is not a partner.', 'መግባት አልተቻለም፣ ወይም ይህ አካውንት አጋር አይደለም።', "Seenuun hin danda'amne, ykn akkaawuntiin kun hiriyaa miti."],
   // REVIEW: native speaker
   insSignOut: ['Sign out', 'ውጪ', "Ba'i"],
+  // ---- Offline mode (Prompt 2) ----
+  // REVIEW: native speaker
+  offline: ['Offline', 'ከመስመር ውጭ', 'Toora ala'],
+  // REVIEW: native speaker
+  smsTitle: ['No internet. Send an SMS instead', 'ኢንተርኔት የለም። በምትኩ ኤስኤምኤስ ላኪ', 'Interneetiin hin jiru. Bakka isaa SMS ergi'],
+  // REVIEW: native speaker
+  smsSub: ['Your phone opens a ready message to your trusted people. It uses the normal phone network, not data.', 'ስልክሽ ለምታምኛቸው ሰዎች የተዘጋጀ መልእክት ይከፍታል። የሚጠቀመው መደበኛውን የስልክ መስመር ነው እንጂ ዳታ አይደለም።', "Bilbilli kee namoota amanattuuf ergaa qophaa'e bana. Kun sarara bilbilaa idilee fayyadama, daataa miti."],
+  // REVIEW: native speaker
+  smsWarn: ['This SMS will stay in your sent messages. Delete it afterwards.', 'ይህ ኤስኤምኤስ በተላኩ መልእክቶችሽ ውስጥ ይቀራል። ከዚያ በኋላ አጥፊው።', "SMS kun ergaawwan erganne keessatti hafa. Booda haqi."],
+  // REVIEW: native speaker
+  smsOpen: ['Open the SMS', 'ኤስኤምኤሱን ክፈቺ', 'SMS bani'],
+  // REVIEW: native speaker
+  needsNet: ['Needs internet. Connect and try again. Nothing is saved to send later.', 'ኢንተርኔት ያስፈልጋል። ተገናኚና እንደገና ሞክሪ። በኋላ ለመላክ ምንም አይቀመጥም።', "Interneetii barbaada. Walqunnamiitii irra deebi'ii yaali. Booda erguuf homtuu hin kuufamu."],
 } as const satisfies Record<string, readonly [string, string, string]>;

@@ -246,3 +246,12 @@ describe('insights privacy rule', () => {
     expect(JSON.stringify(ins)).not.toContain('my street');
   });
 });
+
+describe('offline silent alert (SMS)', () => {
+  it('builds an sms: link to all trusted people with the message filled in', async () => {
+    const { smsHref } = await import('./offline.ts');
+    const android = smsHref(['+251 91 111 2222', '0922-333-444', 'x'], 'I need help. My area: Bole', 'Mozilla/5.0 (Linux; Android 14)');
+    expect(android).toBe('sms:+251911112222,0922333444?body=I%20need%20help.%20My%20area%3A%20Bole');
+    expect(smsHref(['0911112222'], 'hi', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)')).toBe('sms:0911112222&body=hi');
+  });
+});

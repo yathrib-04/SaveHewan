@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { FileText, Plus, Printer } from 'lucide-react';
-import { Btn } from '../../components/ui.tsx';
+import { FileText, Fingerprint, Plus, Printer, Stamp } from 'lucide-react';
+import { Btn, Card, ScreenHead, field, ico } from '../../components/ui.tsx';
 import { useNav } from '../../app/nav.ts';
 import { useSession, type ProofItem } from '../../app/session.tsx';
 import { b64, sha256Hex, unb64 } from '../../lib/crypto.ts';
@@ -46,22 +46,22 @@ export function ProofScreen() {
   if (summary) {
     return (
       <div className="col animate-up py-6 flex flex-col gap-3">
-        <div className="animate-pop bg-white border border-line rounded-md px-[18px] py-[22px] flex flex-col gap-3">
-          <div className="text-[12px] tracking-[1.5px] text-muted">SAVEHEWAN · SYNTHETIC DEMO</div>
+        <div className="animate-pop bg-surface border-[1.5px] border-line rounded-lg px-5 py-6 flex flex-col gap-3">
+          <div className="text-[13px] tracking-[0.1em] text-ink-soft font-semibold">SAVEHEWAN · SYNTHETIC DEMO</div>
           <div className="text-[22px] font-bold">{s.summaryTitle}</div>
-          <div className="text-[13px] text-muted">{fmt(Date.now())}</div>
+          <div className="text-[14px] text-ink-soft">{fmt(Date.now())}</div>
           {proofs.map((p, i) => (
-            <div key={p.id} className="border-t border-[#ECE8E2] pt-2.5 flex flex-col gap-[3px]">
+            <div key={p.id} className="border-t border-line pt-2.5 flex flex-col gap-[3px]">
               <span className="text-[15px] font-semibold break-words">{i + 1}. {title(p.value)}</span>
-              <span className="text-[13px] text-muted">{fmt(p.value.at)}</span>
-              <span className="font-mono text-[11px] break-all">SHA-256 {p.value.hash}</span>
+              <span className="text-[13px] text-ink-soft">{fmt(p.value.at)}</span>
+              <span className="font-mono text-[12px] break-all">SHA-256 {p.value.hash}</span>
             </div>
           ))}
-          <div className="text-[12px] text-muted leading-normal border-t border-[#ECE8E2] pt-2.5">{s.summaryNote}</div>
+          <div className="text-[13px] text-ink-soft leading-normal border-t border-line pt-2.5">{s.summaryNote}</div>
         </div>
         <div className="no-print flex gap-2.5">
-          <Btn className="flex-1 font-semibold text-[16px]" onClick={() => setSummary(false)}>{s.back}</Btn>
-          <button type="button" aria-label="Print" onClick={() => window.print()} className="w-14 min-h-14 rounded-[18px] border border-line2 bg-white flex items-center justify-center"><Printer size={22} aria-hidden /></button>
+          <Btn className="flex-1 font-semibold" onClick={() => setSummary(false)}>{s.back}</Btn>
+          <button type="button" aria-label="Print" onClick={() => window.print()} className="w-14 min-h-14 rounded-2xl border-[1.5px] border-line bg-surface flex items-center justify-center hover:border-accent"><Printer {...ico()} /></button>
         </div>
       </div>
     );
@@ -69,31 +69,33 @@ export function ProofScreen() {
 
   return (
     <div className="col animate-up py-6 flex flex-col gap-3">
-      <h2 className="m-0 text-[28px] font-bold">{s.proof}</h2>
-      <p className="m-0 text-[15px] text-muted leading-normal">{s.proofExplain}</p>
-      <label onClick={suspendHideLock} className="min-h-16 rounded-[20px] bg-ink text-white text-[17px] font-bold flex items-center justify-center gap-2.5 cursor-pointer">
-        <Plus size={22} aria-hidden />{s.addPhoto}
+      <ScreenHead title={s.proof} sub={s.proofExplain} listenId="proof" listen={s.proof + '. ' + s.proofExplain} />
+      <label onClick={suspendHideLock} className="min-h-16 rounded-2xl bg-ink text-white text-[17px] font-bold flex items-center justify-center gap-2.5 cursor-pointer focus-within:outline-2 focus-within:outline-accent focus-within:outline-offset-2">
+        <Plus {...ico()} />{s.addPhoto}
         <input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
       </label>
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void saveNote(); }}>
         <input aria-label={s.addNote} value={note} onChange={(e) => setNote(e.target.value)} placeholder={s.notePh} maxLength={1000}
-          className="flex-1 min-w-0 h-[54px] rounded-2xl border border-line2 bg-white px-3.5 text-[16px]" />
-        <button type="submit" className="min-h-[54px] px-4 rounded-2xl border border-line2 bg-white text-[15px] font-semibold">{s.stamp}</button>
+          className={field + ' flex-1 min-w-0'} />
+        <button type="submit" className="shrink-0 min-h-14 px-4 rounded-2xl border-[1.5px] border-line bg-surface text-[16px] font-semibold flex items-center gap-1.5 hover:border-accent hover:bg-accent-tint"><Stamp {...ico()} className="text-accent" />{s.stamp}</button>
       </form>
-      {proofs.length === 0 && <div className="p-6 rounded-[18px] border border-dashed border-line2 text-center text-muted text-[15px]">{s.noProof}</div>}
+      {proofs.length === 0 && <div className="p-6 rounded-2xl border-[1.5px] border-dashed border-line text-center text-ink-soft text-[16px]">{s.noProof}</div>}
       {proofs.map((p) => (
-        <div key={p.id} className="animate-up flex gap-3 p-3 rounded-[18px] bg-white border border-line">
+        <Card key={p.id} className="animate-up flex gap-3.5 p-3">
           {urls.get(p.id)
-            ? <img src={urls.get(p.id)} alt="" className="shrink-0 w-16 h-16 rounded-xl object-cover" />
-            : <div className="shrink-0 w-16 h-16 rounded-xl bg-soft flex items-center justify-center"><FileText size={24} strokeWidth={1.8} aria-hidden /></div>}
-          <div className="flex flex-col gap-[3px] min-w-0">
-            <span className="text-[15px] font-semibold truncate">{title(p.value)}</span>
-            <span className="text-[13px] text-muted">{s.stampLabel} · {fmt(p.value.at)}</span>
-            <span className="font-mono text-[12px] text-accent">{p.value.hash.slice(0, 16)}…</span>
+            ? <img src={urls.get(p.id)} alt="" className="shrink-0 w-[72px] h-[72px] rounded-xl object-cover border border-line" />
+            : <div className="shrink-0 w-[72px] h-[72px] rounded-xl bg-accent-tint text-accent-ink flex items-center justify-center"><FileText {...ico()} /></div>}
+          <div className="flex flex-col gap-1 min-w-0 flex-1">
+            <span className="text-[16px] font-semibold truncate">{title(p.value)}</span>
+            <span className="text-[14px] text-ink-soft">{fmt(p.value.at)}</span>
+            <span className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-ink text-white text-[12px] font-semibold"><Stamp size={14} strokeWidth={1.75} aria-hidden />{s.stampLabel}</span>
+              <span className="inline-flex items-center gap-1 font-mono text-[13px] text-ink-soft"><Fingerprint size={14} strokeWidth={1.75} aria-hidden />{p.value.hash.slice(0, 8)}…{p.value.hash.slice(-4)}</span>
+            </span>
           </div>
-        </div>
+        </Card>
       ))}
-      {proofs.length > 0 && <Btn className="border-ink text-[16px]" onClick={() => setSummary(true)}>{s.summary}</Btn>}
+      {proofs.length > 0 && <Btn className="mt-1" onClick={() => setSummary(true)}>{s.summary}</Btn>}
     </div>
   );
 }

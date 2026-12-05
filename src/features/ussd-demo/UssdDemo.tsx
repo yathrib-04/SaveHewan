@@ -49,9 +49,9 @@ export function UssdDemo() {
   return (
     <div className="min-h-full bg-bg py-8 flex flex-col gap-[22px]" style={{ paddingLeft: 'max(18px, calc((100% - 1040px) / 2))', paddingRight: 'max(18px, calc((100% - 1040px) / 2))' }}>
       <div className="flex flex-col gap-1.5">
-        <div className="text-[13px] tracking-[1.5px] text-muted font-semibold">SAVEHEWAN · FOR BASIC PHONES</div>
+        <div className="text-[13px] tracking-[1.5px] text-ink-soft font-semibold">SAVEHEWAN · FOR BASIC PHONES</div>
         <h1 className="m-0 text-[32px] font-bold tracking-[-0.5px] leading-tight">No smartphone. No internet. Just dial.</h1>
-        <p className="m-0 text-[16px] text-muted leading-normal max-w-[640px]">Works like telebirr's *127#. Dial a code and the menu comes from our server. Try it: dial any code such as *123#, then press Call.</p>
+        <p className="m-0 text-[16px] text-ink-soft leading-normal max-w-[640px]">Works like telebirr's *127#. Dial a code and the menu comes from our server. Try it: dial any code such as *123#, then press Call.</p>
       </div>
       <div className="flex flex-wrap gap-6 items-start">
         <div className="flex-[0_1_340px] min-w-[280px] bg-[#2A2A2E] rounded-[36px] px-[18px] py-[22px] flex flex-col gap-3.5">
@@ -75,17 +75,17 @@ export function UssdDemo() {
           <div className="bg-white border border-line rounded-[22px] p-[18px] flex flex-col gap-2.5">
             <div className="flex justify-between items-baseline gap-2.5 flex-wrap">
               <div className="text-[17px] font-bold">What our server sees</div>
-              <div className="text-[12px] text-muted">{BACKEND_MODE === 'supabase' ? 'USSD gateway ⇄ Supabase Edge Function "ussd"' : 'Local demo mode: the same ussd.ts logic, run in this browser'}</div>
+              <div className="text-[12px] text-ink-soft">{BACKEND_MODE === 'supabase' ? 'USSD gateway ⇄ Supabase Edge Function "ussd"' : 'Local demo mode: the same ussd.ts logic, run in this browser'}</div>
             </div>
-            {log.length === 0 && <div className="text-[14px] text-muted leading-normal">Dial a code to start a session. Each step shows the request the gateway sends and the reply our server returns.</div>}
+            {log.length === 0 && <div className="text-[14px] text-ink-soft leading-normal">Dial a code to start a session. Each step shows the request the gateway sends and the reply our server returns.</div>}
             {log.map((l, i) => (
-              <div key={i} className={'flex flex-col gap-1 px-3 py-2.5 rounded-xl ' + (l.dir === 'req' ? 'bg-soft' : l.end ? 'bg-accent-soft' : 'bg-[#EEF1F4]')}>
-                <span className={'text-[11px] font-bold tracking-[1px] ' + (l.dir === 'req' ? 'text-muted' : l.end ? 'text-accent-ink' : 'text-slate')}>{l.dir === 'req' ? 'REQUEST → SERVER' : 'RESPONSE ← SERVER'}</span>
+              <div key={i} className={'flex flex-col gap-1 px-3 py-2.5 rounded-xl ' + (l.dir === 'req' ? 'bg-accent-tint' : l.end ? 'bg-accent-tint' : 'bg-[#EEF1F4]')}>
+                <span className={'text-[11px] font-bold tracking-[1px] ' + (l.dir === 'req' ? 'text-ink-soft' : l.end ? 'text-accent-ink' : 'text-slate')}>{l.dir === 'req' ? 'REQUEST → SERVER' : 'RESPONSE ← SERVER'}</span>
                 <span className="font-mono text-[12px] leading-normal whitespace-pre-wrap break-words">{l.body}</span>
               </div>
             ))}
           </div>
-          <div className="text-[13px] text-muted leading-relaxed">The phone number is masked and never stored with a report. CON means the menu continues and END closes the session. The exact format depends on the aggregator we connect through. Follow-up SMS use neutral wording only ("Your appointment code is …"). To go live we need a short code (aggregator, then approval) on Ethio Telecom and Safaricom Ethiopia, ideally free for users through our partners. Sending SMS is simulated (mock provider).</div>
+          <div className="text-[13px] text-ink-soft leading-relaxed">The phone number is masked and never stored with a report. CON means the menu continues and END closes the session. The exact format depends on the aggregator we connect through. Follow-up SMS use neutral wording only ("Your appointment code is …"). To go live we need a short code (aggregator, then approval) on Ethio Telecom and Safaricom Ethiopia, ideally free for users through our partners. Sending SMS is simulated (mock provider).</div>
         </div>
       </div>
     </div>

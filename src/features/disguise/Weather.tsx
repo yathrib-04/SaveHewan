@@ -4,6 +4,7 @@ import { Cloud, CloudRain, Loader2, Search, Sun } from 'lucide-react';
 import { eraseEverything, tryUnlock, type Unlocked } from '../../lib/db.ts';
 import { CITIES, days, hours, type Sky } from './weatherData.ts';
 import { DEMO } from '../../lib/demo.ts';
+import { useOnline } from '../../lib/offline.ts';
 
 const SkyIcon = ({ sky }: { sky: Sky }) => {
   const p = { size: 24, strokeWidth: 1.6, 'aria-hidden': true } as const;
@@ -22,6 +23,7 @@ export function Weather({ onUnlock, onReset }: { onUnlock: (u: Unlocked) => void
   const [busy, setBusy] = useState(false);
   const [settings, setSettings] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const online = useOnline();
   useEffect(() => { window.scrollTo(0, 0); document.title = 'Weather'; }, []);
 
   const search = async () => {
@@ -40,7 +42,7 @@ export function Weather({ onUnlock, onReset }: { onUnlock: (u: Unlocked) => void
   };
 
   return (
-    <div className="min-h-full bg-sky text-slate col py-[22px] flex flex-col gap-4">
+    <main className="min-h-full bg-sky text-slate col py-[22px] flex flex-col gap-4">
       <form className="flex gap-2 items-center" onSubmit={(e) => { e.preventDefault(); void search(); }} role="search">
         <input
           aria-label="Search city" value={q} placeholder="Search city" autoComplete="off" autoCorrect="off" spellCheck={false}
@@ -54,7 +56,7 @@ export function Weather({ onUnlock, onReset }: { onUnlock: (u: Unlocked) => void
       {notFound && <div className="text-[14px] text-slate2">No city found. Try Addis Ababa, Hawassa, Adama, Bahir Dar or Dire Dawa.</div>}
 
       <div className="flex flex-col items-center gap-0.5 pt-3.5 pb-1.5">
-        <div className="text-[20px] font-semibold">{city[0]}</div>
+        <h1 className="m-0 text-[20px] font-semibold">{city[0]}</h1>
         <div className="text-[88px] font-light leading-none tracking-[-3px]">{city[1]}°</div>
         <div className="text-[17px] text-[#3E4C59]">{city[2]}</div>
         <div className="text-[14px] text-slate2">H {city[3]}° · L {city[4]}°</div>
@@ -77,7 +79,7 @@ export function Weather({ onUnlock, onReset }: { onUnlock: (u: Unlocked) => void
         ))}
       </div>
 
-      <div className="text-[12px] text-slate2 text-center">Updated just now · Sample forecast</div>
+      <div className="text-[12px] text-slate2 text-center" aria-live="polite">{online ? 'Updated just now' : 'Offline · saved forecast'} · Sample forecast</div>
       <div className="flex justify-center gap-6 text-[13px]">
         <Link to="/learn" className="text-slate2 underline min-h-11 inline-flex items-center">Learn</Link>
         <button type="button" onClick={() => setSettings(true)} className="text-slate2 underline bg-transparent border-0 min-h-11">Settings</button>
@@ -105,6 +107,6 @@ export function Weather({ onUnlock, onReset }: { onUnlock: (u: Unlocked) => void
           </div>
         </div>
       )}
-    </div>
+    </main>
   );
 }
