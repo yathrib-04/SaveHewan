@@ -3,7 +3,6 @@ import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { stopAudio, ToastProvider } from '../components/ui.tsx';
 import { FirstSetup } from '../features/disguise/FirstSetup.tsx';
 import { Weather } from '../features/disguise/Weather.tsx';
-import { PublicLearn } from '../features/learn/LearnGame.tsx';
 import { getKV, hasSetup, setKV, type Unlocked } from '../lib/db.ts';
 import { LangContext, LI, strings, type Lang } from '../lib/i18n/index.ts';
 
@@ -27,7 +26,8 @@ export function App() {
         <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<Gate />} />
-          <Route path="/learn" element={<PublicLearn />} />
+          {/* /learn is locked: Learn lives only inside the unlocked app. Visiting it goes back to the weather disguise. */}
+          <Route path="/learn" element={<Navigate to="/" replace />} />
           <Route path="/centre" element={<CentreScreen />} />
           <Route path="/ussd-demo" element={<UssdDemo />} />
           <Route path="/how-it-protects" element={<HowItProtects />} />

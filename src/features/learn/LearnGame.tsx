@@ -1,7 +1,5 @@
-import { useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ChevronLeft } from 'lucide-react';
-import { Btn, ListenButton, LangSwitch, cx } from '../../components/ui.tsx';
+import { useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { Btn, ListenButton, cx } from '../../components/ui.tsx';
 import { NavContext } from '../../app/nav.ts';
 import { LEVELS, type TopicKey } from '../../lib/content.ts';
 import { getKV, setKV } from '../../lib/db.ts';
@@ -77,7 +75,7 @@ export function LearnGame({ inApp, registerBack }: { inApp?: boolean; registerBa
               <div key={n} className="flex flex-col">
                 <button type="button" disabled={lock} onClick={() => open({ v: 'level', n })} aria-label={`${s.level} ${n}`}
                   className={cx('w-[236px] min-h-[76px] rounded-[22px] flex items-center gap-3 px-3.5 text-left', ALIGN[i],
-                    isOpen ? 'bg-accent text-white border-0' : 'bg-white border border-line', lock ? 'text-[#8A857F]' : !isOpen && 'text-ink')}>
+                    isOpen ? 'bg-accent text-white border-0' : 'glass', lock ? 'text-[#8A857F]' : !isOpen && 'text-ink')}>
                   <span className={cx('shrink-0 w-11 h-11 rounded-full flex items-center justify-center text-[18px] font-bold',
                     isOpen ? 'bg-white/20 text-white' : isDone ? 'bg-ink text-white' : 'bg-soft text-[#8A857F]')}>{n}</span>
                   <span className="flex flex-col gap-0.5">
@@ -115,7 +113,7 @@ function LevelPlay({ n, onComplete, onNext }: { n: number; onComplete: () => voi
 
   if (complete) {
     return (
-      <div className="col flex-1 pt-6 flex flex-col overflow-x-clip">
+      <div className="col-narrow flex-1 pt-6 flex flex-col overflow-x-clip">
         <div className="flex-1"><LevelComplete title={fill(s.lvDone, { n })} kicker={kicker} /></div>
         <Footer><Btn variant="accent" big className="w-full text-[18px]" style={{ animation: 'up .4s ease-out 1.7s both' }} onClick={onNext}>{n >= 5 ? s.seeCert : s.nextLevel}</Btn></Footer>
       </div>
@@ -123,7 +121,7 @@ function LevelPlay({ n, onComplete, onNext }: { n: number; onComplete: () => voi
   }
 
   return (
-    <div className="col animate-up flex-1 pt-6 flex flex-col">
+    <div className="col-narrow animate-up flex-1 pt-6 flex flex-col">
       <div className="flex-1 flex flex-col gap-3.5 pb-4">
         <div className="flex justify-between items-center"><span className="text-[14px] font-semibold text-accent">{kicker}</span><span className="text-[14px] text-muted">{qi + 1} / {lv.qs.length}</span></div>
         <div className="h-1.5 rounded bg-[#ECE8E2] overflow-hidden"><div className="h-1.5 bg-accent rounded transition-[width]" style={{ width: `${Math.round(((qi + (right ? 1 : 0)) / lv.qs.length) * 100)}%` }} /></div>
@@ -158,27 +156,7 @@ function LevelPlay({ n, onComplete, onNext }: { n: number; onComplete: () => voi
   );
 }
 
-/** Sticks to the bottom of whichever element scrolls (the app's main area, or the page on /learn). */
+/** Sticks to the bottom of the app's scrolling area. */
 function Footer({ children }: { children: ReactNode }) {
   return <div className="sticky bottom-0 z-10 bg-bg pt-3 pb-[max(16px,env(safe-area-inset-bottom))] shadow-[0_-10px_14px_-10px_rgba(34,34,38,.12)]">{children}</div>;
-}
-
-/** /learn — the same game without the secret code. Nothing here reveals the private app. */
-export function PublicLearn() {
-  const { s } = useLang();
-  const navigate = useNavigate();
-  const inner = useRef<(() => boolean) | null>(null);
-  const register = useCallback((fn: (() => boolean) | null) => { inner.current = fn; }, []);
-  useEffect(() => { document.title = 'Weather'; }, []);
-  return (
-    <div className="min-h-[100dvh] flex flex-col bg-bg">
-      <header className="col flex-none h-[60px] flex items-center justify-between border-b border-[#ECE8E2]">
-        <button type="button" onClick={() => { if (!inner.current?.()) navigate('/', { replace: true }); }} className="h-11 px-2.5 bg-transparent border-0 text-[16px] font-medium flex items-center gap-1">
-          <ChevronLeft size={22} aria-hidden />{s.back}
-        </button>
-        <LangSwitch />
-      </header>
-      <LearnGame registerBack={register} />
-    </div>
-  );
 }

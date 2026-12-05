@@ -212,4 +212,13 @@ export const EXTRA = {
   smsOpen: ['Open the SMS', 'ኤስኤምኤሱን ክፈቺ', 'SMS bani'],
   // REVIEW: native speaker
   needsNet: ['Needs internet. Connect and try again. Nothing is saved to send later.', 'ኢንተርኔት ያስፈልጋል። ተገናኚና እንደገና ሞክሪ። በኋላ ለመላክ ምንም አይቀመጥም።', "Interneetii barbaada. Walqunnamiitii irra deebi'ii yaali. Booda erguuf homtuu hin kuufamu."],
+  // ---- Custom safety timer ----
+  // REVIEW: native speaker
+  ciCustom: ['Custom time', 'የራስሽ ጊዜ', 'Yeroo mataa kee'],
+  // REVIEW: native speaker
+  ciHours: ['Hours', 'ሰዓት', "Sa'aatii"],
+  // REVIEW: native speaker
+  ciMinutes: ['Minutes', 'ደቂቃ', 'Daqiiqaa'],
+  // REVIEW: native speaker
+  ciRange: ['Choose from 1 minute to 4 hours.', 'ከ1 ደቂቃ እስከ 4 ሰዓት ምረጪ።', "Daqiiqaa 1 hanga sa'aatii 4 filadhu."],
 } as const satisfies Record<string, readonly [string, string, string]>;

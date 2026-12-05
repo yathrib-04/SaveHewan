@@ -92,3 +92,14 @@ Every new string is marked `// REVIEW: native speaker` in the code. Where:
 - `src/lib/safety/keywords.ts` v3: `rebuild` topic words (used only to pick a chip, never for safety).
 
 Legal lead: the Amharic and Afaan Oromoo proclamation numbers are written in the Gregorian form from the deck (1156/2019, 1064/2017). Change them to the form people know if that is clearer.
+
+## Prompt 4 (custom safety timer)
+
+New strings in `src/lib/i18n/extra.ts`, marked `// REVIEW: native speaker`:
+
+| Key | English | Amharic | Afaan Oromoo | AM ok | OM ok |
+|---|---|---|---|---|---|
+| `ciCustom` | Custom time | የራስሽ ጊዜ | Yeroo mataa kee | ☐ | ☐ |
+| `ciHours` | Hours | ሰዓት | Sa'aatii | ☐ | ☐ |
+| `ciMinutes` | Minutes | ደቂቃ | Daqiiqaa | ☐ | ☐ |
+| `ciRange` | Choose from 1 minute to 4 hours. | ከ1 ደቂቃ እስከ 4 ሰዓት ምረጪ። | Daqiiqaa 1 hanga sa'aatii 4 filadhu. | ☐ | ☐ |

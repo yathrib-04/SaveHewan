@@ -41,7 +41,7 @@ export function ShareScreen() {
 
   if (!story) {
     return (
-      <div className="col animate-up py-6 flex flex-col gap-3.5">
+      <div className="col-narrow animate-up py-6 flex flex-col gap-3.5">
         <h2 className="m-0 text-[26px] font-bold leading-snug">{s.needStory}</h2>
         <Btn variant="accent" onClick={() => go('story')}>{s.myStory}</Btn>
       </div>
@@ -85,7 +85,7 @@ export function ShareScreen() {
   const name = cur?.names[L] ?? '';
 
   return (
-    <div className="col animate-up flex-1 py-6 flex flex-col gap-3.5">
+    <div className="col-narrow animate-up flex-1 py-6 flex flex-col gap-3.5">
       {/* Sharing needs the server: say so plainly offline. Nothing is queued. */}
       {!online && <div role="status" className="p-3.5 rounded-[16px] bg-chip text-[15px] font-semibold leading-snug">{s.needsNet}</div>}
       {err && online && <div role="alert" className="text-[15px] text-accent-ink">{s.netError}</div>}
@@ -124,7 +124,7 @@ export function ShareScreen() {
           <h2 className="m-0 text-[24px] font-bold leading-snug">{fill(s.granted, { c: name })}</h2>
           <div className="text-[14px] text-muted">{s.accessLog}</div>
           {log.filter((l) => l.action === 'opened').map((l, i) => (
-            <div key={i} className="px-3.5 py-3 rounded-[14px] bg-white border border-line flex justify-between text-[14px]">
+            <div key={i} className="px-3.5 py-3 rounded-[14px] glass flex justify-between text-[14px]">
               <span>{name + s.opened}</span><span className="text-muted">{new Date(l.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
             </div>
           ))}

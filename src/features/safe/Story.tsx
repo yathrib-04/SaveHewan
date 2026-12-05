@@ -48,12 +48,12 @@ export function StoryScreen() {
 
   if (!editing && story) {
     return (
-      <div className="col animate-up flex-1 flex flex-col justify-between py-6 gap-4">
+      <div className="col-narrow animate-up flex-1 flex flex-col justify-between py-6 gap-4">
         <div className="animate-pop flex flex-col gap-3.5">
           <div className="flex items-center gap-2.5 text-[15px] font-semibold"><Lock size={20} className="text-accent" aria-hidden />{s.storySaved}</div>
           <h2 className="m-0 text-[26px] font-bold">{s.myStory}</h2>
           {storyRows(s, { ...story, voiceSec: story.voice?.sec ?? 0 }).map((r) => (
-            <div key={r.k} className="px-4 py-3.5 rounded-2xl bg-white border border-line flex flex-col gap-[3px]">
+            <div key={r.k} className="px-4 py-3.5 rounded-2xl glass flex flex-col gap-[3px]">
               <span className="text-[13px] text-muted">{r.k}</span>
               <span className="text-[16px] leading-snug whitespace-pre-wrap">{r.v}</span>
             </div>
@@ -70,7 +70,7 @@ export function StoryScreen() {
   }
 
   return (
-    <div className="col animate-up flex-1 flex flex-col justify-between py-6 gap-4">
+    <div className="col-narrow animate-up flex-1 flex flex-col justify-between py-6 gap-4">
       <div className="flex flex-col gap-3.5">
         <div className="flex gap-1.5" aria-hidden>{Array.from({ length: STEPS }, (_, i) => i + 1).map((n) => <span key={n} className={cx('flex-1 h-[5px] rounded', n <= step ? 'bg-accent' : 'bg-line')} />)}</div>
         <div className="text-[14px] text-muted">{s.step} {step} / {STEPS}</div>
@@ -131,7 +131,7 @@ export function StoryScreen() {
             <textarea aria-label={s.s4} value={words} onChange={(e) => setWords(e.target.value)} placeholder={s.wordsPh} rows={4} maxLength={4000}
               className="px-4 py-3.5 rounded-[18px] border border-line2 bg-white text-[16px] leading-normal resize-none" />
             {!story?.counted && (
-              <label className="flex gap-3 items-start p-3.5 rounded-[18px] bg-white border border-line cursor-pointer">
+              <label className="flex gap-3 items-start p-3.5 rounded-[18px] glass cursor-pointer">
                 <input type="checkbox" checked={countMe} onChange={(e) => setCountMe(e.target.checked)} className="mt-1 w-5 h-5 accent-[#C2410C] shrink-0" />
                 <span className="flex flex-col gap-1"><span className="text-[15px] font-semibold leading-snug">{s.countMe}</span><span className="text-[13px] text-muted leading-normal">{s.countMeSub}</span></span>
               </label>
