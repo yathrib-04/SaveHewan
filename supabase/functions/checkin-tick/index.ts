@@ -8,10 +8,18 @@ import { adminClient, logEvent } from '../_shared/supa.ts';
 
 const provider = getProvider(Deno.env.get('SMS_PROVIDER'));
 const SECRET = Deno.env.get('CHECKIN_SECRET') ?? '';
+// Only pg_cron knows this (stored in Vault as 'cron_secret', migration 4). Works with or without legacy API keys.
+const CRON = Deno.env.get('CRON_SECRET') ?? '';
+
+function sameSecret(a: string, b: string): boolean {
+  if (!a || a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
 
 Deno.serve(async (req) => {
-  const auth = req.headers.get('Authorization') ?? '';
-  if (auth !== `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`) return json({ error: 'forbidden' }, 403);
+  if (!CRON || !sameSecret(req.headers.get('x-cron-secret') ?? '', CRON)) return json({ error: 'forbidden' }, 403);
   const db = adminClient();
   // Claim overdue rows atomically so two runs never send twice.
   const { data: rows } = await db.from('checkins').update({ status: 'fired' })

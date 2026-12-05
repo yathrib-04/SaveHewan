@@ -73,18 +73,19 @@ npm run build            # tsc + vite build + PWA service worker
 
 ```bash
 supabase link --project-ref <ref>
-# 1. Vault secrets used by pg_cron. Run these in the SQL editor BEFORE pushing migration 2:
+# 1. Vault secrets used by pg_cron. Run these in the SQL editor BEFORE `db push`:
 #    select vault.create_secret('https://<ref>.supabase.co', 'project_url');
-#    select vault.create_secret('<service-role-key>', 'service_role_key');
+#    select vault.create_secret('<cron-secret>', 'cron_secret');   -- same value as CRON_SECRET below
+#    (No service_role key needed: works on new projects that only have publishable/secret keys.)
 supabase db push                         # schema + RLS + RPCs + pg_cron jobs
 psql "$DATABASE_URL" -f supabase/seed.sql   # synthetic services, centres, reviewed answers, SYNTHETIC insight counts
-supabase secrets set GEMINI_API_KEY=... GEMINI_MODEL=gemini-3.8-flash SMS_PROVIDER=mock CHECKIN_SECRET=... USSD_SHARED_SECRET=...
-supabase functions deploy hewan send-alert checkin checkin-tick count-story insights
-supabase functions deploy ussd --no-verify-jwt
+supabase secrets set GEMINI_API_KEY=... GEMINI_MODEL=gemini-3.8-flash SMS_PROVIDER=mock CHECKIN_SECRET=... USSD_SHARED_SECRET=... CRON_SECRET=<cron-secret>
+supabase functions deploy hewan send-alert checkin count-story insights
+supabase functions deploy ussd checkin-tick --no-verify-jwt   # both check their own secret
 ```
 
 - In the dashboard, under **Auth → Providers**, turn on **Anonymous sign-ins**. Her phone is an anonymous user.
-- Put the URL and anon key in `.env.local` (or in Vercel project env) and rebuild.
+- Put the URL and the publishable key (`sb_publishable_…`, or the legacy anon key) in `.env.local` as `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` (or in Vercel project env) and rebuild.
 
 **Link a demo centre account.** Create a user under Auth → Users, with email and password, using a synthetic address. Then run:
 

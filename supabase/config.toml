@@ -10,3 +10,7 @@ enable_anonymous_sign_ins = true
 # The USSD aggregator cannot send a Supabase JWT. Protect it with the aggregator's IP allow-list
 # / shared secret (USSD_SHARED_SECRET) when going live.
 verify_jwt = false
+
+[functions.checkin-tick]
+# Called only by pg_cron, which proves itself with the x-cron-secret header (CRON_SECRET), not a JWT.
+verify_jwt = false

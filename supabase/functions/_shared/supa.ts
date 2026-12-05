@@ -4,9 +4,21 @@ import { isAbuseType, isSubcity, NOT_GIVEN, type AbuseType } from './taxonomy.ts
 
 declare const Deno: { env: { get(k: string): string | undefined } };
 
+/**
+ * The server key: the new secret key (SUPABASE_SECRET_KEYS, a JSON dictionary keyed by name) when the
+ * project has one, otherwise the legacy service_role key. New projects have no legacy keys.
+ */
+function serverKey(): string {
+  try {
+    const keys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}') as Record<string, string>;
+    if (keys.default) return keys.default;
+  } catch { /* fall through to the legacy key */ }
+  return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+}
+
 let admin: SupabaseClient | null = null;
 export function adminClient(): SupabaseClient {
-  return (admin ??= createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } }));
+  return (admin ??= createClient(Deno.env.get('SUPABASE_URL')!, serverKey(), { auth: { persistSession: false } }));
 }
 
 /** The caller's user id (anonymous device or centre), or null. */
