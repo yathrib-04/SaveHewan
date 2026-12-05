@@ -15,7 +15,7 @@ import { ShareScreen } from '../features/safe/Share.tsx';
 import { StoryScreen } from '../features/safe/Story.tsx';
 import { InstantSos } from '../features/setup/InstantSos.tsx';
 import { fill, useLang } from '../lib/i18n/index.ts';
-import { NavContext, type Nav, type ScreenName } from './nav.ts';
+import { NavContext, type Nav, type NavParams, type ScreenName } from './nav.ts';
 import { useSession } from './session.tsx';
 import { DEMO } from '../lib/demo.ts';
 
@@ -27,6 +27,7 @@ export function AppShell({ onExit }: { onExit: () => void }) {
   const toast = useToast();
   const [screen, setScreen] = useState<ScreenName>('home');
   const [hist, setHist] = useState<ScreenName[]>([]);
+  const [params, setParams] = useState<NavParams>({});
   const [call, setCall] = useState<'991' | '7711' | null>(null);
   const [consentBusy, setConsentBusy] = useState(false);
   const [consentHidden, setConsentHidden] = useState<string | null>(null);
@@ -34,8 +35,9 @@ export function AppShell({ onExit }: { onExit: () => void }) {
   const hideSuspended = useRef(0);
   const scroller = useRef<HTMLDivElement>(null);
 
-  const go = useCallback((next: ScreenName) => {
+  const go = useCallback((next: ScreenName, p: NavParams = {}) => {
     backOverride.current = null;
+    setParams(p);
     setHist((h) => [...h, screen].slice(-20));
     setScreen(next);
     setCall(null);
@@ -48,10 +50,11 @@ export function AppShell({ onExit }: { onExit: () => void }) {
     let prev = c.pop() ?? 'home';
     while (prev === 'sos') prev = c.pop() ?? 'home';
     setHist(c);
+    setParams({});
     setScreen(prev);
     scroller.current?.scrollTo(0, 0);
   }, [hist]);
-  const home = useCallback(() => { backOverride.current = null; setHist([]); setScreen('home'); }, []);
+  const home = useCallback(() => { backOverride.current = null; setHist([]); setParams({}); setScreen('home'); }, []);
 
   // Navigating away stops any Listen playback.
   useEffect(() => stopAudio, [screen]);
@@ -68,11 +71,11 @@ export function AppShell({ onExit }: { onExit: () => void }) {
   }, [onExit]);
 
   const nav: Nav = useMemo(() => ({
-    screen, go, back, home, exit: onExit,
+    screen, params, go, back, home, exit: onExit,
     openCall: (n) => setCall(n),
     setBackOverride: (fn) => { backOverride.current = fn; },
     suspendHideLock: () => { hideSuspended.current = Date.now() + 60_000; },
-  }), [screen, go, back, home, onExit]);
+  }), [screen, params, go, back, home, onExit]);
 
   // The file picker returns focus: resume normal auto-lock shortly after.
   useEffect(() => {
