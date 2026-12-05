@@ -19,8 +19,9 @@ Deno.serve(async (req) => {
 
   if (b?.action === 'start') {
     const minutes = Number(b.minutes);
-    if (![30, 60, 120].includes(minutes)) return json({ error: 'minutes' }, 400);
-    const a = parseAlert({ ...b, reason: 'timer' });
+    // Any whole number of minutes from 1 to MAX_MIN (presets or her own custom time).
+    if (!Number.isInteger(minutes) || minutes < 1 || minutes > MAX_MIN) return json({ error: 'minutes' }, 400);
+    const a = parseAlert({ ...b, trigger: 'timer' });
     if (!a) return json({ error: 'invalid' }, 400);
     const due = new Date(Date.now() + minutes * 60_000).toISOString();
     const { data, error } = await db.from('checkins').insert({

@@ -6,9 +6,10 @@ import {
 } from './crypto.ts';
 
 export type Profile = 'a' | 'b'; // a = her real profile, b = decoy profile
-export type Kind = 'story' | 'proof' | 'people' | 'auth' | 'shares' | 'checkin' | 'duress';
+export type Kind = 'story' | 'proof' | 'people' | 'auth' | 'shares' | 'checkin';
 
-export interface VaultRow extends Box { id?: number; profile: Profile | 'x'; kind: Kind; at: number }
+export interface VaultRow extends Box { id?: number; kind: Kind; at: number }
+interface DuressRow extends Box { id?: number; at: number }
 interface KV { k: string; v: unknown }
 
 export interface SetupRecord {
@@ -19,12 +20,32 @@ export interface SetupRecord {
   dkA?: Box; dkB?: Box;
 }
 
+/**
+ * Separate object stores, one per profile, each encrypted with its own key:
+ *   c1 = real profile, c2 = decoy profile, c3 = her trusted people under the duress key.
+ * A Vault only ever holds a handle to its own store, so the decoy cannot read, change or
+ * delete real rows (it could not decrypt them anyway). Names are neutral on purpose:
+ * someone looking in the browser's storage tools sees "wx-cache" with c1, c2, c3.
+ */
 class WxDB extends Dexie {
   kv!: Table<KV, string>;
-  vault!: Table<VaultRow, number>;
+  c1!: Table<VaultRow, number>;
+  c2!: Table<VaultRow, number>;
+  c3!: Table<DuressRow, number>;
   constructor() {
     super('wx-cache');
     this.version(1).stores({ kv: 'k', vault: '++id, [profile+kind]' });
+    // v2: move rows from the shared v1 table into one store per profile.
+    this.version(2).stores({ kv: 'k', vault: '++id, [profile+kind]', c1: '++id, kind', c2: '++id, kind', c3: '++id' }).upgrade(async (tx) => {
+      const rows = await tx.table('vault').toArray() as (VaultRow & { profile: string })[];
+      for (const r of rows) {
+        const row = { kind: r.kind, iv: r.iv, ct: r.ct, at: r.at };
+        if (r.profile === 'a') await tx.table('c1').add(row);
+        else if (r.profile === 'b') await tx.table('c2').add(row);
+        else if (r.profile === 'x') await tx.table('c3').add({ iv: r.iv, ct: r.ct, at: r.at });
+      }
+    });
+    this.version(3).stores({ vault: null });
   }
 }
 
@@ -96,50 +117,53 @@ export async function eraseEverything(): Promise<void> {
   db = new WxDB();
 }
 
-/** Encrypted record store for one unlocked profile. */
+/** Encrypted record store for one unlocked profile. It can reach only its own object store. */
 export class Vault {
   readonly profile: Profile;
   private key: CryptoKey;
   private duressKey: CryptoKey | null;
+  private get t(): Table<VaultRow, number> { return this.profile === 'a' ? db.c1 : db.c2; }
   constructor(u: Unlocked) {
     this.profile = u.profile; this.key = u.key; this.duressKey = u.duressKey;
   }
   async getOne<T>(kind: Kind): Promise<T | null> {
-    const row = await db.vault.where({ profile: this.profile, kind }).first();
+    const row = await this.t.where({ kind }).first();
     return row ? decryptJson<T>(this.key, row) : null;
   }
   async setOne(kind: Kind, value: unknown): Promise<void> {
     const box = await encryptJson(this.key, value);
-    await db.transaction('rw', db.vault, async () => {
-      await db.vault.where({ profile: this.profile, kind }).delete();
-      await db.vault.add({ profile: this.profile, kind, ...box, at: Date.now() });
+    const t = this.t;
+    await db.transaction('rw', t, async () => {
+      await t.where({ kind }).delete();
+      await t.add({ kind, ...box, at: Date.now() });
     });
   }
   async clear(kind: Kind): Promise<void> {
-    await db.vault.where({ profile: this.profile, kind }).delete();
+    await this.t.where({ kind }).delete();
   }
   async list<T>(kind: Kind): Promise<{ id: number; value: T }[]> {
-    const rows = await db.vault.where({ profile: this.profile, kind }).sortBy('at');
+    const rows = await this.t.where({ kind }).sortBy('at');
     return Promise.all(rows.map(async (r) => ({ id: r.id!, value: await decryptJson<T>(this.key, r) })));
   }
   async add(kind: Kind, value: unknown): Promise<number> {
-    return db.vault.add({ profile: this.profile, kind, ...(await encryptJson(this.key, value)), at: Date.now() }) as Promise<number>;
+    return this.t.add({ kind, ...(await encryptJson(this.key, value)), at: Date.now() }) as Promise<number>;
   }
   async remove(id: number): Promise<void> {
-    await db.vault.delete(id);
+    await this.t.delete(id);
   }
-  /** Main profile keeps a copy of trusted people under the duress key, for the decoy code alert. */
+  /** Real profile only: keeps a copy of her trusted people under the duress key, for the decoy-code alert. */
   async setDuressCopy(value: unknown): Promise<void> {
     if (!this.duressKey || this.profile !== 'a') return;
     const box = await encryptJson(this.duressKey, value);
-    await db.transaction('rw', db.vault, async () => {
-      await db.vault.where({ profile: 'x', kind: 'duress' }).delete();
-      await db.vault.add({ profile: 'x', kind: 'duress', ...box, at: Date.now() });
+    await db.transaction('rw', db.c3, async () => {
+      await db.c3.clear();
+      await db.c3.add({ ...box, at: Date.now() });
     });
   }
+  /** Decoy profile only: reads that copy to send the silent alert. Read-only. */
   async getDuressCopy<T>(): Promise<T | null> {
-    if (!this.duressKey) return null;
-    const row = await db.vault.where({ profile: 'x', kind: 'duress' }).first();
+    if (!this.duressKey || this.profile !== 'b') return null;
+    const row = await db.c3.toCollection().first();
     return row ? decryptJson<T>(this.duressKey, row) : null;
   }
   forget(): void {

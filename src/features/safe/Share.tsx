@@ -7,6 +7,8 @@ import { codeHash, encryptJson, exportRawKey, makeShareCode, newShareKey } from 
 import { fill, useLang } from '../../lib/i18n/index.ts';
 import type { Centre } from '../../lib/sampleData.ts';
 import type { SharePayload } from './storyRows.ts';
+import { DEMO } from '../../lib/demo.ts';
+import { useOnline } from '../../lib/offline.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -24,6 +26,7 @@ export function ShareScreen() {
   const [err, setErr] = useState(false);
   const [log, setLog] = useState<AccessEntry[]>([]);
   const [fresh, setFresh] = useState(false);
+  const online = useOnline();
   const cur: ShareRecord | undefined = fresh ? undefined : shares[shares.length - 1];
 
   useEffect(() => { api.listCentres().then(setCentres).catch(() => setErr(true)); }, [api]);
@@ -38,7 +41,7 @@ export function ShareScreen() {
 
   if (!story) {
     return (
-      <div className="col animate-up py-6 flex flex-col gap-3.5">
+      <div className="col-narrow animate-up py-6 flex flex-col gap-3.5">
         <h2 className="m-0 text-[26px] font-bold leading-snug">{s.needStory}</h2>
         <Btn variant="accent" onClick={() => go('story')}>{s.myStory}</Btn>
       </div>
@@ -54,7 +57,7 @@ export function ShareScreen() {
       const key = await newShareKey();
       const payload: SharePayload = {
         v: 1,
-        story: { types: story.types, when: story.when, area: story.area, words: story.words, voiceSec: story.voice?.sec ?? 0 },
+        story: { types: story.types, when: story.when, place: story.place ?? null, area: story.area, words: story.words, voiceSec: story.voice?.sec ?? 0 },
         proofs: proofs.map(({ value: p }) => ({ kind: p.kind, title: p.title, hash: p.hash, at: p.at })),
       };
       const box = await encryptJson(key, payload);
@@ -76,20 +79,22 @@ export function ShareScreen() {
     } catch { setErr(true); } finally { setBusy(false); }
   };
 
-  const demoLink = import.meta.env.VITE_DEMO_HINTS === '1' && (
+  const demoLink = DEMO && (
     <button type="button" onClick={() => { suspendHideLock(); window.open('/centre', '_blank', 'noopener'); }} className="min-h-[52px] rounded-2xl border border-dashed border-muted bg-transparent text-[14px] font-semibold">{s.demoCentre}</button>
   );
   const name = cur?.names[L] ?? '';
 
   return (
-    <div className="col animate-up flex-1 py-6 flex flex-col gap-3.5">
-      {err && <div role="alert" className="text-[15px] text-accent-ink">{s.netError}</div>}
+    <div className="col-narrow animate-up flex-1 py-6 flex flex-col gap-3.5">
+      {/* Sharing needs the server: say so plainly offline. Nothing is queued. */}
+      {!online && <div role="status" className="p-3.5 rounded-[16px] bg-chip text-[15px] font-semibold leading-snug">{s.needsNet}</div>}
+      {err && online && <div role="alert" className="text-[15px] text-accent-ink">{s.netError}</div>}
 
       {!cur && (
         <div className="flex flex-col gap-3">
           <h2 className="m-0 text-[26px] font-bold">{s.chooseCentre}</h2>
           {centres.map((c, i) => <Option key={c.id} on={pick === i} onClick={() => setPick(i)} className="min-h-16 text-[16px]">{[c.name_en, c.name_am, c.name_om][L]}</Option>)}
-          <Btn variant="accent" className="mt-1.5" disabled={busy || !centres.length} onClick={makeCode}>{s.makeCode}</Btn>
+          <Btn variant="accent" className="mt-1.5" disabled={busy || !online || !centres.length} onClick={makeCode}>{s.makeCode}</Btn>
           <div className="text-[12px] text-muted">{s.sampleNote}</div>
         </div>
       )}
@@ -119,7 +124,7 @@ export function ShareScreen() {
           <h2 className="m-0 text-[24px] font-bold leading-snug">{fill(s.granted, { c: name })}</h2>
           <div className="text-[14px] text-muted">{s.accessLog}</div>
           {log.filter((l) => l.action === 'opened').map((l, i) => (
-            <div key={i} className="px-3.5 py-3 rounded-[14px] bg-white border border-line flex justify-between text-[14px]">
+            <div key={i} className="px-3.5 py-3 rounded-[14px] glass flex justify-between text-[14px]">
               <span>{name + s.opened}</span><span className="text-muted">{new Date(l.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
             </div>
           ))}
@@ -134,7 +139,7 @@ export function ShareScreen() {
           <Btn className="text-[16px] font-semibold" onClick={() => setFresh(true)}>{s.newCode}</Btn>
         </div>
       )}
-      {import.meta.env.VITE_DEMO_HINTS === '1' && cur && api.mode === 'local' && (
+      {DEMO && cur && api.mode === 'local' && (
         <DemoNote>Local demo mode: the counsellor screen must be another tab of this same browser. Configure Supabase to share across two devices.</DemoNote>
       )}
     </div>

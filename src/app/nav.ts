@@ -1,10 +1,15 @@
 import { createContext, useContext } from 'react';
+import type { ServiceType } from '../lib/sampleData.ts';
 
 export type ScreenName = 'home' | 'help' | 'sos' | 'people' | 'finder' | 'hewan' | 'safe' | 'story' | 'proof' | 'share' | 'checkin' | 'learn' | 'setup';
 
+/** Optional details for the next screen, e.g. which need Find a safe place opens with. */
+export interface NavParams { need?: ServiceType }
+
 export interface Nav {
   screen: ScreenName;
-  go: (s: ScreenName) => void;
+  params: NavParams;
+  go: (s: ScreenName, params?: NavParams) => void;
   back: () => void;
   home: () => void;
   exit: () => void;

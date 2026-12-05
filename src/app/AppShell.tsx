@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, Cloud } from 'lucide-react';
-import { Btn, LangSwitch, Sheet, useToast } from '../components/ui.tsx';
+import { ChevronLeft, Cloud, CloudOff } from 'lucide-react';
+import { Btn, LangSwitch, Sheet, stopAudio, useToast } from '../components/ui.tsx';
 import { CheckinScreen } from '../features/checkin/Checkin.tsx';
 import { Finder } from '../features/help/Finder.tsx';
 import { Help } from '../features/help/Help.tsx';
@@ -15,8 +15,11 @@ import { ShareScreen } from '../features/safe/Share.tsx';
 import { StoryScreen } from '../features/safe/Story.tsx';
 import { InstantSos } from '../features/setup/InstantSos.tsx';
 import { fill, useLang } from '../lib/i18n/index.ts';
-import { NavContext, type Nav, type ScreenName } from './nav.ts';
+import { NavContext, type Nav, type NavParams, type ScreenName } from './nav.ts';
 import { useSession } from './session.tsx';
+import { DEMO } from '../lib/demo.ts';
+import { useOnline } from '../lib/offline.ts';
+import { HeroVideo } from '../components/HeroVideo.tsx';
 
 const IDLE_MS = 2 * 60 * 1000;
 
@@ -26,15 +29,18 @@ export function AppShell({ onExit }: { onExit: () => void }) {
   const toast = useToast();
   const [screen, setScreen] = useState<ScreenName>('home');
   const [hist, setHist] = useState<ScreenName[]>([]);
+  const [params, setParams] = useState<NavParams>({});
   const [call, setCall] = useState<'991' | '7711' | null>(null);
   const [consentBusy, setConsentBusy] = useState(false);
   const [consentHidden, setConsentHidden] = useState<string | null>(null);
   const backOverride = useRef<(() => boolean) | null>(null);
   const hideSuspended = useRef(0);
   const scroller = useRef<HTMLDivElement>(null);
+  const online = useOnline();
 
-  const go = useCallback((next: ScreenName) => {
+  const go = useCallback((next: ScreenName, p: NavParams = {}) => {
     backOverride.current = null;
+    setParams(p);
     setHist((h) => [...h, screen].slice(-20));
     setScreen(next);
     setCall(null);
@@ -47,10 +53,14 @@ export function AppShell({ onExit }: { onExit: () => void }) {
     let prev = c.pop() ?? 'home';
     while (prev === 'sos') prev = c.pop() ?? 'home';
     setHist(c);
+    setParams({});
     setScreen(prev);
     scroller.current?.scrollTo(0, 0);
   }, [hist]);
-  const home = useCallback(() => { backOverride.current = null; setHist([]); setScreen('home'); }, []);
+  const home = useCallback(() => { backOverride.current = null; setHist([]); setParams({}); setScreen('home'); }, []);
+
+  // Navigating away stops any Listen playback.
+  useEffect(() => stopAudio, [screen]);
 
   // Auto-lock: 2 minutes without a touch, or the moment the page is hidden.
   useEffect(() => {
@@ -64,11 +74,11 @@ export function AppShell({ onExit }: { onExit: () => void }) {
   }, [onExit]);
 
   const nav: Nav = useMemo(() => ({
-    screen, go, back, home, exit: onExit,
+    screen, params, go, back, home, exit: onExit,
     openCall: (n) => setCall(n),
     setBackOverride: (fn) => { backOverride.current = fn; },
     suspendHideLock: () => { hideSuspended.current = Date.now() + 60_000; },
-  }), [screen, go, back, home, onExit]);
+  }), [screen, params, go, back, home, onExit]);
 
   // The file picker returns focus: resume normal auto-lock shortly after.
   useEffect(() => {
@@ -92,8 +102,9 @@ export function AppShell({ onExit }: { onExit: () => void }) {
   const showBrand = screen === 'home';
   return (
     <NavContext.Provider value={nav}>
-      <div className="h-full flex flex-col bg-bg">
-        <header className="col flex-none h-[60px] flex items-center justify-between border-b border-[#ECE8E2] bg-bg">
+      <div className="relative h-full flex flex-col bg-bg">
+        {screen === 'home' && <HeroVideo />}
+        <header className="relative z-10 col flex-none h-[60px] flex items-center justify-between border-b border-[#ECE8E2] bg-white/70 backdrop-blur-xl">
           {showBrand ? (
             <div className="flex items-center gap-2.5 pl-1">
               <div className="font-bold text-[18px] tracking-[-0.3px]">SaveHewan<span className="text-accent">.</span></div>
@@ -104,14 +115,19 @@ export function AppShell({ onExit }: { onExit: () => void }) {
               <ChevronLeft size={22} aria-hidden />{s.back}
             </button>
           )}
+          <div className="flex items-center gap-2">
+          {!online && <span role="status" className="flex items-center gap-1 text-[12px] text-muted"><CloudOff size={15} aria-hidden />{s.offline}</span>}
           <button type="button" onClick={onExit} aria-label="Quick exit to weather" className="h-11 px-3.5 border border-line2 bg-white rounded-full flex items-center gap-1.5 text-[14px] font-semibold">
             <Cloud size={18} strokeWidth={1.8} aria-hidden />{s.exit}
           </button>
+          </div>
         </header>
-        {session.profile === 'b' && import.meta.env.VITE_DEMO_HINTS === '1' && (
-          <div className="col flex-none py-1.5 bg-chip text-muted text-[11px]">Demo note (never shown to her): decoy opened, silent alert sent.</div>
+        {session.profile === 'b' && DEMO && (
+          <div className="col flex-none py-1.5 bg-chip text-muted text-[11px]">
+            Demo (?demo=1 only): decoy profile open. Silent alert: {session.decoyAlert === 'sent' ? 'sent' : session.decoyAlert === 'none' ? 'no trusted people saved in the real profile' : session.decoyAlert === 'failed' ? 'failed' : 'sending…'}
+          </div>
         )}
-        <main ref={scroller} className="flex-1 overflow-y-auto min-h-0 flex flex-col no-scrollbar">
+        <main ref={scroller} className="relative z-10 flex-1 overflow-y-auto min-h-0 flex flex-col no-scrollbar">
           {screen === 'home' && <Home />}
           {screen === 'help' && <Help />}
           {screen === 'sos' && <Sos />}

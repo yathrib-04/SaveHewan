@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { classify, filterOutput, scrub } from '../../supabase/functions/_shared/hewanCore.ts';
+import { strings } from './i18n/index.ts';
+import fs from 'node:fs';
+import { chipsFor, cleanReply, detectCrisis, filterOutput, parseTurns, scrub } from '../../supabase/functions/_shared/hewanCore.ts';
+import { canOpenLevel, hasCertificate } from '../features/learn/progress.ts';
 import { handleUssd } from '../../supabase/functions/_shared/ussd.ts';
 import { parseAlert } from '../../supabase/functions/_shared/alertInput.ts';
 import { alertMessage } from '../../supabase/functions/_shared/alertText.ts';
@@ -8,15 +11,40 @@ import { maskPhone } from '../../supabase/functions/_shared/sms.ts';
 const deps = { makeCode: () => 'ABC-DEF', makeAppt: () => '1234' };
 
 describe('hewan pipeline', () => {
-  it('danger wins over every other intent', () => {
-    expect(classify('where can I go, he has a knife')).toBe('danger');
-    expect(classify('ቢላ ይዞ መጣ')).toBe('danger');
-    expect(classify('na hordofa')).toBe('danger');
+  it('violence danger in all three languages', () => {
+    expect(detectCrisis('where can I go, he has a knife')).toEqual({ violence: true, selfHarm: false });
+    expect(detectCrisis('ቢላ ይዞ መጣ').violence).toBe(true);
+    expect(detectCrisis('na hordofa').violence).toBe(true);
+    expect(detectCrisis('is a screenshot enough proof')).toEqual({ violence: false, selfHarm: false });
   });
-  it('keyword intents', () => {
-    expect(classify('is a screenshot enough proof')).toBe('proof');
-    expect(classify('የት መሄድ እችላለሁ')).toBe('where');
-    expect(classify('hello')).toBe('fallback');
+  it('self-harm is separate from violence', () => {
+    expect(detectCrisis('I want to kill myself')).toEqual({ violence: false, selfHarm: true });
+    expect(detectCrisis('መሞት እፈልጋለሁ').selfHarm).toBe(true);
+    expect(detectCrisis("of ajjeesuu yaada").selfHarm).toBe(true);
+    expect(detectCrisis('of ajjeesuu yaada').violence).toBe(false);
+    expect(detectCrisis('he will kill me and I want to die')).toEqual({ violence: true, selfHarm: true });
+  });
+  it('chips always offer a person, plus one that fits', () => {
+    expect(chipsFor('is a screenshot enough proof')).toEqual(['person', 'safe']);
+    expect(chipsFor('where is a shelter')).toEqual(['person', 'finder']);
+    expect(chipsFor('hello')[0]).toBe('person');
+  });
+  it('AI reply check: numbers, links, length, empty', () => {
+    expect(cleanReply('Call 0911 223344 or 7711. See https://x.example')).toBe('Call [•••] or 7711. See [•••]');
+    expect(cleanReply('   ')).toBe('');
+    expect(cleanReply('[•••] 12')).toBe('');
+    const long = Array.from({ length: 60 }, () => 'One two three.').join(' ');
+    expect(cleanReply(long).split(/\s+/).length).toBeLessThanOrEqual(130);
+    expect(cleanReply(long).endsWith('.')).toBe(true);
+  });
+  it('conversation must be well-formed and end with her message', () => {
+    expect(parseTurns([{ role: 'user', text: 'hi' }])).toHaveLength(1);
+    expect(parseTurns([{ role: 'user', text: 'hi' }, { role: 'model', text: 'hello' }])).toBeNull();
+    expect(parseTurns([{ role: 'system', text: 'x' }])).toBeNull();
+    expect(parseTurns(Array.from({ length: 13 }, () => ({ role: 'user', text: 'x' })))).toBeNull();
+  });
+  it('the Edge Function keyword copy is identical to the reviewed file', () => {
+    expect(fs.readFileSync('supabase/functions/_shared/keywords.ts', 'utf8')).toBe(fs.readFileSync('src/lib/safety/keywords.ts', 'utf8'));
   });
   it('scrubs numbers, emails, ids and names but keeps 991/7711', () => {
     const r = scrub('My husband Abebe hit me. Call 0911 223344 or a@b.com, ID AB1234567. Police 991');
@@ -56,12 +84,174 @@ describe('ussd', () => {
 
 describe('alerts', () => {
   it('validates and caps contacts; sub-city only by default', () => {
-    const a = parseAlert({ lang: 'en', reason: 'sos', subcity: 'Bole', contacts: [{ name: 'Test User 01', phone: '0900000000' }, { name: 'x', phone: 'abc' }] });
+    const a = parseAlert({ lang: 'en', trigger: 'sos', subcity: 'Bole', contacts: [{ name: 'Test User 01', phone: '0900000000' }, { name: 'x', phone: 'abc' }] });
     expect(a?.contacts).toHaveLength(1);
     expect(alertMessage('en', a!.subcity, a!.location)).toBe('I need help. This is an automatic message. My area: Bole');
-    expect(parseAlert({ lang: 'xx', reason: 'sos', contacts: [] })).toBeNull();
+    expect(parseAlert({ lang: 'xx', trigger: 'sos', contacts: [] })).toBeNull();
   });
   it('masks phone numbers in logs', () => {
     expect(maskPhone('+251900000000')).toBe('+251•••••••00');
+  });
+});
+
+describe('learn game order', () => {
+  it('a fresh profile can open only level 1, and has no certificate', () => {
+    expect(canOpenLevel([], 1)).toBe(true);
+    expect(canOpenLevel([], 2)).toBe(false);
+    expect(hasCertificate([])).toBe(false);
+  });
+  it('levels open strictly in order', () => {
+    expect(canOpenLevel([1], 2)).toBe(true);
+    expect(canOpenLevel([1, 3], 4)).toBe(false);
+    expect(canOpenLevel([1, 2, 3, 4, 5], 6)).toBe(false);
+  });
+  it('certificate needs 1 to 5', () => {
+    expect(hasCertificate([1, 2, 3, 4])).toBe(false);
+    expect(hasCertificate([5, 4, 3, 2, 1])).toBe(true);
+  });
+});
+
+describe('listen button fallbacks', () => {
+  it('matches a browser voice to the language, whatever the region suffix', async () => {
+    const { voiceMatches } = await import('./audio.ts');
+    expect(voiceMatches('am-ET', 'am')).toBe(true);
+    expect(voiceMatches('am_ET', 'am')).toBe(true);
+    expect(voiceMatches('om', 'om')).toBe(true);
+    expect(voiceMatches('en-US', 'am')).toBe(false);
+    expect(voiceMatches('amh', 'am')).toBe(false);
+  });
+  it('has no voice and no clip in a plain node run, so the toast is shown', async () => {
+    const { play, hasClip } = await import('./audio.ts');
+    expect(hasClip('am', 'does-not-exist')).toBe(false);
+    expect(await play({ key: 'k', text: 'hello', lang: 'am', id: 'does-not-exist' })).toBe('none');
+  });
+});
+
+describe('8 forms of abuse and "Where did it happen?"', () => {
+  it('My story, USSD and the shared list use the same 8 forms in the same order', async () => {
+    const { TYPE_KEYS } = await import('../features/safe/storyRows.ts');
+    const { ABUSE_TYPES } = await import('../../supabase/functions/_shared/taxonomy.ts');
+    expect([...TYPE_KEYS]).toEqual([...ABUSE_TYPES]);
+    expect(ABUSE_TYPES).toHaveLength(8);
+    expect(ABUSE_TYPES).not.toContain('femicide');
+    for (const lang of ['am', 'om', 'en'] as const) {
+      const s = strings(lang);
+      for (const k of ABUSE_TYPES) expect(s[('t' + k[0].toUpperCase() + k.slice(1)) as keyof typeof s]).toBeTruthy();
+    }
+  });
+  it('USSD accepts all 8 categories and nothing past 8', () => {
+    expect(handleUssd('3*3*8*1', deps).effect).toMatchObject({ kind: 'saved', cat: 8 });
+    expect(handleUssd('3*3*9', deps).node).toBe('cat');
+    expect(handleUssd('3*3', deps).body).toContain('8 Other/not sure');
+  });
+  it('a story saved before the place step still shows, with "None" for the place', async () => {
+    const { storyRows } = await import('../features/safe/storyRows.ts');
+    const s = strings('en');
+    const old = storyRows(s, { types: ['online'], when: 'week', area: 'Bole', words: '', voiceSec: 0 });
+    expect(old.find((r) => r.k === s.kPlace)?.v).toBe(s.none);
+    expect(old.find((r) => r.k === s.kWhat)?.v).toBe('Digital abuse');
+    const fresh = storyRows(s, { types: ['harmful'], place: 'work', when: 'today', area: 'Bole', words: '', voiceSec: 0 });
+    expect(fresh.find((r) => r.k === s.kPlace)?.v).toBe('At work or school');
+  });
+});
+
+describe('Dig deeper decks and Your rights', () => {
+  it('each deck has 3 to 5 cards (rights: the 7 legal cards), with at most 2 short sentences', async () => {
+    const { DECKS, DECK_ORDER } = await import('./decks.ts');
+    expect(DECK_ORDER).toHaveLength(5);
+    for (const k of DECK_ORDER) {
+      const n = DECKS[k].length;
+      if (k === 'rights') expect(n).toBe(7); else { expect(n).toBeGreaterThanOrEqual(3); expect(n).toBeLessThanOrEqual(5); }
+      for (const c of DECKS[k]) for (const body of c.body) {
+        const sentences = body.replace(/\b(No|Lak)\. /g, '$1 ').split(/[.!?።](?:\s|$)/).filter((x) => x.trim());
+        expect(sentences.length, `${c.id}: ${body}`).toBeLessThanOrEqual(2);
+      }
+    }
+    expect(new Set(DECK_ORDER.flatMap((k) => DECKS[k].map((c) => c.id))).size).toBe(DECK_ORDER.reduce((a, k) => a + DECKS[k].length, 0));
+  });
+  it('rights cards carry the deck facts, the honest note and no invented numbers', async () => {
+    const { DECKS } = await import('./decks.ts');
+    const en = DECKS.rights.map((c) => `${c.title[0]} ${c.body[0]}`).join(' ');
+    for (const f of ['Article 35', 'Article 34', 'Family Code (2000)', 'Criminal Code (2004)', '1156/2019', '1064/2017', 'CEDAW', 'Maputo', 'EWLA', '[verify contact]'])
+      expect(en).toContain(f);
+    expect(en).toContain('Ethiopia does not yet have one complete law on GBV, and protection for survivors is still limited. Free legal aid can explain your options.');
+    const phones = en.match(/\b\d{3,}\b/g) ?? [];
+    expect(phones.filter((p) => !['1995', '2000', '2004', '1156', '2019', '1064', '2017'].includes(p))).toEqual([]);
+  });
+});
+
+describe('Rebuild: work and money support', () => {
+  it('has a 5th need with sample entries only', async () => {
+    const { SAMPLE_SERVICES, SERVICE_TYPES } = await import('./sampleData.ts');
+    expect(SERVICE_TYPES).toContain('work');
+    const work = SAMPLE_SERVICES.filter((x) => x.type === 'work');
+    expect(work.length).toBeGreaterThanOrEqual(2);
+    for (const w of work) { expect(w.is_sample).toBe(true); expect(w.name_en).toContain('(sample)'); expect(w.phone).toBe('[verify]'); }
+    expect(new Set(SAMPLE_SERVICES.map((x) => x.id)).size).toBe(SAMPLE_SERVICES.length);
+  });
+  it('long-term questions point to it, from the chip and from AI replies', async () => {
+    const { CHIPS } = await import('../../supabase/functions/_shared/hewanCore.ts');
+    expect(CHIPS.rebuild).toEqual(['finderWork', 'person']);
+    expect(CHIPS.fallback).toContain('rebuild');
+    expect(chipsFor('how can I find a job and earn money')).toEqual(['person', 'finderWork']);
+    expect(chipsFor('he controls my money')).toEqual(['person', 'alert']); // abuse still wins
+  });
+  it('USSD offers it as need 5', () => {
+    expect(handleUssd('3*2', deps).body).toContain('5. Work and money support');
+    expect(handleUssd('3*2*5*1', deps).effect).toMatchObject({ kind: 'found', need: 5 });
+  });
+});
+
+describe('insights privacy rule', () => {
+  const load = () => import('../../supabase/functions/_shared/insights.ts');
+  it('never shows a count below 10, including 0', async () => {
+    const { buildInsights, syntheticRows, lastMonths } = await load();
+    const months = lastMonths(6, new Date('2026-12-05'));
+    expect(months).toEqual(['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12']);
+    const ins = buildInsights(syntheticRows(months), months);
+    const shown = Object.values(ins.cells).filter((v): v is number => v !== null);
+    expect(shown.length).toBeGreaterThan(20);
+    expect(shown.every((v) => v >= 10)).toBe(true);
+    expect(Object.values(ins.cells).some((v) => v === null)).toBe(true);
+    expect(ins.synthetic).toBe(true);
+  });
+  it('a hidden count can never be worked out by subtraction from a total', async () => {
+    const { buildInsights, syntheticRows, lastMonths, ALL } = await load();
+    const months = lastMonths(6, new Date('2026-12-05'));
+    for (const rows of [syntheticRows(months), [
+      { month: months[0], subcity: 'Bole', abuse_type: 'physical', n: 40 },
+      { month: months[0], subcity: 'Bole', abuse_type: 'sexual', n: 3 },
+    ]]) {
+      const ins = buildInsights(rows, months);
+      const dims = [[...months, ALL], [...ins.subcities, ALL], [...ins.types, ALL]];
+      for (const k of Object.keys(ins.cells)) {
+        const p = k.split('|');
+        p.forEach((v, d) => {
+          if (v !== ALL || ins.cells[k] === null) return;
+          const parts = dims[d].filter((x) => x !== ALL).map((x) => { const q = [...p]; q[d] = x; return ins.cells[q.join('|')]; });
+          expect(parts.filter((x) => x === null).length, k).not.toBe(1);
+        });
+      }
+    }
+  });
+  it('ignores anything outside the fixed lists, so no free text or other field can get in', async () => {
+    const { buildInsights, cellOf, ALL } = await load();
+    const ins = buildInsights([
+      { month: '2026-12', subcity: 'Bole', abuse_type: 'physical', n: 12 },
+      { month: '2026-12', subcity: 'my street', abuse_type: 'physical', n: 50 },
+      { month: '2026-12', subcity: 'Bole', abuse_type: 'he hit me', n: 50 },
+    ], ['2026-12']);
+    expect(cellOf(ins, '2026-12', 'Bole', 'physical')).toBe(12);
+    expect(cellOf(ins, ALL, ALL, ALL)).toBe(12);
+    expect(JSON.stringify(ins)).not.toContain('my street');
+  });
+});
+
+describe('offline silent alert (SMS)', () => {
+  it('builds an sms: link to all trusted people with the message filled in', async () => {
+    const { smsHref } = await import('./offline.ts');
+    const android = smsHref(['+251 91 111 2222', '0922-333-444', 'x'], 'I need help. My area: Bole', 'Mozilla/5.0 (Linux; Android 14)');
+    expect(android).toBe('sms:+251911112222,0922333444?body=I%20need%20help.%20My%20area%3A%20Bole');
+    expect(smsHref(['0911112222'], 'hi', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)')).toBe('sms:0911112222&body=hi');
   });
 });

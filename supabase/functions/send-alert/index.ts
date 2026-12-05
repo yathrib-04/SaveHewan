@@ -21,6 +21,6 @@ Deno.serve(async (req) => {
   const body = alertMessage(a.lang, a.subcity, a.location);
   const results = await Promise.all(a.contacts.map((c) => provider.send(c.phone, body).catch(() => ({ ok: false }))));
   const ok = results.some((r) => r.ok);
-  await logEvent(ok ? `alert_${a.reason}` : 'alert_failed', a.lang);
+  await logEvent(ok ? `alert_${a.trigger}` : 'alert_failed', a.lang);
   return json({ ok, simulated: provider.name === 'mock' });
 });

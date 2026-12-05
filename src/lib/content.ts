@@ -64,6 +64,32 @@ export const LEVELS: Level[] = [
      "ማንን እንደምታዪ መቆጣጠር የጥቃት ምልክት ነው።",
      "Eenyu akka argitu to'achuun mallattoo miidhaati."
     ]
+   },
+   // REVIEW: native speaker (added for Prompt 2: harmful practices)
+   {
+    "q": [
+     "Her family plans to marry her to a man when she is 14. Is this abuse?",
+     "ቤተሰቧ በ14 ዓመቷ ለአንድ ሰው ሊድሯት አቅደዋል። ይህ ጥቃት ነው?",
+     "Maatiin ishee yeroo umuriin ishee 14 ta'etti nama tokkoof heerumsiisuuf karoorfataniiru. Kun miidhaa dha?"
+    ],
+    "opts": [
+     [
+      "Yes, child marriage is a harmful practice",
+      "አዎ፣ ያለ ዕድሜ ጋብቻ ጎጂ ልማድ ነው",
+      "Eeyyee, heerumni ijoollummaa aadaa miidhaa geessisu dha"
+     ],
+     [
+      "No, it is family tradition",
+      "አይ፣ የቤተሰብ ባህል ነው",
+      "Lakki, aadaa maatii ti"
+     ]
+    ],
+    "c": 0,
+    "e": [
+     "Child marriage and FGM are harmful practices. Ethiopia's Criminal Code makes both of them crimes.",
+     "ያለ ዕድሜ ጋብቻና የሴት ልጅ ግርዛት ጎጂ ልማዳዊ ድርጊቶች ናቸው። የኢትዮጵያ የወንጀል ሕግ ሁለቱንም ወንጀል አድርጓቸዋል።",
+     "Heerumni ijoollummaa fi dhaqna qabaan aadaa miidhaa geessisanii dha. Seerri Yakkaa Itoophiyaa lachuu yakka taasiseera."
+    ]
    }
   ]
  },
@@ -181,6 +207,32 @@ export const LEVELS: Level[] = [
      "Taking her income and controlling it is economic abuse.",
      "ገቢዋን ወስዶ መቆጣጠር ኢኮኖሚያዊ ጥቃት ነው።",
      "Galii ishee fudhatanii to'achuun miidhaa diinagdeeti."
+    ]
+   },
+   // REVIEW: native speaker (added for Prompt 2: trafficking)
+   {
+    "q": [
+     "A man offers her a job in another city. When she arrives, he keeps her ID and her pay, and she cannot leave. What is this?",
+     "አንድ ሰው በሌላ ከተማ ሥራ ያቀርብላታል። ስትደርስ መታወቂያዋንና ደሞዟን ይይዛል፤ መውጣትም አትችልም። ይህ ምንድን ነው?",
+     "Namni tokko magaalaa biraatti hojii isheef dhiyeessa. Yeroo geessu eenyummeessaa fi mindaa ishee qabata, isheenis ba'uu hin dandeessu. Kun maali?"
+    ],
+    "opts": [
+     [
+      "A normal job",
+      "የተለመደ ሥራ",
+      "Hojii idilee"
+     ],
+     [
+      "Trafficking or exploitation",
+      "ሕገወጥ የሰዎች ዝውውር ወይም ብዝበዛ",
+      "Daldala namaa ykn saamicha"
+     ]
+    ],
+    "c": 1,
+    "e": [
+     "Taking her papers and pay so she cannot leave is trafficking or exploitation. It is a crime, and she can get help.",
+     "ሰነዶቿንና ደሞዟን ይዞ እንዳትወጣ ማድረግ ሕገወጥ የሰዎች ዝውውር ወይም ብዝበዛ ነው። ወንጀል ነው፤ እርዳታም ማግኘት ትችላለች።",
+     "Akka hin baane waraqaa fi mindaa ishee qabachuun daldala namaa ykn saamicha dha. Yakka dha, isheenis gargaarsa argachuu dandeessi."
     ]
    }
   ]
@@ -305,265 +357,7 @@ export const LEVELS: Level[] = [
  }
 ];
 
-/** topics[key][langIndex] = [title, body][] */
-export const TOPICS: Record<TopicKey, [string, string][][]> = {
- "signs": [
-  [
-   [
-    "Physical",
-    "Hitting, pushing, burning, choking, or locking you in."
-   ],
-   [
-    "Sexual",
-    "Any sexual act without your free consent, by anyone."
-   ],
-   [
-    "Emotional",
-    "Insults, threats, constant control, cutting you off from family and friends."
-   ],
-   [
-    "Economic",
-    "Taking your money or stopping you from working or studying."
-   ]
-  ],
-  [
-   [
-    "አካላዊ",
-    "መምታት፣ መግፋት፣ ማቃጠል፣ ማነቅ ወይም ቤት ውስጥ መቆለፍ።"
-   ],
-   [
-    "ጾታዊ",
-    "ያለ ነፃ ፈቃድሽ የሚፈጸም ማንኛውም ጾታዊ ድርጊት፣ በማንም ቢሆን።"
-   ],
-   [
-    "ስሜታዊ",
-    "ስድብ፣ ማስፈራራት፣ የማያቋርጥ ቁጥጥር፣ ከቤተሰብና ከጓደኞች ማግለል።"
-   ],
-   [
-    "ኢኮኖሚያዊ",
-    "ገንዘብሽን መውሰድ ወይም እንዳትሰሪ ወይም እንዳትማሪ መከልከል።"
-   ]
-  ],
-  [
-   [
-    "Kan qaamaa",
-    "Rukutuu, dhiibuu, gubuu, hudhuu ykn mana keessatti cufuu."
-   ],
-   [
-    "Kan saalaa",
-    "Gocha saalaa fedhii kee bilisaa malee raawwatamu kamiyyuu, nama kamiinuu."
-   ],
-   [
-    "Kan miiraa",
-    "Arrabsoo, doorsisa, to'annaa itti fufaa, maatii fi hiriyoota irraa si adda baasuu."
-   ],
-   [
-    "Kan diinagdee",
-    "Maallaqa kee fudhachuu ykn akka hin hojjenne ykn hin baranne dhorkuu."
-   ]
-  ]
- ],
- "friend": [
-  [
-   [
-    "Listen and believe her",
-    "Let her speak. Do not doubt her story."
-   ],
-   [
-    "Do not blame her",
-    "Abuse is never her fault, whatever she did or wore."
-   ],
-   [
-    "Respect her choices",
-    "Do not push her to leave before she is ready. Leaving can be the most dangerous time."
-   ],
-   [
-    "Share help quietly",
-    "Tell her about SaveHewan or the USSD code. If she is in danger now, call 991."
-   ]
-  ],
-  [
-   [
-    "አዳምጪና እመኛት",
-    "እንድትናገር ፍቀጂላት። ታሪኳን አትጠራጠሪ።"
-   ],
-   [
-    "አትውቀሻት",
-    "ምንም ብታደርግ ወይም ብትለብስ ጥቃቱ ጥፋቷ አይደለም።"
-   ],
-   [
-    "ውሳኔዋን አክብሪ",
-    "ዝግጁ ሳትሆን እንድትለቅ አታስገድጃት። መልቀቅ በጣም አደገኛው ጊዜ ሊሆን ይችላል።"
-   ],
-   [
-    "እርዳታን በጸጥታ አካፍዪ",
-    "ስለ SaveHewan ወይም ስለ USSD ኮዱ ንገሪያት። አሁን አደጋ ላይ ከሆነች 991 ደውዪ።"
-   ]
-  ],
-  [
-   [
-    "Dhaggeeffadhuu amani",
-    "Akka dubbattu heyyami. Seenaa ishee hin shakkin."
-   ],
-   [
-    "Ishee hin komatin",
-    "Maal iyyuu haa goottu ykn haa uffattu, miidhaan dogoggora ishee miti."
-   ],
-   [
-    "Filannoo ishee kabaji",
-    "Osoo hin qophaa'in akka gadhiiftu hin dirqisiisin. Gadhiisuun yeroo balaa guddaa ta'uu danda'a."
-   ],
-   [
-    "Gargaarsa callisaan qoodi",
-    "Waa'ee SaveHewan ykn koodii USSD itti himi. Amma balaa keessa yoo jiraatte, 991 bilbili."
-   ]
-  ]
- ],
- "plan": [
-  [
-   [
-    "Ready bag",
-    "Keep your ID, some money and important papers together, or with someone you trust."
-   ],
-   [
-    "Code word",
-    "Agree on a word with someone you trust that means \"call for help\"."
-   ],
-   [
-    "Know your way out",
-    "Think about the safest way out of your home and where you could go."
-   ],
-   [
-    "Phone ready",
-    "Keep it charged and switch on Instant SOS from the home screen."
-   ]
-  ],
-  [
-   [
-    "የተዘጋጀ ቦርሳ",
-    "መታወቂያሽን፣ ጥቂት ገንዘብና አስፈላጊ ሰነዶችን በአንድ ቦታ ወይም ከምታምኛት ሰው ጋር አስቀምጪ።"
-   ],
-   [
-    "ሚስጥራዊ ቃል",
-    "«እርዳታ ጥሪ» ማለት የሆነ ቃል ከምታምኛት ሰው ጋር ተስማሙ።"
-   ],
-   [
-    "መውጫሽን እወቂ",
-    "ከቤትሽ በጣም አስተማማኝ መውጫና መሄድ የምትችዪበትን ቦታ አስቢ።"
-   ],
-   [
-    "ስልክሽ ዝግጁ ይሁን",
-    "ቻርጅ አድርጊውና ከዋናው ገጽ ፈጣን የአደጋ ጥሪን አብሪ።"
-   ]
-  ],
-  [
-   [
-    "Boorsaa qophaa'e",
-    "Eenyummeessaa, maallaqa muraasaa fi waraqaalee barbaachisoo bakka tokkotti ykn nama amanattu bira kaa'i."
-   ],
-   [
-    "Jecha iccitii",
-    "Nama amanattu wajjin jecha «gargaarsa waami» jedhu irratti waliigalaa."
-   ],
-   [
-    "Karaa ba'umsaa beeki",
-    "Karaa mana keetii irraa nagaan ittiin baatuu fi bakka deemuu dandeessu yaadi."
-   ],
-   [
-    "Bilbila qophaa'e",
-    "Chaarjii godhiitii fuula jalqabaa irraa SOS ariifachiisaa bani."
-   ]
-  ]
- ],
- "online": [
-  [
-   [
-    "Save proof first",
-    "Take screenshots with the date before you block or report."
-   ],
-   [
-    "Lock your accounts",
-    "Change passwords and turn on two-step login."
-   ],
-   [
-    "Check your phone",
-    "Look for apps you did not install and location sharing you did not switch on."
-   ],
-   [
-    "Report the post",
-    "Use the report button on the platform and tell someone you trust."
-   ]
-  ],
-  [
-   [
-    "መጀመሪያ ማስረጃ አስቀምጪ",
-    "ከማገድሽ ወይም ሪፖርት ከማድረግሽ በፊት ቀን ያለበት ስክሪንሾት አንሺ።"
-   ],
-   [
-    "አካውንቶችሽን ቆልፊ",
-    "የይለፍ ቃሎችን ቀይሪና ባለሁለት ደረጃ መግቢያን አብሪ።"
-   ],
-   [
-    "ስልክሽን ፈትሺ",
-    "ያልጫንሻቸውን መተግበሪያዎችና ያላበራሽውን የቦታ ማጋራት ፈልጊ።"
-   ],
-   [
-    "ልጥፉን ሪፖርት አድርጊ",
-    "በመድረኩ ላይ ያለውን የሪፖርት ቁልፍ ተጠቀሚና ለምታምኛት ሰው ንገሪ።"
-   ]
-  ],
-  [
-   [
-    "Dursa ragaa kuusi",
-    "Osoo hin cufin ykn hin gabaasin dura iskiriinshootii guyyaa qabu kaasi."
-   ],
-   [
-    "Herrega kee cufi",
-    "Jecha darbii jijjiiriitii seensa tarkaanfii lamaa bani."
-   ],
-   [
-    "Bilbila kee sakatta'i",
-    "Appii ati hin feene fi qooddii bakkaa ati hin banne barbaadi."
-   ],
-   [
-    "Maxxansa gabaasi",
-    "Furtuu gabaasaa marsariitii irratti fayyadamiitii nama amanattu itti himi."
-   ]
-  ]
- ],
- "rights": [
-  [
-   [
-    "You have the right to be safe",
-    "Violence against you is not a private family matter. You can ask for help."
-   ],
-   [
-    "[Legal lead writes this]",
-    "What the law says about domestic violence, rape, early marriage and FGM, in plain words."
-   ]
-  ],
-  [
-   [
-    "በደህንነት የመኖር መብት አለሽ",
-    "በአንቺ ላይ የሚደርስ ጥቃት የግል የቤተሰብ ጉዳይ አይደለም። እርዳታ መጠየቅ ትችያለሽ።"
-   ],
-   [
-    "[የሕግ ባለሙያ ይጽፈዋል]",
-    "ሕጉ ስለ ቤት ውስጥ ጥቃት፣ አስገድዶ መድፈር፣ ያለ ዕድሜ ጋብቻና የሴት ልጅ ግርዛት የሚለው፣ በቀላል ቃላት።"
-   ]
-  ],
-  [
-   [
-    "Nageenyaan jiraachuuf mirga qabda",
-    "Miidhaan sirratti raawwatamu dhimma maatii dhuunfaa miti. Gargaarsa gaafachuu dandeessa."
-   ],
-   [
-    "[Ogeessi seeraa ni barreessa]",
-    "Seerri waa'ee miidhaa manaa, gudeeddii, heerumaa umurii malee fi dhaqna qabaa maal akka jedhu, jecha salphaan."
-   ]
-  ]
- ]
-};
+// Dig deeper topics moved to src/lib/decks.ts (card decks).
 
 /** setup[tab][langIndex] */
 export const SETUP: Record<PhoneTab, SetupTab[]> = {

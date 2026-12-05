@@ -23,6 +23,15 @@ Source: `src/lib/i18n/extra.ts`. Triples are `[en, am, om]`. Fix the text there 
 | `suSaving` | Locking… | እየተቆለፈ ነው… | Cufamaa jira… | ☐ | ☐ |
 | `showCode` | Show code | ኮዱን አሳዪ | Koodii agarsiisi | ☐ | ☐ |
 | `hideCode` | Hide code | ኮዱን ደብቂ | Koodii dhoksi | ☐ | ☐ |
+| `hewanNoteAi` | Hewan is an AI and can make mistakes. It never makes legal or medical decisions. Danger checks run on your phone first. This chat is deleted when you leave. | ሄዋን AI ናት፤ ልትሳሳት ትችላለች። የሕግ ወይም የሕክምና ውሳኔ አትሰጥም። የአደጋ ፍተሻ መጀመሪያ በስልክሽ ላይ ይካሄዳል። ስትወጪ ውይይቱ ይጠፋል። | Hewan AI dha, dogoggora hojjechuu dandeessi. Murtee seeraa ykn fayyaa hin kennitu. Sakatta'iinsi balaa dura bilbila kee irratti hojjeta. Yeroo baatu haasaan ni haqama. | ☐ | ☐ |
+| `bIntroAi` | Hello, I am Hewan, an AI helper. Choose a question below, or write to me in your own words. For big decisions, talk to a person. | ሰላም፣ እኔ ሄዋን ነኝ፤ የAI ረዳት ነኝ። ከታች ጥያቄ ምረጪ፣ ወይም በራስሽ ቃላት ጻፊልኝ። ለትልቅ ውሳኔ ከሰው ጋር ተነጋገሪ። | Akkam, ani Hewan, gargaartuu AI dha. Gaaffii armaan gadii filadhu, ykn jecha keetiin naaf barreessi. Murtee guddaaf nama waliin dubbadhu. | ☐ | ☐ |
+| `bOffline` | Hewan's AI is offline right now. Here is what I can still help with: | የሄዋን AI አሁን አይሰራም። አሁንም በእነዚህ ልረዳሽ እችላለሁ፦ | AI Hewan amma hin hojjetu. Kanneen armaan gadiitiin amma iyyuu si gargaaruu nan danda'a: | ☐ | ☐ |
+| `bRate` | You have sent many messages in a short time. Please wait a few minutes, or choose one of these: | በአጭር ጊዜ ብዙ መልዕክት ልከሻል። እባክሽ ጥቂት ደቂቃዎች ጠብቂ፣ ወይም ከእነዚህ አንዱን ምረጪ፦ | Yeroo gabaabaa keessatti ergaa baay'ee ergiteetta. Maaloo daqiiqaa muraasa eegi, ykn kanneen keessaa tokko filadhu: | ☐ | ☐ |
+| `bSupport` | You matter. You don't have to go through this alone. Please talk to someone now: a trained person can listen. **Domain lead must approve.** | አንቺ ዋጋ አለሽ። ይህን ብቻሽን ማለፍ የለብሽም። እባክሽ አሁን ከአንድ ሰው ጋር ተነጋገሪ፤ የሰለጠነ ሰው ሊያዳምጥሽ ይችላል። | Ati barbaachisaa dha. Kana kophaa kee keessa darbuu hin qabdu. Maaloo amma nama waliin dubbadhu: namni leenji'e si dhaggeeffachuu danda'a. | ☐ | ☐ |
+| `chOnline` | Someone is threatening me online | አንድ ሰው በኢንተርኔት እያስፈራራኝ ነው | Namni tokko interneeta irratti na sodaachisaa jira | ☐ | ☐ |
+| `bOnline` | Do not pay, and do not send more photos or messages. Save screenshots that show the date, and keep them in Keep it safe: each one gets a time stamp. Report the account on the app or site where it happened. This also covers fake photos or videos of you, your private details being posted, and someone pretending to be you. You do not have to face this alone: talk to a person. | ገንዘብ አትክፈዪ፤ ተጨማሪ ፎቶ ወይም መልዕክት አትላኪ። ቀኑ የሚታይበትን ስክሪንሾት አስቀምጪና በ"በሚስጥር አስቀምጪ" ውስጥ አኑሪው፤ እያንዳንዱ የጊዜ ማህተም ያገኛል። አካውንቱን በተፈጠረበት መተግበሪያ ወይም ድረ-ገጽ ላይ ሪፖርት አድርጊ። ይህ ስለ አንቺ የተሰሩ ሐሰተኛ ፎቶዎችን ወይም ቪዲዮዎችን፣ የግል መረጃሽ መለጠፉን እና አንድ ሰው አንቺን መስሎ መቅረቡንም ይመለከታል። ይህን ብቻሽን መጋፈጥ የለብሽም፤ ከሰው ጋር ተነጋገሪ። | Hin kaffalin, suuraa ykn ergaa dabalataa hin ergin. Suuraa iskiriinii guyyaa agarsiisu kuusii, "Iccitiin kaa'i" keessa kaa'i: tokkoon tokkoon isaanii mallattoo yeroo argata. Akkaawuntii sana appii ykn marsariitii itti raawwatame irratti gabaasi. Kun suuraa ykn viidiyoo sobaa kee, odeeffannoo dhuunfaa kee maxxanfamuu fi nama si fakkeessee dhiyaatus ni ilaallata. Kana kophaa kee hin dandamattu: nama waliin dubbadhu. | ☐ | ☐ |
+| `chAssault` | After sexual assault | ከወሲባዊ ጥቃት በኋላ | Miidhaa saalaa booda | ☐ | ☐ |
+| `bAssault` | I am sorry this happened to you. It is not your fault. If you can, go to a One-Stop Centre as soon as possible: some treatments, and collecting evidence, work best soon after. You decide what happens next. Getting care does not mean you have to report. (Our medical lead checks this answer.) **Medical lead must approve.** | ይህ ስለደረሰብሽ አዝናለሁ። ያንቺ ጥፋት አይደለም። ከቻልሽ በተቻለ ፍጥነት ወደ አንድ ማዕከል (One-Stop Centre) ሂጂ፤ አንዳንድ ህክምናዎችና የማስረጃ አሰባሰብ ቶሎ ሲደረጉ የተሻለ ይሰራሉ። ቀጥሎ የሚሆነውን አንቺ ትወስኛለሽ። ህክምና ማግኘት ሪፖርት ማድረግ አለብሽ ማለት አይደለም። (የህክምና ባለሙያችን ይህን መልስ ያረጋግጣል።) | Kun waan si qunnameef nan gadda. Dogoggora kee miti. Yoo dandeesse, battalumatti Giddugala Tajaajila Tokkoo (One-Stop Centre) dhaqi: yaaliiwwan tokko tokkoo fi walitti qabiinsi ragaa yeroo dhiyootti yoo ta'e caalaatti hojjetu. Itti aansee maal akka ta'u ati murteessita. Yaalii argachuun gabaasuu qabda jechuu miti. (Hogganaan fayyaa keenya deebii kana ni mirkaneessa.) | ☐ | ☐ |
 | `audioSoon` | Audio for this screen is coming soon. | የዚህ ገጽ ድምፅ በቅርቡ ይመጣል። | Sagaleen fuula kanaa dhiheenyatti ni dhufa. | ☐ | ☐ |
 | `netError` | Could not connect. Try again, or call 991 or 7711. | መገናኘት አልተቻለም። እንደገና ሞክሪ፣ ወይም 991 ወይም 7711 ደውዪ። | Walqunnamuun hin danda'amne. Irra deebi'ii yaali, ykn 991 ykn 7711 bilbili. | ☐ | ☐ |
 | `preciseLoc` | Send my exact location with alerts | ከማንቂያዎች ጋር ትክክለኛ ቦታዬን ላክ | Akeekkachiisa wajjin bakka koo sirrii ergi | ☐ | ☐ |
@@ -67,3 +76,30 @@ These are for the team, centres or judges, not for her, so they are English only
 
 Translate them if centres need it.
 
+## Self-harm keywords (prompt 1)
+
+`src/lib/safety/keywords.ts` → `SELF_HARM` was written on build day in all three languages, without a native speaker or the domain lead.
+The domain lead must review the English list. Native speakers must review the Amharic and Afaan Oromoo phrases, and add the common ways people really say this.
+
+## Prompt 2 (features, content, offline)
+
+Every new string is marked `// REVIEW: native speaker` in the code. Where:
+- `src/lib/i18n/extra.ts`: the 8 abuse types and hints (`tHarmful`, `tTrafficking`, `tOther`, `h*`), Hewan's 7-question check (`bAbuseStart2`, `aq5`, `aq6`), "Where did it happen?" (`placeQ`, `p*`, `kPlace`), Listen (`listen`, `stopListen`, `audioSoon`), decks (`digDeeper`, `cardOf`, `rightsFooter`, `findLegalAid`), Rebuild (`work`, `workSub`, `chRebuild`, `bRebuild`, `actFinderWork`), anonymous counts and `/insights` (`countMe*`, `ins*`), offline (`offline`, `sms*`, `needsNet`).
+- `src/lib/decks.ts`: Recognise abuse (4 new cards), Help a friend card 4 (adds 7711), Stay safe online card 4 (adds "never pay a blackmailer"), **all 7 Your rights cards (legal lead too)**.
+- `src/lib/content.ts`: 2 new Learn questions (level 1 child marriage / FGM, level 3 trafficking).
+- `src/lib/sampleData.ts`: 3 sample "Work and money support" names.
+- `supabase/functions/_shared/ussdText.ts`: the 8-item category menu and need 5. Check that the Amharic menus fit on one USSD screen.
+- `src/lib/safety/keywords.ts` v3: `rebuild` topic words (used only to pick a chip, never for safety).
+
+Legal lead: the Amharic and Afaan Oromoo proclamation numbers are written in the Gregorian form from the deck (1156/2019, 1064/2017). Change them to the form people know if that is clearer.
+
+## Prompt 4 (custom safety timer)
+
+New strings in `src/lib/i18n/extra.ts`, marked `// REVIEW: native speaker`:
+
+| Key | English | Amharic | Afaan Oromoo | AM ok | OM ok |
+|---|---|---|---|---|---|
+| `ciCustom` | Custom time | የራስሽ ጊዜ | Yeroo mataa kee | ☐ | ☐ |
+| `ciHours` | Hours | ሰዓት | Sa'aatii | ☐ | ☐ |
+| `ciMinutes` | Minutes | ደቂቃ | Daqiiqaa | ☐ | ☐ |
+| `ciRange` | Choose from 1 minute to 4 hours. | ከ1 ደቂቃ እስከ 4 ሰዓት ምረጪ። | Daqiiqaa 1 hanga sa'aatii 4 filadhu. | ☐ | ☐ |

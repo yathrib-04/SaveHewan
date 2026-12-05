@@ -8,7 +8,9 @@ import { useLang, type Lang } from '../lib/i18n/index.ts';
 
 export interface People { contacts: Contact[]; area: string; precise: boolean }
 export interface VoiceNote { sec: number; mime: string; data: string }
-export interface Story { types: string[]; when: string | null; area: string; words: string; voice: VoiceNote | null; savedAt: number }
+/** place: "Where did it happen?" (added later: stories saved before have none). */
+/** counted: she opted in once to the anonymous counts (sub-city + types only), so it is never counted twice. */
+export interface Story { types: string[]; when: string | null; place?: string | null; area: string; words: string; voice: VoiceNote | null; savedAt: number; counted?: boolean }
 export interface ProofItem { kind: 'photo' | 'note'; title: string; hash: string; at: number; mime?: string; data?: string }
 /** names = centre name as [en, am, om] */
 export interface ShareRecord { id: string; code: string; centreId: string; names: [string, string, string]; key: string; expiresAt: string; status: ShareStatus }
@@ -36,7 +38,10 @@ export interface Session {
   /** Her answer to a centre's request. Wraps the share key for the centre only on yes. */
   respondConsent: (rec: ShareRecord, yes: boolean) => Promise<void>;
   hewanSession: string;
+  /** Decoy profile only: what happened to the silent alert. Shown only in ?demo=1 mode. */
+  decoyAlert: DecoyAlert;
 }
+export type DecoyAlert = 'pending' | 'sent' | 'none' | 'failed' | null;
 
 const Ctx = createContext<Session | null>(null);
 export function useSession(): Session {
@@ -67,6 +72,7 @@ export function SessionProvider({ unlocked, children }: { unlocked: Unlocked; ch
   const [shares, setShares] = useState<ShareRecord[]>([]);
   const [checkin, setCheckin] = useState<CheckinRecord | null>(null);
   const [ready, setReady] = useState(false);
+  const [decoyAlert, setDecoyAlert] = useState<DecoyAlert>(unlocked.profile === 'b' ? 'pending' : null);
   const hewanSession = useMemo(() => crypto.randomUUID(), []);
   const sharesRef = useRef<ShareRecord[]>([]);
   sharesRef.current = shares;
@@ -86,9 +92,17 @@ export function SessionProvider({ unlocked, children }: { unlocked: Unlocked; ch
       if (dead) return;
       setApi(a); setPeople(p ?? EMPTY_PEOPLE); setStory(s); setProofs(pr); setShares(sh ?? []); setCheckin(ci); setReady(true);
       // Decoy code: open an empty profile and silently alert her real trusted people.
+      // Nothing on screen changes. Proof for judges goes to the console, and to a note only with ?demo=1.
       if (vault.profile === 'b') {
         const copy = await vault.getDuressCopy<DuressCopy>();
-        if (copy?.contacts.length) a.sendAlert({ contacts: copy.contacts, subcity: copy.area, lang: copy.lang, reason: 'decoy' }).catch(() => undefined);
+        if (!copy?.contacts.length) {
+          console.info('[demo] decoy: no trusted people saved in the real profile, so no alert to send');
+          if (!dead) setDecoyAlert('none');
+          return;
+        }
+        const r = await a.sendAlert({ contacts: copy.contacts, subcity: copy.area, lang: copy.lang, trigger: 'decoy' }).catch(() => null);
+        console.info(r?.ok ? `[demo] decoy: silent alert sent${r.simulated ? ' (simulated: no SMS provider)' : ''}` : '[demo] decoy: silent alert failed');
+        if (!dead) setDecoyAlert(r?.ok ? 'sent' : 'failed');
       }
     })().catch((e) => console.error('unlock load failed', e));
     // On lock / Quick exit the provider unmounts: realtime and token refresh stop, and the
@@ -146,7 +160,7 @@ export function SessionProvider({ unlocked, children }: { unlocked: Unlocked; ch
   if (!api) return null;
   const value: Session = {
     profile: vault.profile, api, ready, people, savePeople, story, saveStory, proofs, addProof,
-    shares, saveShares, checkin, saveCheckin, consentFor, respondConsent, hewanSession,
+    shares, saveShares, checkin, saveCheckin, consentFor, respondConsent, hewanSession, decoyAlert,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

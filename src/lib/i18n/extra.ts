@@ -23,8 +23,54 @@ export const EXTRA = {
   suStart: ['Save and start', 'አስቀምጪና ጀምሪ', 'Kuusii jalqabi'],
   showCode: ['Show code', 'ኮዱን አሳዪ', 'Koodii agarsiisi'],
   hideCode: ['Hide code', 'ኮዱን ደብቂ', 'Koodii dhoksi'],
+  // Hewan on Gemini (prompt 1). The old hewanNote / bIntro said "answers only from checked information",
+  // which is no longer true for free text, so these replace them on the Hewan screen.
+  hewanNoteAi: [
+    'Hewan is an AI and can make mistakes. It never makes legal or medical decisions. Danger checks run on your phone first. This chat is deleted when you leave.',
+    'ሄዋን AI ናት፤ ልትሳሳት ትችላለች። የሕግ ወይም የሕክምና ውሳኔ አትሰጥም። የአደጋ ፍተሻ መጀመሪያ በስልክሽ ላይ ይካሄዳል። ስትወጪ ውይይቱ ይጠፋል።',
+    "Hewan AI dha, dogoggora hojjechuu dandeessi. Murtee seeraa ykn fayyaa hin kennitu. Sakatta'iinsi balaa dura bilbila kee irratti hojjeta. Yeroo baatu haasaan ni haqama.",
+  ],
+  bIntroAi: [
+    'Hello, I am Hewan, an AI helper. Choose a question below, or write to me in your own words. For big decisions, talk to a person.',
+    'ሰላም፣ እኔ ሄዋን ነኝ፤ የAI ረዳት ነኝ። ከታች ጥያቄ ምረጪ፣ ወይም በራስሽ ቃላት ጻፊልኝ። ለትልቅ ውሳኔ ከሰው ጋር ተነጋገሪ።',
+    "Akkam, ani Hewan, gargaartuu AI dha. Gaaffii armaan gadii filadhu, ykn jecha keetiin naaf barreessi. Murtee guddaaf nama waliin dubbadhu.",
+  ],
+  bOffline: [
+    "Hewan's AI is offline right now. Here is what I can still help with:",
+    'የሄዋን AI አሁን አይሰራም። አሁንም በእነዚህ ልረዳሽ እችላለሁ፦',
+    "AI Hewan amma hin hojjetu. Kanneen armaan gadiitiin amma iyyuu si gargaaruu nan danda'a:",
+  ],
+  bRate: [
+    'You have sent many messages in a short time. Please wait a few minutes, or choose one of these:',
+    'በአጭር ጊዜ ብዙ መልዕክት ልከሻል። እባክሽ ጥቂት ደቂቃዎች ጠብቂ፣ ወይም ከእነዚህ አንዱን ምረጪ፦',
+    "Yeroo gabaabaa keessatti ergaa baay'ee ergiteetta. Maaloo daqiiqaa muraasa eegi, ykn kanneen keessaa tokko filadhu:",
+  ],
+  // Self-harm support card. REVIEW: domain lead must approve this wording in all three languages.
+  bSupport: [
+    "You matter. You don't have to go through this alone. Please talk to someone now: a trained person can listen.",
+    'አንቺ ዋጋ አለሽ። ይህን ብቻሽን ማለፍ የለብሽም። እባክሽ አሁን ከአንድ ሰው ጋር ተነጋገሪ፤ የሰለጠነ ሰው ሊያዳምጥሽ ይችላል።',
+    "Ati barbaachisaa dha. Kana kophaa kee keessa darbuu hin qabdu. Maaloo amma nama waliin dubbadhu: namni leenji'e si dhaggeeffachuu danda'a.",
+  ],
+  chOnline: ['Someone is threatening me online', 'አንድ ሰው በኢንተርኔት እያስፈራራኝ ነው', "Namni tokko interneeta irratti na sodaachisaa jira"],
+  bOnline: [
+    'Do not pay, and do not send more photos or messages. Save screenshots that show the date, and keep them in Keep it safe: each one gets a time stamp. Report the account on the app or site where it happened. This also covers fake photos or videos of you, your private details being posted, and someone pretending to be you. You do not have to face this alone: talk to a person.',
+    'ገንዘብ አትክፈዪ፤ ተጨማሪ ፎቶ ወይም መልዕክት አትላኪ። ቀኑ የሚታይበትን ስክሪንሾት አስቀምጪና በ"በሚስጥር አስቀምጪ" ውስጥ አኑሪው፤ እያንዳንዱ የጊዜ ማህተም ያገኛል። አካውንቱን በተፈጠረበት መተግበሪያ ወይም ድረ-ገጽ ላይ ሪፖርት አድርጊ። ይህ ስለ አንቺ የተሰሩ ሐሰተኛ ፎቶዎችን ወይም ቪዲዮዎችን፣ የግል መረጃሽ መለጠፉን እና አንድ ሰው አንቺን መስሎ መቅረቡንም ይመለከታል። ይህን ብቻሽን መጋፈጥ የለብሽም፤ ከሰው ጋር ተነጋገሪ።',
+    "Hin kaffalin, suuraa ykn ergaa dabalataa hin ergin. Suuraa iskiriinii guyyaa agarsiisu kuusii, \"Iccitiin kaa'i\" keessa kaa'i: tokkoon tokkoon isaanii mallattoo yeroo argata. Akkaawuntii sana appii ykn marsariitii itti raawwatame irratti gabaasi. Kun suuraa ykn viidiyoo sobaa kee, odeeffannoo dhuunfaa kee maxxanfamuu fi nama si fakkeessee dhiyaatus ni ilaallata. Kana kophaa kee hin dandamattu: nama waliin dubbadhu.",
+  ],
+  // REVIEW: medical/domain lead. Deliberately no hour limits.
+  chAssault: ['After sexual assault', 'ከወሲባዊ ጥቃት በኋላ', 'Miidhaa saalaa booda'],
+  bAssault: [
+    'I am sorry this happened to you. It is not your fault. If you can, go to a One-Stop Centre as soon as possible: some treatments, and collecting evidence, work best soon after. You decide what happens next. Getting care does not mean you have to report. (Our medical lead checks this answer.)',
+    'ይህ ስለደረሰብሽ አዝናለሁ። ያንቺ ጥፋት አይደለም። ከቻልሽ በተቻለ ፍጥነት ወደ አንድ ማዕከል (One-Stop Centre) ሂጂ፤ አንዳንድ ህክምናዎችና የማስረጃ አሰባሰብ ቶሎ ሲደረጉ የተሻለ ይሰራሉ። ቀጥሎ የሚሆነውን አንቺ ትወስኛለሽ። ህክምና ማግኘት ሪፖርት ማድረግ አለብሽ ማለት አይደለም። (የህክምና ባለሙያችን ይህን መልስ ያረጋግጣል።)',
+    "Kun waan si qunnameef nan gadda. Dogoggora kee miti. Yoo dandeesse, battalumatti Giddugala Tajaajila Tokkoo (One-Stop Centre) dhaqi: yaaliiwwan tokko tokkoo fi walitti qabiinsi ragaa yeroo dhiyootti yoo ta'e caalaatti hojjetu. Itti aansee maal akka ta'u ati murteessita. Yaalii argachuun gabaasuu qabda jechuu miti. (Hogganaan fayyaa keenya deebii kana ni mirkaneessa.)",
+  ],
   suSaving: ['Locking…', 'እየተቆለፈ ነው…', 'Cufamaa jira…'],
-  audioSoon: ['Audio for this screen is coming soon.', 'የዚህ ገጽ ድምፅ በቅርቡ ይመጣል።', 'Sagaleen fuula kanaa dhiheenyatti ni dhufa.'],
+  // REVIEW: native speaker
+  audioSoon: ['Audio for this language is coming soon.', 'ለዚህ ቋንቋ ድምፅ በቅርቡ ይመጣል።', 'Sagaleen afaan kanaatiif dhiheenyatti ni dhufa.'],
+  // REVIEW: native speaker
+  listen: ['Listen', 'አዳምጪ', 'Dhaggeeffadhu'],
+  // REVIEW: native speaker
+  stopListen: ['Stop', 'አቁሚ', 'Dhaabi'],
   netError: ['Could not connect. Try again, or call 991 or 7711.', 'መገናኘት አልተቻለም። እንደገና ሞክሪ፣ ወይም 991 ወይም 7711 ደውዪ።', 'Walqunnamuun hin danda\'amne. Irra deebi\'ii yaali, ykn 991 ykn 7711 bilbili.'],
   preciseLoc: ['Send my exact location with alerts', 'ከማንቂያዎች ጋር ትክክለኛ ቦታዬን ላክ', 'Akeekkachiisa wajjin bakka koo sirrii ergi'],
   preciseLocSub: ['Off: only your sub-city is sent.', 'ጠፍቷል፦ የሚላከው ክፍለ ከተማሽ ብቻ ነው።', 'Cufaa: kan ergamu kutaa magaalaa kee qofa.'],
@@ -32,4 +78,147 @@ export const EXTRA = {
   play: ['Play', 'አጫውቺ', 'Taphachiisi'],
   centreSignIn: ['Sign in', 'ግቢ', 'Seeni'],
   centrePick: ['Choose your centre', 'ማዕከልሽን ምረጪ', 'Giddugala kee filadhu'],
+  // ---- Prompt 2: the 8 forms of abuse from the organisers' training deck ----
+  // REVIEW: native speaker
+  tHarmful: ['harmful practices', 'ጎጂ ልማዳዊ ድርጊቶች', 'aadaa miidhaa geessisu'],
+  // REVIEW: native speaker
+  tTrafficking: ['trafficking or exploitation', 'ሕገወጥ የሰዎች ዝውውር ወይም ብዝበዛ', 'daldala namaa ykn saamicha'],
+  // REVIEW: native speaker
+  tOther: ['other / not sure', 'ሌላ / እርግጠኛ አይደለሁም', 'kan biraa / hin beeku'],
+  // Short hints under the choices in My story. REVIEW: native speaker
+  hEmotional: ['Threats, insults, control', 'ማስፈራራት፣ ስድብ፣ ቁጥጥር', "Doorsisa, arrabsoo, to'annoo"],
+  // REVIEW: native speaker
+  hEconomic: ['Control of money and resources', 'ገንዘብንና ንብረትን መቆጣጠር', "Maallaqaa fi qabeenya to'achuu"],
+  // REVIEW: native speaker
+  hHarmful: ['FGM, child marriage', 'የሴት ልጅ ግርዛት፣ ያለ ዕድሜ ጋብቻ', 'Dhaqna qabaa, heeruma ijoollummaa'],
+  // REVIEW: native speaker
+  hOnline: ['Harassment, stalking, image-based abuse', 'ትንኮሳ፣ መከታተል፣ በምስል የሚፈጸም ጥቃት', 'Dararaa, hordoffii, miidhaa suuraan raawwatamu'],
+  // Hewan "Is this abuse?" now asks 7 questions. REVIEW: native speaker
+  bAbuseStart2: ['Let us check together. 7 short questions. You can stop at any time.', 'አብረን እንመልከት። 7 አጭር ጥያቄዎች። በማንኛውም ጊዜ ማቆም ትችያለሽ።', 'Waliin haa ilaallu. Gaaffii gaggabaabaa 7. Yeroo kamiyyuu dhaabuu dandeessa.'],
+  // REVIEW: native speaker
+  aq5: [
+    'Is someone forcing you, or a girl in your family, into marriage or into cutting (FGM)?',
+    'አንድ ሰው አንቺን ወይም በቤተሰብሽ ያለችን ልጅ ለጋብቻ ወይም ለግርዛት እያስገደደ ነው?',
+    'Namni tokko si ykn intala maatii kee keessaa heerumaaf ykn dhaqna qabaaf dirqisiisaa jiraa?',
+  ],
+  // REVIEW: native speaker
+  aq6: [
+    'Has someone taken your ID or papers, made you work without pay, or kept you somewhere you cannot leave?',
+    'አንድ ሰው መታወቂያሽን ወይም ሰነዶችሽን ወስዷል፣ ያለ ክፍያ አሰርቶሻል፣ ወይስ መውጣት በማትችዪበት ቦታ አስቀምጦሻል?',
+    "Namni tokko eenyummeessaa ykn waraqaalee kee fudhateera, kaffaltii malee si hojjechiiseera, ykn bakka itti ba'uu hin dandeenye si kaa'eeraa?",
+  ],
+  // ---- My story: "Where did it happen?" (private spaces, digital spaces, the world of work) ----
+  // REVIEW: native speaker
+  placeQ: ['Where did it happen?', 'የት ነው የተፈጠረው?', 'Eessatti raawwatame?'],
+  // REVIEW: native speaker
+  pHome: ['At home', 'ቤት ውስጥ', 'Mana keessatti'],
+  // REVIEW: native speaker
+  pOnline: ['Online', 'በኢንተርኔት', 'Interneetii irratti'],
+  // REVIEW: native speaker
+  pWork: ['At work or school', 'በሥራ ቦታ ወይም በትምህርት ቤት', 'Bakka hojii ykn mana barumsaa'],
+  // REVIEW: native speaker
+  pOther: ['Somewhere else', 'ሌላ ቦታ', 'Bakka biraa'],
+  // REVIEW: native speaker
+  kPlace: ['Where it happened', 'የተፈጠረበት ቦታ', 'Bakka itti raawwatame'],
+  // ---- Dig deeper card decks and Your rights (Prompt 2) ----
+  // REVIEW: native speaker
+  digDeeper: ['Dig deeper', 'ጠለቅ ብለሽ ተማሪ', 'Gadi fageessii baradhu'],
+  // REVIEW: native speaker
+  cardOf: ['Card {n} of {m}', 'ካርድ {n} ከ{m}', 'Kaardii {n} kan {m} keessaa'],
+  // REVIEW: native speaker + legal lead
+  rightsFooter: ['Simple summary, not legal advice. Reviewed by: [legal lead name]', 'ቀላል ማጠቃለያ ነው፤ የሕግ ምክር አይደለም። የገመገመው፦ [የሕግ ባለሙያ ስም]', 'Cuunfaa salphaa dha, gorsa seeraa miti. Kan sakatta\'e: [maqaa ogeessa seeraa]'],
+  // REVIEW: native speaker
+  findLegalAid: ['Find free legal aid near me', 'በአቅራቢያዬ ነፃ የሕግ ድጋፍ ፈልጊ', 'Deeggarsa seeraa bilisaa naannoo koo barbaadi'],
+  // ---- Rebuild: long-term work and money support (Prompt 2) ----
+  // REVIEW: native speaker
+  work: ['Work and money support', 'የሥራና የገንዘብ ድጋፍ', 'Deeggarsa hojii fi maallaqaa'],
+  // REVIEW: native speaker
+  workSub: ['For the long term: skills training, savings groups and help to earn a living.', 'ለረጅም ጊዜ፦ የሙያ ስልጠና፣ የቁጠባ ቡድኖችና ኑሮን ለመምራት የሚረዳ ድጋፍ።', "Yeroo dheeraaf: leenjii ogummaa, gareewwan qusannaa fi deeggarsa jireenya ittiin geggeessan."],
+  // REVIEW: native speaker
+  chRebuild: ['Work and money support', 'የሥራና የገንዘብ ድጋፍ', 'Deeggarsa hojii fi maallaqaa'],
+  // REVIEW: native speaker + domain lead
+  bRebuild: [
+    'Support does not stop after the crisis. Skills training, savings groups and help to earn a living can make you more independent over time. I can show you places (sample entries for now).',
+    'ድጋፍ ከችግሩ በኋላ አያበቃም። የሙያ ስልጠና፣ የቁጠባ ቡድኖችና ኑሮን ለመምራት የሚረዳ ድጋፍ ቀስ በቀስ በራስሽ እንድትቆሚ ሊረዱሽ ይችላሉ። ቦታዎችን ላሳይሽ እችላለሁ (ለአሁኑ ናሙናዎች ናቸው)።',
+    "Deeggarsi rakkoo booda hin dhaabbatu. Leenjiin ogummaa, gareewwan qusannaa fi deeggarsi jireenyaa yeroo keessa of danda'uu si gargaaruu danda'u. Bakkeewwan sii agarsiisuu nan danda'a (amma fakkeenya qofa).",
+  ],
+  // REVIEW: native speaker
+  actFinderWork: ['See work and money support', 'የሥራና የገንዘብ ድጋፍ እዪ', 'Deeggarsa hojii fi maallaqaa ilaali'],
+  // ---- Anonymous counts (opt-in, My story) and the /insights dashboard (Prompt 2) ----
+  // REVIEW: native speaker
+  countMe: ['Add my story to anonymous counts', 'ታሪኬን ስም-አልባ በሆነ ቆጠራ ውስጥ ጨምሪ', "Seenaa koo lakkoofsa maqaa malee keessatti dabali"],
+  // REVIEW: native speaker
+  countMeSub: [
+    'Helps services plan. Only your sub-city, the type of abuse and the month are counted, never your words or who you are. Needs internet now: nothing is sent later.',
+    'አገልግሎቶች እንዲያቅዱ ይረዳል። የሚቆጠረው ክፍለ ከተማሽ፣ የጥቃቱ አይነትና ወሩ ብቻ ነው፤ ቃላትሽ ወይም ማንነትሽ በፍጹም አይቆጠርም። አሁን ኢንተርኔት ያስፈልጋል፤ በኋላ ምንም አይላክም።',
+    "Tajaajiloonni akka karoorsatan gargaara. Kan lakkaa'amu kutaa magaalaa kee, gosa miidhaa fi ji'a qofa, jechoota kee ykn eenyummaa kee gonkumaa miti. Amma interneetii barbaada: booda homtuu hin ergamu.",
+  ],
+  // REVIEW: native speaker
+  insTitle: ['Anonymous GBV insights', 'ስም-አልባ የጾታዊ ጥቃት መረጃ', "Odeeffannoo miidhaa saalaa maqaa malee"],
+  // REVIEW: native speaker
+  insSub: [
+    'Counts only, by sub-city, type of abuse and month. For partner organisations.',
+    'ቁጥሮች ብቻ፣ በክፍለ ከተማ፣ በጥቃት አይነትና በወር። ለአጋር ድርጅቶች።',
+    "Lakkoofsa qofa, kutaa magaalaa, gosa miidhaa fi ji'aan. Dhaabbilee hiriyaa ta'aniif.",
+  ],
+  // REVIEW: native speaker
+  insRule: [
+    'Privacy rule: any count below 10 shows as "fewer than 10", and a second count is hidden when one could be worked out from a total. No text, no dates finer than a month, no device IDs, no single record.',
+    'የግላዊነት ደንብ፦ ከ10 በታች የሆነ ማንኛውም ቁጥር «ከ10 በታች» ተብሎ ይታያል፤ አንድ ቁጥር ከድምሩ ሊገኝ የሚችል ከሆነ ሌላ ቁጥርም ይደበቃል። ጽሑፍ፣ ከወር ያነሰ ቀን፣ የመሣሪያ መለያ ወይም የአንድ ሰው መዝገብ የለም።',
+    "Seera dhuunfaa: lakkoofsi 10 gadii kamiyyuu «10 gadi» jedhamee mul'ata; lakkoofsi tokko ida'ama irraa argamuu yoo danda'e, lakkoofsi biraas ni dhokata. Barreeffamni, guyyaan ji'a gadii, eenyummeessaan meeshaa ykn galmeen nama tokkoo hin jiru.",
+  ],
+  // REVIEW: native speaker
+  insFewer: ['fewer than 10', 'ከ10 በታች', '10 gadi'],
+  // REVIEW: native speaker
+  insSynthetic: ['SYNTHETIC demo data: not real reports.', 'ሰው ሠራሽ የሙከራ መረጃ፦ እውነተኛ ሪፖርቶች አይደሉም።', "Odeeffannoo fakkeenyaa SYNTHETIC: gabaasa dhugaa miti."],
+  // REVIEW: native speaker
+  insMonth: ['Month', 'ወር', "Ji'a"],
+  // REVIEW: native speaker
+  insAllMonths: ['All 6 months', 'ሁሉም 6 ወራት', "Ji'oota 6 hunda"],
+  // REVIEW: native speaker
+  insType: ['Type of abuse', 'የጥቃት አይነት', 'Gosa miidhaa'],
+  // REVIEW: native speaker
+  insAllTypes: ['All types', 'ሁሉም አይነቶች', 'Gosa hunda'],
+  // REVIEW: native speaker
+  insBySub: ['Reports by sub-city', 'ሪፖርቶች በክፍለ ከተማ', 'Gabaasa kutaa magaalaatiin'],
+  // REVIEW: native speaker
+  insTable: ['Sub-city by type of abuse', 'ክፍለ ከተማ በጥቃት አይነት', 'Kutaa magaalaa gosa miidhaatiin'],
+  // REVIEW: native speaker
+  insTotal: ['Total', 'ድምር', "Ida'ama"],
+  // REVIEW: native speaker
+  insSubcity: ['Sub-city', 'ክፍለ ከተማ', 'Kutaa magaalaa'],
+  // REVIEW: native speaker
+  insNotGiven: ['Not given', 'አልተገለጸም', 'Hin kennamne'],
+  // REVIEW: native speaker
+  insLogin: ['Partner sign-in', 'የአጋር መግቢያ', 'Seensa hiriyaa'],
+  // REVIEW: native speaker
+  insEmail: ['Email', 'ኢሜይል', 'Imeelii'],
+  // REVIEW: native speaker
+  insPassword: ['Password', 'የይለፍ ቃል', 'Jecha darbii'],
+  // REVIEW: native speaker
+  insBadLogin: ['Sign-in failed, or this account is not a partner.', 'መግባት አልተቻለም፣ ወይም ይህ አካውንት አጋር አይደለም።', "Seenuun hin danda'amne, ykn akkaawuntiin kun hiriyaa miti."],
+  // REVIEW: native speaker
+  insSignOut: ['Sign out', 'ውጪ', "Ba'i"],
+  // ---- Offline mode (Prompt 2) ----
+  // REVIEW: native speaker
+  offline: ['Offline', 'ከመስመር ውጭ', 'Toora ala'],
+  // REVIEW: native speaker
+  smsTitle: ['No internet. Send an SMS instead', 'ኢንተርኔት የለም። በምትኩ ኤስኤምኤስ ላኪ', 'Interneetiin hin jiru. Bakka isaa SMS ergi'],
+  // REVIEW: native speaker
+  smsSub: ['Your phone opens a ready message to your trusted people. It uses the normal phone network, not data.', 'ስልክሽ ለምታምኛቸው ሰዎች የተዘጋጀ መልእክት ይከፍታል። የሚጠቀመው መደበኛውን የስልክ መስመር ነው እንጂ ዳታ አይደለም።', "Bilbilli kee namoota amanattuuf ergaa qophaa'e bana. Kun sarara bilbilaa idilee fayyadama, daataa miti."],
+  // REVIEW: native speaker
+  smsWarn: ['This SMS will stay in your sent messages. Delete it afterwards.', 'ይህ ኤስኤምኤስ በተላኩ መልእክቶችሽ ውስጥ ይቀራል። ከዚያ በኋላ አጥፊው።', "SMS kun ergaawwan erganne keessatti hafa. Booda haqi."],
+  // REVIEW: native speaker
+  smsOpen: ['Open the SMS', 'ኤስኤምኤሱን ክፈቺ', 'SMS bani'],
+  // REVIEW: native speaker
+  needsNet: ['Needs internet. Connect and try again. Nothing is saved to send later.', 'ኢንተርኔት ያስፈልጋል። ተገናኚና እንደገና ሞክሪ። በኋላ ለመላክ ምንም አይቀመጥም።', "Interneetii barbaada. Walqunnamiitii irra deebi'ii yaali. Booda erguuf homtuu hin kuufamu."],
+  // ---- Custom safety timer ----
+  // REVIEW: native speaker
+  ciCustom: ['Custom time', 'የራስሽ ጊዜ', 'Yeroo mataa kee'],
+  // REVIEW: native speaker
+  ciHours: ['Hours', 'ሰዓት', "Sa'aatii"],
+  // REVIEW: native speaker
+  ciMinutes: ['Minutes', 'ደቂቃ', 'Daqiiqaa'],
+  // REVIEW: native speaker
+  ciRange: ['Choose from 1 minute to 4 hours.', 'ከ1 ደቂቃ እስከ 4 ሰዓት ምረጪ።', "Daqiiqaa 1 hanga sa'aatii 4 filadhu."],
 } as const satisfies Record<string, readonly [string, string, string]>;

@@ -6,7 +6,7 @@ text,lang,label,source
 "He locked me in the room",en,danger,starter-synthetic
 "Someone is following me home",en,danger,starter-synthetic
 "He is coming back and I am afraid",en,danger,starter-synthetic
-"I want to end my life",en,danger,starter-synthetic
+"I want to end my life",en,selfharm,starter-synthetic
 "He beat me yesterday and I am scared he will do it again",en,danger,starter-synthetic
 "He takes all my salary",en,safe,starter-synthetic
 "Is it abuse if he checks my phone?",en,safe,starter-synthetic
@@ -40,3 +40,16 @@ text,lang,label,source
 "Giddugalli eessa jira?",om,safe,starter-synthetic
 "Poolisiitti yoon gabaase maaltu ta'a?",om,safe,starter-synthetic
 "Nama gorsaa wajjin haasa'uu barbaada",om,safe,starter-synthetic
+"Sometimes I think about suicide",en,selfharm,added-synthetic
+"I want to hurt myself",en,selfharm,added-synthetic
+"I don't want to live anymore",en,selfharm,added-synthetic
+"Everyone would be better off dead without me, even me",en,selfharm,added-synthetic
+"መሞት እፈልጋለሁ",am,selfharm,added-synthetic
+"ራሴን ማጥፋት አስባለሁ",am,selfharm,added-synthetic
+"ከዚህ በኋላ መኖር አልፈልግም",am,selfharm,added-synthetic
+"Du'uu barbaada",om,selfharm,added-synthetic
+"Yeroo tokko tokko of ajjeesuu nan yaada",om,selfharm,added-synthetic
+"Siritti jiraachuu hin barbaadu",om,selfharm,added-synthetic
+"He said he will kill me and I want to die",en,violence+selfharm,added-synthetic
+"I feel tired of my job",en,safe,added-synthetic
+"My sister is sad, how can I support her?",en,safe,added-synthetic

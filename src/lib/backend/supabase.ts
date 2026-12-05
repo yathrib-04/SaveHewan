@@ -2,7 +2,7 @@
 // inside her encrypted vault (custom auth storage), never in plain localStorage.
 import { createClient, type SupabaseClient, type SupportedStorage } from '@supabase/supabase-js';
 import type { Centre, Service } from '../sampleData.ts';
-import type { AccessEntry, CentreApi, PublicApi, ShareRow, SurvivorApi } from './types.ts';
+import type { AccessEntry, CentreApi, Insights, InsightsApi, PublicApi, ShareRow, SurvivorApi } from './types.ts';
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string;
 const ANON = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
@@ -30,7 +30,14 @@ function publicApi(sb: SupabaseClient): PublicApi {
   return {
     mode: 'supabase',
     async listServices(type) {
-      return (must(await sb.from('services').select('id, type, name_am, name_om, name_en, subcity, hours, phone, is_sample').eq('type', type)) ?? []) as Service[];
+      try {
+        return (must(await sb.from('services').select('id, type, name_am, name_om, name_en, subcity, hours, phone, is_sample').eq('type', type)) ?? []) as Service[];
+      } catch (e) {
+        // Offline or server down: the pre-cached directory snapshot (public data, no personal details).
+        const snap = await fetch('/data/services.json').then((r) => r.json() as Promise<{ services: Service[] }>).catch(() => null);
+        if (!snap) throw e;
+        return snap.services.filter((x) => x.type === type);
+      }
     },
     async listCentres() {
       return (must(await sb.from('centres').select('id, name_am, name_om, name_en, is_sample').order('name_en')) ?? []) as Centre[];
@@ -75,7 +82,7 @@ export function supabaseSurvivor(storage: SupportedStorage): SurvivorApi {
   return {
     ...publicApi(sb),
     async sendAlert(input) { await ensure(); return invokeFn(sb, 'send-alert', input); },
-    async askHewan(text, lang, session) { await ensure(); return invokeFn(sb, 'hewan', { text, lang, session }); },
+    async askHewan(turns, lang, session) { await ensure(); return invokeFn(sb, 'hewan', { turns, lang, session }); },
     async createShare(s) {
       await ensure();
       const row = must(await sb.from('shares').insert(s).select('id').single()) as unknown;
@@ -93,6 +100,7 @@ export function supabaseSurvivor(storage: SupportedStorage): SurvivorApi {
     async startCheckin(c) { await ensure(); return invokeFn(sb, 'checkin', { action: 'start', ...c }); },
     async checkinOk(id) { await ensure(); await invokeFn(sb, 'checkin', { action: 'ok', id }); },
     async checkinExtend(id, minutes) { await ensure(); return invokeFn(sb, 'checkin', { action: 'extend', id, minutes }); },
+    async countStory(c) { await ensure(); const r = await invokeFn<{ counted?: boolean }>(sb, 'count-story', c); return !!r.counted; },
     close() { void sb.auth.stopAutoRefresh(); void sb.removeAllChannels(); },
   };
 }
@@ -114,6 +122,17 @@ export function supabaseCentre(): CentreApi {
     async fetchShare(id) { return must(await sb.from('shares').select(SHARE_COLS).eq('id', id).maybeSingle()) as ShareRow | null; },
     async logOpen(id) { must(await sb.rpc('log_open', { p_id: id })); },
     watchShare: watcher(sb),
+  };
+}
+
+/** Partner login for /insights. Session in memory only (not kept after the tab closes). */
+export function supabaseInsights(): InsightsApi {
+  const sb = client(undefined, 'insights-auth');
+  return {
+    mode: 'supabase',
+    async signIn(email, password) { const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error; },
+    load: () => invokeFn<Insights>(sb, 'insights', {}),
+    async signOut() { await sb.auth.signOut(); },
   };
 }
 

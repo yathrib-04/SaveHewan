@@ -3,7 +3,6 @@ import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { stopAudio, ToastProvider } from '../components/ui.tsx';
 import { FirstSetup } from '../features/disguise/FirstSetup.tsx';
 import { Weather } from '../features/disguise/Weather.tsx';
-import { PublicLearn } from '../features/learn/LearnGame.tsx';
 import { getKV, hasSetup, setKV, type Unlocked } from '../lib/db.ts';
 import { LangContext, LI, strings, type Lang } from '../lib/i18n/index.ts';
 
@@ -11,6 +10,7 @@ import { LangContext, LI, strings, type Lang } from '../lib/i18n/index.ts';
 const CentreScreen = lazy(() => import('../features/centre/Centre.tsx').then((m) => ({ default: m.CentreScreen })));
 const UssdDemo = lazy(() => import('../features/ussd-demo/UssdDemo.tsx').then((m) => ({ default: m.UssdDemo })));
 const UnlockedApp = lazy(() => import('./Unlocked.tsx'));
+const Insights = lazy(() => import('../features/insights/Insights.tsx').then((m) => ({ default: m.Insights })));
 const HowItProtects = lazy(() => import('../features/protects/HowItProtects.tsx').then((m) => ({ default: m.HowItProtects })));
 
 export function App() {
@@ -26,10 +26,12 @@ export function App() {
         <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<Gate />} />
-          <Route path="/learn" element={<PublicLearn />} />
+          {/* /learn is locked: Learn lives only inside the unlocked app. Visiting it goes back to the weather disguise. */}
+          <Route path="/learn" element={<Navigate to="/" replace />} />
           <Route path="/centre" element={<CentreScreen />} />
           <Route path="/ussd-demo" element={<UssdDemo />} />
           <Route path="/how-it-protects" element={<HowItProtects />} />
+          <Route path="/insights" element={<Insights />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </Suspense>
