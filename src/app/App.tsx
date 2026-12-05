@@ -11,6 +11,7 @@ import { LangContext, LI, strings, type Lang } from '../lib/i18n/index.ts';
 const CentreScreen = lazy(() => import('../features/centre/Centre.tsx').then((m) => ({ default: m.CentreScreen })));
 const UssdDemo = lazy(() => import('../features/ussd-demo/UssdDemo.tsx').then((m) => ({ default: m.UssdDemo })));
 const UnlockedApp = lazy(() => import('./Unlocked.tsx'));
+const Insights = lazy(() => import('../features/insights/Insights.tsx').then((m) => ({ default: m.Insights })));
 const HowItProtects = lazy(() => import('../features/protects/HowItProtects.tsx').then((m) => ({ default: m.HowItProtects })));
 
 export function App() {
@@ -30,6 +31,7 @@ export function App() {
           <Route path="/centre" element={<CentreScreen />} />
           <Route path="/ussd-demo" element={<UssdDemo />} />
           <Route path="/how-it-protects" element={<HowItProtects />} />
+          <Route path="/insights" element={<Insights />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </Suspense>

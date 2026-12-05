@@ -201,3 +201,48 @@ describe('Rebuild: work and money support', () => {
     expect(handleUssd('3*2*5*1', deps).effect).toMatchObject({ kind: 'found', need: 5 });
   });
 });
+
+describe('insights privacy rule', () => {
+  const load = () => import('../../supabase/functions/_shared/insights.ts');
+  it('never shows a count below 10, including 0', async () => {
+    const { buildInsights, syntheticRows, lastMonths } = await load();
+    const months = lastMonths(6, new Date('2026-12-05'));
+    expect(months).toEqual(['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12']);
+    const ins = buildInsights(syntheticRows(months), months);
+    const shown = Object.values(ins.cells).filter((v): v is number => v !== null);
+    expect(shown.length).toBeGreaterThan(20);
+    expect(shown.every((v) => v >= 10)).toBe(true);
+    expect(Object.values(ins.cells).some((v) => v === null)).toBe(true);
+    expect(ins.synthetic).toBe(true);
+  });
+  it('a hidden count can never be worked out by subtraction from a total', async () => {
+    const { buildInsights, syntheticRows, lastMonths, ALL } = await load();
+    const months = lastMonths(6, new Date('2026-12-05'));
+    for (const rows of [syntheticRows(months), [
+      { month: months[0], subcity: 'Bole', abuse_type: 'physical', n: 40 },
+      { month: months[0], subcity: 'Bole', abuse_type: 'sexual', n: 3 },
+    ]]) {
+      const ins = buildInsights(rows, months);
+      const dims = [[...months, ALL], [...ins.subcities, ALL], [...ins.types, ALL]];
+      for (const k of Object.keys(ins.cells)) {
+        const p = k.split('|');
+        p.forEach((v, d) => {
+          if (v !== ALL || ins.cells[k] === null) return;
+          const parts = dims[d].filter((x) => x !== ALL).map((x) => { const q = [...p]; q[d] = x; return ins.cells[q.join('|')]; });
+          expect(parts.filter((x) => x === null).length, k).not.toBe(1);
+        });
+      }
+    }
+  });
+  it('ignores anything outside the fixed lists, so no free text or other field can get in', async () => {
+    const { buildInsights, cellOf, ALL } = await load();
+    const ins = buildInsights([
+      { month: '2026-12', subcity: 'Bole', abuse_type: 'physical', n: 12 },
+      { month: '2026-12', subcity: 'my street', abuse_type: 'physical', n: 50 },
+      { month: '2026-12', subcity: 'Bole', abuse_type: 'he hit me', n: 50 },
+    ], ['2026-12']);
+    expect(cellOf(ins, '2026-12', 'Bole', 'physical')).toBe(12);
+    expect(cellOf(ins, ALL, ALL, ALL)).toBe(12);
+    expect(JSON.stringify(ins)).not.toContain('my street');
+  });
+});

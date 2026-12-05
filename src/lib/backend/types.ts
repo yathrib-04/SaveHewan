@@ -1,8 +1,9 @@
 import type { HewanReply, Turn } from '../../../supabase/functions/_shared/hewanCore.ts';
+import type { Insights } from '../../../supabase/functions/_shared/insights.ts';
 import type { Lang } from '../i18n/index.ts';
 import type { Centre, Service, ServiceType } from '../sampleData.ts';
 
-export type { HewanReply, Turn };
+export type { HewanReply, Insights, Turn };
 export interface Contact { id: number; name: string; phone: string }
 export interface GeoPoint { lat: number; lng: number }
 
@@ -44,7 +45,17 @@ export interface SurvivorApi extends PublicApi {
   startCheckin(c: CheckinStart): Promise<{ id: string; due_at: string } | null>;
   checkinOk(id: string): Promise<void>;
   checkinExtend(id: string, minutes: number): Promise<{ due_at: string } | null>;
+  /** Opt-in anonymous count of her story: sub-city + types only. Returns false if nothing was sent. */
+  countStory(c: { subcity: string; types: string[] }): Promise<boolean>;
   close(): void;
+}
+
+/** Partner organisations (/insights). Counts only; anything under 10 arrives as null. */
+export interface InsightsApi {
+  mode: 'supabase' | 'local';
+  signIn(email: string, password: string): Promise<void>;
+  load(): Promise<Insights>;
+  signOut(): Promise<void>;
 }
 
 /** Counsellor side (/centre). */

@@ -5,6 +5,7 @@ import { SAMPLE_CENTRES, SAMPLE_SERVICES } from '../src/lib/sampleData.ts';
 import { en } from '../src/lib/i18n/en.ts';
 import { am } from '../src/lib/i18n/am.ts';
 import { om } from '../src/lib/i18n/om.ts';
+import { syntheticRows } from '../supabase/functions/_shared/insights.ts';
 
 const q = (s: string) => `'${s.replace(/'/g, "''")}'`;
 const lines: string[] = [
@@ -30,6 +31,17 @@ for (const [intent, key] of intents) {
   for (const [lang, d] of [['am', am], ['om', om], ['en', en]] as const) rows.push(`  (${q(intent)}, ${q(lang)}, ${q(d[key])}, 'team prototype v1', now())`);
 }
 lines.push(rows.join(',\n') + '\non conflict (intent, lang) do nothing;', '');
+// SYNTHETIC insight counters for the /insights demo: the last 6 months, relative to when the seed runs.
+const ago = ['5', '4', '3', '2', '1', '0'];
+lines.push(
+  '-- SYNTHETIC insight counts (synthetic = true): the dashboard labels them SYNTHETIC.',
+  'insert into public.insight_counts (month, subcity, abuse_type, n, synthetic) values',
+  syntheticRows(ago).map((r) => `  ((date_trunc('month', now()) - interval '${r.month} months')::date, ${q(r.subcity)}, ${q(r.abuse_type)}, ${r.n}, true)`).join(',\n') + '\non conflict do nothing;',
+  '',
+  '-- Demo partner account for /insights: create a user in Auth (e.g. partner.demo@example.org), then:',
+  "-- insert into public.insight_partners (user_id, org) select id, 'Demo partner (sample)' from auth.users where email = 'partner.demo@example.org';",
+  '',
+);
 lines.push(
   '-- Demo centre accounts: create users in Auth (Dashboard -> Authentication -> Add user), e.g.',
   '-- yeka.demo@example.org, then link each one to a centre:',

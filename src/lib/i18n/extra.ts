@@ -144,4 +144,59 @@ export const EXTRA = {
   ],
   // REVIEW: native speaker
   actFinderWork: ['See work and money support', 'የሥራና የገንዘብ ድጋፍ እዪ', 'Deeggarsa hojii fi maallaqaa ilaali'],
+  // ---- Anonymous counts (opt-in, My story) and the /insights dashboard (Prompt 2) ----
+  // REVIEW: native speaker
+  countMe: ['Add my story to anonymous counts', 'ታሪኬን ስም-አልባ በሆነ ቆጠራ ውስጥ ጨምሪ', "Seenaa koo lakkoofsa maqaa malee keessatti dabali"],
+  // REVIEW: native speaker
+  countMeSub: [
+    'Helps services plan. Only your sub-city, the type of abuse and the month are counted, never your words or who you are. Needs internet now: nothing is sent later.',
+    'አገልግሎቶች እንዲያቅዱ ይረዳል። የሚቆጠረው ክፍለ ከተማሽ፣ የጥቃቱ አይነትና ወሩ ብቻ ነው፤ ቃላትሽ ወይም ማንነትሽ በፍጹም አይቆጠርም። አሁን ኢንተርኔት ያስፈልጋል፤ በኋላ ምንም አይላክም።',
+    "Tajaajiloonni akka karoorsatan gargaara. Kan lakkaa'amu kutaa magaalaa kee, gosa miidhaa fi ji'a qofa, jechoota kee ykn eenyummaa kee gonkumaa miti. Amma interneetii barbaada: booda homtuu hin ergamu.",
+  ],
+  // REVIEW: native speaker
+  insTitle: ['Anonymous GBV insights', 'ስም-አልባ የጾታዊ ጥቃት መረጃ', "Odeeffannoo miidhaa saalaa maqaa malee"],
+  // REVIEW: native speaker
+  insSub: [
+    'Counts only, by sub-city, type of abuse and month. For partner organisations.',
+    'ቁጥሮች ብቻ፣ በክፍለ ከተማ፣ በጥቃት አይነትና በወር። ለአጋር ድርጅቶች።',
+    "Lakkoofsa qofa, kutaa magaalaa, gosa miidhaa fi ji'aan. Dhaabbilee hiriyaa ta'aniif.",
+  ],
+  // REVIEW: native speaker
+  insRule: [
+    'Privacy rule: any count below 10 shows as "fewer than 10", and a second count is hidden when one could be worked out from a total. No text, no dates finer than a month, no device IDs, no single record.',
+    'የግላዊነት ደንብ፦ ከ10 በታች የሆነ ማንኛውም ቁጥር «ከ10 በታች» ተብሎ ይታያል፤ አንድ ቁጥር ከድምሩ ሊገኝ የሚችል ከሆነ ሌላ ቁጥርም ይደበቃል። ጽሑፍ፣ ከወር ያነሰ ቀን፣ የመሣሪያ መለያ ወይም የአንድ ሰው መዝገብ የለም።',
+    "Seera dhuunfaa: lakkoofsi 10 gadii kamiyyuu «10 gadi» jedhamee mul'ata; lakkoofsi tokko ida'ama irraa argamuu yoo danda'e, lakkoofsi biraas ni dhokata. Barreeffamni, guyyaan ji'a gadii, eenyummeessaan meeshaa ykn galmeen nama tokkoo hin jiru.",
+  ],
+  // REVIEW: native speaker
+  insFewer: ['fewer than 10', 'ከ10 በታች', '10 gadi'],
+  // REVIEW: native speaker
+  insSynthetic: ['SYNTHETIC demo data: not real reports.', 'ሰው ሠራሽ የሙከራ መረጃ፦ እውነተኛ ሪፖርቶች አይደሉም።', "Odeeffannoo fakkeenyaa SYNTHETIC: gabaasa dhugaa miti."],
+  // REVIEW: native speaker
+  insMonth: ['Month', 'ወር', "Ji'a"],
+  // REVIEW: native speaker
+  insAllMonths: ['All 6 months', 'ሁሉም 6 ወራት', "Ji'oota 6 hunda"],
+  // REVIEW: native speaker
+  insType: ['Type of abuse', 'የጥቃት አይነት', 'Gosa miidhaa'],
+  // REVIEW: native speaker
+  insAllTypes: ['All types', 'ሁሉም አይነቶች', 'Gosa hunda'],
+  // REVIEW: native speaker
+  insBySub: ['Reports by sub-city', 'ሪፖርቶች በክፍለ ከተማ', 'Gabaasa kutaa magaalaatiin'],
+  // REVIEW: native speaker
+  insTable: ['Sub-city by type of abuse', 'ክፍለ ከተማ በጥቃት አይነት', 'Kutaa magaalaa gosa miidhaatiin'],
+  // REVIEW: native speaker
+  insTotal: ['Total', 'ድምር', "Ida'ama"],
+  // REVIEW: native speaker
+  insSubcity: ['Sub-city', 'ክፍለ ከተማ', 'Kutaa magaalaa'],
+  // REVIEW: native speaker
+  insNotGiven: ['Not given', 'አልተገለጸም', 'Hin kennamne'],
+  // REVIEW: native speaker
+  insLogin: ['Partner sign-in', 'የአጋር መግቢያ', 'Seensa hiriyaa'],
+  // REVIEW: native speaker
+  insEmail: ['Email', 'ኢሜይል', 'Imeelii'],
+  // REVIEW: native speaker
+  insPassword: ['Password', 'የይለፍ ቃል', 'Jecha darbii'],
+  // REVIEW: native speaker
+  insBadLogin: ['Sign-in failed, or this account is not a partner.', 'መግባት አልተቻለም፣ ወይም ይህ አካውንት አጋር አይደለም።', "Seenuun hin danda'amne, ykn akkaawuntiin kun hiriyaa miti."],
+  // REVIEW: native speaker
+  insSignOut: ['Sign out', 'ውጪ', "Ba'i"],
 } as const satisfies Record<string, readonly [string, string, string]>;

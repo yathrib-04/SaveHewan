@@ -5,6 +5,7 @@ import { formatUssd, handleUssd } from '../_shared/ussd.ts';
 import { getProvider, maskPhone, validPhone } from '../_shared/sms.ts';
 import { corsHeaders, preflight } from '../_shared/server.ts';
 import { adminClient, callerId, logEvent } from '../_shared/supa.ts';
+import { ABUSE_TYPES } from '../_shared/taxonomy.ts';
 
 const provider = getProvider(Deno.env.get('SMS_PROVIDER'));
 const SHARED = Deno.env.get('USSD_SHARED_SECRET');
@@ -53,7 +54,7 @@ Deno.serve(async (req) => {
     }
     if (r.effect.kind === 'saved') {
       await adminClient().from('ussd_reports').insert({ code_hash: await sha256Hex('savehewan-share:' + r.effect.code), category: r.effect.cat, when_code: r.effect.when });
-      await logEvent('ussd_saved', lang);
+      await logEvent('ussd_saved', lang, { abuse_type: ABUSE_TYPES[r.effect.cat - 1] }); // no sub-city on this path
     }
   }
   return text(formatUssd(r));

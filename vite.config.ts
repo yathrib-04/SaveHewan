@@ -50,7 +50,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        globIgnores: ['**/*cyrillic*', '**/*greek*', '**/*vietnamese*', '**/*latin-ext*', '**/Centre-*', '**/UssdDemo-*', '**/HowItProtects-*'],
+        globIgnores: ['**/*cyrillic*', '**/*greek*', '**/*vietnamese*', '**/*latin-ext*', '**/Centre-*', '**/UssdDemo-*', '**/HowItProtects-*', '**/Insights-*'],
         navigateFallbackDenylist: [/^\/functions\//],
         runtimeCaching: [],
       },

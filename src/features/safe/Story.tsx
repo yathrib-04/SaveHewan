@@ -16,7 +16,7 @@ const PLACE_ICON: Record<PlaceKey, LucideIcon> = { home: Home, online: Smartphon
 export function StoryScreen() {
   const { s } = useLang();
   const { go } = useNav();
-  const { story, saveStory } = useSession();
+  const { story, saveStory, api } = useSession();
   const [editing, setEditing] = useState(!story);
   const [step, setStep] = useState(1);
   const [types, setTypes] = useState<string[]>(story?.types ?? []);
@@ -26,6 +26,7 @@ export function StoryScreen() {
   const [words, setWords] = useState(story?.words ?? '');
   const [voice, setVoice] = useState<VoiceNote | null>(story?.voice ?? null);
   const [saving, setSaving] = useState(false);
+  const [countMe, setCountMe] = useState(false);
   const rec = useRecorder(setVoice);
 
   const ok = step === 1 ? types.length > 0 : step === 2 ? !!place : step === 3 ? !!when : true;
@@ -34,7 +35,13 @@ export function StoryScreen() {
     if (step < STEPS) return setStep(step + 1);
     rec.stop();
     setSaving(true);
-    await saveStory({ types, when, place, area, words: words.trim().slice(0, 4000), voice, savedAt: Date.now() } satisfies Story);
+    const saved: Story = { types, when, place, area, words: words.trim().slice(0, 4000), voice, savedAt: Date.now(), counted: story?.counted };
+    await saveStory(saved);
+    // Opt-in anonymous count: sub-city + types only, only if online now. Nothing is queued for later.
+    if (countMe && !story?.counted && navigator.onLine) {
+      const ok = await api.countStory({ subcity: area, types }).catch(() => false);
+      if (ok) await saveStory({ ...saved, counted: true });
+    }
     setSaving(false);
     setEditing(false);
   };
@@ -123,6 +130,12 @@ export function StoryScreen() {
             )}
             <textarea aria-label={s.s4} value={words} onChange={(e) => setWords(e.target.value)} placeholder={s.wordsPh} rows={4} maxLength={4000}
               className="px-4 py-3.5 rounded-[18px] border border-line2 bg-white text-[16px] leading-normal resize-none" />
+            {!story?.counted && (
+              <label className="flex gap-3 items-start p-3.5 rounded-[18px] bg-white border border-line cursor-pointer">
+                <input type="checkbox" checked={countMe} onChange={(e) => setCountMe(e.target.checked)} className="mt-1 w-5 h-5 accent-[#C2410C] shrink-0" />
+                <span className="flex flex-col gap-1"><span className="text-[15px] font-semibold leading-snug">{s.countMe}</span><span className="text-[13px] text-muted leading-normal">{s.countMeSub}</span></span>
+              </label>
+            )}
           </div>
         )}
       </div>

@@ -2,7 +2,7 @@
 // inside her encrypted vault (custom auth storage), never in plain localStorage.
 import { createClient, type SupabaseClient, type SupportedStorage } from '@supabase/supabase-js';
 import type { Centre, Service } from '../sampleData.ts';
-import type { AccessEntry, CentreApi, PublicApi, ShareRow, SurvivorApi } from './types.ts';
+import type { AccessEntry, CentreApi, Insights, InsightsApi, PublicApi, ShareRow, SurvivorApi } from './types.ts';
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string;
 const ANON = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
@@ -93,6 +93,7 @@ export function supabaseSurvivor(storage: SupportedStorage): SurvivorApi {
     async startCheckin(c) { await ensure(); return invokeFn(sb, 'checkin', { action: 'start', ...c }); },
     async checkinOk(id) { await ensure(); await invokeFn(sb, 'checkin', { action: 'ok', id }); },
     async checkinExtend(id, minutes) { await ensure(); return invokeFn(sb, 'checkin', { action: 'extend', id, minutes }); },
+    async countStory(c) { await ensure(); const r = await invokeFn<{ counted?: boolean }>(sb, 'count-story', c); return !!r.counted; },
     close() { void sb.auth.stopAutoRefresh(); void sb.removeAllChannels(); },
   };
 }
@@ -114,6 +115,17 @@ export function supabaseCentre(): CentreApi {
     async fetchShare(id) { return must(await sb.from('shares').select(SHARE_COLS).eq('id', id).maybeSingle()) as ShareRow | null; },
     async logOpen(id) { must(await sb.rpc('log_open', { p_id: id })); },
     watchShare: watcher(sb),
+  };
+}
+
+/** Partner login for /insights. Session in memory only (not kept after the tab closes). */
+export function supabaseInsights(): InsightsApi {
+  const sb = client(undefined, 'insights-auth');
+  return {
+    mode: 'supabase',
+    async signIn(email, password) { const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error; },
+    load: () => invokeFn<Insights>(sb, 'insights', {}),
+    async signOut() { await sb.auth.signOut(); },
   };
 }
 
