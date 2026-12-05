@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Option } from '../../components/ui.tsx';
+import { useNav } from '../../app/nav.ts';
 import { useSession } from '../../app/session.tsx';
 import { useLang } from '../../lib/i18n/index.ts';
 import { SHELTER_WHERE, SUBCITIES, VERIFY_DETAIL, type Service, type ServiceType } from '../../lib/sampleData.ts';
@@ -7,7 +8,8 @@ import { SHELTER_WHERE, SUBCITIES, VERIFY_DETAIL, type Service, type ServiceType
 export function Finder() {
   const { s, L, lang } = useLang();
   const { api, people } = useSession();
-  const [need, setNeed] = useState<ServiceType>('medical');
+  const { params } = useNav();
+  const [need, setNeed] = useState<ServiceType>(params.need ?? 'medical');
   const [area, setArea] = useState(people.area);
   const [rows, setRows] = useState<Service[]>([]);
   const [err, setErr] = useState(false);

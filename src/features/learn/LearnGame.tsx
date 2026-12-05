@@ -3,16 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
 import { Btn, ListenButton, LangSwitch, cx } from '../../components/ui.tsx';
 import { NavContext } from '../../app/nav.ts';
-import { LEVELS, TOPICS, type TopicKey } from '../../lib/content.ts';
+import { LEVELS, type TopicKey } from '../../lib/content.ts';
 import { getKV, setKV } from '../../lib/db.ts';
-import { fill, useLang, type Strings } from '../../lib/i18n/index.ts';
+import { fill, useLang } from '../../lib/i18n/index.ts';
+import { CardDeck, TopicList } from './CardDeck.tsx';
 import { Celebration } from './Celebration.tsx';
 import { LevelComplete } from './LevelComplete.tsx';
 import { ALL_LEVELS, canOpenLevel, hasCertificate, normaliseLevels } from './progress.ts';
 import { DEMO } from '../../lib/demo.ts';
 
 type View = { v: 'path' } | { v: 'level'; n: number } | { v: 'final' } | { v: 'topic'; k: TopicKey };
-const TOPIC_LABEL: Record<TopicKey, keyof Strings> = { signs: 'tpSigns', friend: 'tpFriend', plan: 'tpPlan', online: 'tpOnline', rights: 'tpRights' };
 const ALIGN = ['self-start', 'self-center', 'self-end', 'self-center', 'self-start'];
 async function loadCompleted(): Promise<number[]> {
   const list = await getKV<number[]>('learnLevels');
@@ -65,20 +65,7 @@ export function LearnGame({ inApp, registerBack }: { inApp?: boolean; registerBa
     if (view.v === 'final' && certificate) {
       return <Celebration onTopic={(k) => open({ v: 'topic', k })} onPlayAgain={() => { saveCompleted([]); setHist([]); setView({ v: 'path' }); }} />;
     }
-    if (view.v === 'topic') {
-      return (
-        <div className="col animate-up py-6 flex flex-col gap-3">
-          <h2 className="m-0 text-[26px] font-bold">{s[TOPIC_LABEL[view.k]]}</h2>
-          {TOPICS[view.k][L].map(([title, text], i) => (
-            <div key={i} className="flex gap-3.5 p-4 rounded-[18px] bg-white border border-line">
-              <span className="shrink-0 w-[30px] h-[30px] rounded-full bg-ink text-white text-[14px] font-bold flex items-center justify-center">{i + 1}</span>
-              <div className="flex flex-col gap-1"><span className="text-[17px] font-bold">{title}</span><span className="text-[15px] leading-normal text-[#3F3B37]">{text}</span></div>
-            </div>
-          ))}
-          {view.k === 'rights' && <div className="text-[12px] text-muted leading-normal p-3 border border-dashed border-line2 rounded-[14px]">Draft: our legal lead writes and checks this page from current Ethiopian law before launch.</div>}
-        </div>
-      );
-    }
+    if (view.v === 'topic') return <CardDeck key={view.k} topic={view.k} onDone={goBack} />;
     return (
       <div className="col animate-up py-6 flex flex-col gap-3.5">
         <div className="flex items-start justify-between gap-3"><h2 className="m-0 text-[28px] font-bold">{s.learn}</h2><ListenButton id="learn" text={`${s.learn}. ${s.lgSub}`} /></div>
@@ -107,6 +94,8 @@ export function LearnGame({ inApp, registerBack }: { inApp?: boolean; registerBa
         {DEMO && !certificate && (
           <button type="button" onClick={() => { saveCompleted(ALL_LEVELS); open({ v: 'final' }); }} className="min-h-11 rounded-[14px] border border-dashed border-line2 bg-transparent text-muted text-[13px]">Demo: mark all 5 levels done</button>
         )}
+        {/* Safety information is never locked behind the game: the decks are open from the start too. */}
+        <div className="mt-2"><TopicList title={s.digDeeper} onTopic={(k) => open({ v: 'topic', k })} /></div>
       </div>
     );
   })();

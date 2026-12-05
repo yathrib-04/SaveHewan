@@ -1,13 +1,12 @@
-import { ChevronRight } from 'lucide-react';
 import type { TopicKey } from '../../lib/content.ts';
-import { useLang, type Strings } from '../../lib/i18n/index.ts';
+import { useLang } from '../../lib/i18n/index.ts';
+import { TopicList } from './CardDeck.tsx';
 
 const COLORS = ['#C2410C', '#222226', '#EAB308', '#2563EB', '#16A34A', '#DB2777'];
 const CONFETTI = Array.from({ length: 26 }, (_, i) => ({
   left: ((i * 37) % 100) + '%', w: 6 + (i % 3) * 3, h: 10 + (i % 4) * 3, c: COLORS[i % COLORS.length],
   dur: (3 + (i % 5) * 0.6).toFixed(1) + 's', delay: ((i % 7) * 0.35).toFixed(2) + 's',
 }));
-const TOPICS: [TopicKey, keyof Strings][] = [['signs', 'tpSigns'], ['friend', 'tpFriend'], ['plan', 'tpPlan'], ['online', 'tpOnline'], ['rights', 'tpRights']];
 
 /** After level 5: confetti, party popper, and the girl holding her certificate (original SVG from the prototype). */
 export function Celebration({ onTopic, onPlayAgain }: { onTopic: (k: TopicKey) => void; onPlayAgain: () => void }) {
@@ -45,12 +44,7 @@ export function Celebration({ onTopic, onPlayAgain }: { onTopic: (k: TopicKey) =
         <div className="text-[15px] text-muted leading-normal max-w-[320px]">{s.certText}</div>
       </div>
       <div className="relative flex flex-col gap-2.5 bg-bg pt-1.5">
-        <div className="text-[18px] font-bold">{s.digTitle}</div>
-        {TOPICS.map(([k, lab]) => (
-          <button key={k} type="button" onClick={() => onTopic(k)} className="min-h-[58px] rounded-[18px] border border-line bg-white text-[16px] font-semibold flex items-center justify-between px-[18px] text-left">
-            {s[lab]}<ChevronRight size={18} strokeWidth={2} aria-hidden />
-          </button>
-        ))}
+        <TopicList title={s.digTitle} onTopic={onTopic} />
         <button type="button" onClick={onPlayAgain} className="min-h-12 bg-transparent border-0 text-[15px] font-semibold underline">{s.playAgain}</button>
       </div>
     </div>

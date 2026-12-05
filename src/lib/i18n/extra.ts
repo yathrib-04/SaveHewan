@@ -120,4 +120,13 @@ export const EXTRA = {
   pOther: ['Somewhere else', 'ሌላ ቦታ', 'Bakka biraa'],
   // REVIEW: native speaker
   kPlace: ['Where it happened', 'የተፈጠረበት ቦታ', 'Bakka itti raawwatame'],
+  // ---- Dig deeper card decks and Your rights (Prompt 2) ----
+  // REVIEW: native speaker
+  digDeeper: ['Dig deeper', 'ጠለቅ ብለሽ ተማሪ', 'Gadi fageessii baradhu'],
+  // REVIEW: native speaker
+  cardOf: ['Card {n} of {m}', 'ካርድ {n} ከ{m}', 'Kaardii {n} kan {m} keessaa'],
+  // REVIEW: native speaker + legal lead
+  rightsFooter: ['Simple summary, not legal advice. Reviewed by: [legal lead name]', 'ቀላል ማጠቃለያ ነው፤ የሕግ ምክር አይደለም። የገመገመው፦ [የሕግ ባለሙያ ስም]', 'Cuunfaa salphaa dha, gorsa seeraa miti. Kan sakatta\'e: [maqaa ogeessa seeraa]'],
+  // REVIEW: native speaker
+  findLegalAid: ['Find free legal aid near me', 'በአቅራቢያዬ ነፃ የሕግ ድጋፍ ፈልጊ', 'Deeggarsa seeraa bilisaa naannoo koo barbaadi'],
 } as const satisfies Record<string, readonly [string, string, string]>;

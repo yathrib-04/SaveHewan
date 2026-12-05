@@ -154,3 +154,28 @@ describe('8 forms of abuse and "Where did it happen?"', () => {
     expect(fresh.find((r) => r.k === s.kPlace)?.v).toBe('At work or school');
   });
 });
+
+describe('Dig deeper decks and Your rights', () => {
+  it('each deck has 3 to 5 cards (rights: the 7 legal cards), with at most 2 short sentences', async () => {
+    const { DECKS, DECK_ORDER } = await import('./decks.ts');
+    expect(DECK_ORDER).toHaveLength(5);
+    for (const k of DECK_ORDER) {
+      const n = DECKS[k].length;
+      if (k === 'rights') expect(n).toBe(7); else { expect(n).toBeGreaterThanOrEqual(3); expect(n).toBeLessThanOrEqual(5); }
+      for (const c of DECKS[k]) for (const body of c.body) {
+        const sentences = body.replace(/\b(No|Lak)\. /g, '$1 ').split(/[.!?።](?:\s|$)/).filter((x) => x.trim());
+        expect(sentences.length, `${c.id}: ${body}`).toBeLessThanOrEqual(2);
+      }
+    }
+    expect(new Set(DECK_ORDER.flatMap((k) => DECKS[k].map((c) => c.id))).size).toBe(DECK_ORDER.reduce((a, k) => a + DECKS[k].length, 0));
+  });
+  it('rights cards carry the deck facts, the honest note and no invented numbers', async () => {
+    const { DECKS } = await import('./decks.ts');
+    const en = DECKS.rights.map((c) => `${c.title[0]} ${c.body[0]}`).join(' ');
+    for (const f of ['Article 35', 'Article 34', 'Family Code (2000)', 'Criminal Code (2004)', '1156/2019', '1064/2017', 'CEDAW', 'Maputo', 'EWLA', '[verify contact]'])
+      expect(en).toContain(f);
+    expect(en).toContain('Ethiopia does not yet have one complete law on GBV, and protection for survivors is still limited. Free legal aid can explain your options.');
+    const phones = en.match(/\b\d{3,}\b/g) ?? [];
+    expect(phones.filter((p) => !['1995', '2000', '2004', '1156', '2019', '1064', '2017'].includes(p))).toEqual([]);
+  });
+});
