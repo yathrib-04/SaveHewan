@@ -10,7 +10,10 @@ insert into public.services (id, type, name_am, name_om, name_en, subcity, hours
   ('00000000-0000-4000-8000-000000000106', 'counsel', 'የምክር ማዕከል (ናሙና)', 'Giddugala gorsaa (fakkeenya)', 'Counselling centre (sample)', 'Gulele', '[verify]', '[verify]', true),
   ('00000000-0000-4000-8000-000000000107', 'shelter', 'የሴቶች መጠለያ (ናሙና)', 'Mana baqannaa dubartootaa (fakkeenya)', 'Women''s safe house (sample)', 'Addis Ababa', '[verify]', '[verify]', true),
   ('00000000-0000-4000-8000-000000000108', 'medical', 'የአንድ ማዕከል አገልግሎት (ናሙና)', 'Giddugala Tajaajila Tokkoo (fakkeenya)', 'One-Stop Centre (sample)', 'Kolfe Keranio', '[verify]', '[verify]', true),
-  ('00000000-0000-4000-8000-000000000109', 'legal', 'ነፃ የሕግ ድጋፍ (ናሙና)', 'Deeggarsa seeraa bilisaa (fakkeenya)', 'Free legal aid (sample)', 'Nifas Silk-Lafto', '[verify]', '[verify]', true)
+  ('00000000-0000-4000-8000-000000000109', 'legal', 'ነፃ የሕግ ድጋፍ (ናሙና)', 'Deeggarsa seeraa bilisaa (fakkeenya)', 'Free legal aid (sample)', 'Nifas Silk-Lafto', '[verify]', '[verify]', true),
+  ('00000000-0000-4000-8000-000000000110', 'work', 'የሙያ ስልጠና ማዕከል (ናሙና)', 'Giddugala leenjii ogummaa (fakkeenya)', 'Skills training centre (sample)', 'Kirkos', '[verify]', '[verify]', true),
+  ('00000000-0000-4000-8000-000000000111', 'work', 'የሴቶች የቁጠባ ቡድን (ናሙና)', 'Garee qusannaa dubartootaa (fakkeenya)', 'Women''s savings group (sample)', 'Yeka', '[verify]', '[verify]', true),
+  ('00000000-0000-4000-8000-000000000112', 'work', 'የኑሮ ማሻሻያ ድጋፍ ቢሮ (ናሙና)', 'Waajjira deeggarsa jireenyaa (fakkeenya)', 'Livelihood support office (sample)', 'Kolfe Keranio', '[verify]', '[verify]', true)
 on conflict (id) do nothing;
 
 insert into public.centres (id, name_am, name_om, name_en, is_sample) values

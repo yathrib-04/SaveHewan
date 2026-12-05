@@ -179,3 +179,25 @@ describe('Dig deeper decks and Your rights', () => {
     expect(phones.filter((p) => !['1995', '2000', '2004', '1156', '2019', '1064', '2017'].includes(p))).toEqual([]);
   });
 });
+
+describe('Rebuild: work and money support', () => {
+  it('has a 5th need with sample entries only', async () => {
+    const { SAMPLE_SERVICES, SERVICE_TYPES } = await import('./sampleData.ts');
+    expect(SERVICE_TYPES).toContain('work');
+    const work = SAMPLE_SERVICES.filter((x) => x.type === 'work');
+    expect(work.length).toBeGreaterThanOrEqual(2);
+    for (const w of work) { expect(w.is_sample).toBe(true); expect(w.name_en).toContain('(sample)'); expect(w.phone).toBe('[verify]'); }
+    expect(new Set(SAMPLE_SERVICES.map((x) => x.id)).size).toBe(SAMPLE_SERVICES.length);
+  });
+  it('long-term questions point to it, from the chip and from AI replies', async () => {
+    const { CHIPS } = await import('../../supabase/functions/_shared/hewanCore.ts');
+    expect(CHIPS.rebuild).toEqual(['finderWork', 'person']);
+    expect(CHIPS.fallback).toContain('rebuild');
+    expect(chipsFor('how can I find a job and earn money')).toEqual(['person', 'finderWork']);
+    expect(chipsFor('he controls my money')).toEqual(['person', 'alert']); // abuse still wins
+  });
+  it('USSD offers it as need 5', () => {
+    expect(handleUssd('3*2', deps).body).toContain('5. Work and money support');
+    expect(handleUssd('3*2*5*1', deps).effect).toMatchObject({ kind: 'found', need: 5 });
+  });
+});

@@ -13,10 +13,11 @@ export const USSD_TEXT: Record<string, [string, string, string]> = {
   "Akeekkachiisni callisaa namoota amanamoo keetiif ergameera.\nPoolisii: 991\nSarara gargaarsaa: 7711",
   "Silent alert sent to your trusted people.\nPolice: 991\nHelpline: 7711"
  ],
+ // REVIEW: native speaker (5 = Work and money support, added for Prompt 2)
  "need": [
-  "ምን ያስፈልግሻል?\n1. ሕክምና\n2. የሕግ ድጋፍ\n3. የሚያዳምጥ ሰው\n4. መጠለያ\n0. ተመለስ",
-  "Maal si barbaachisa?\n1. Yaala fayyaa\n2. Deeggarsa seeraa\n3. Nama dhaggeeffatu\n4. Iddoo baqannaa\n0. Deebi'i",
-  "What do you need?\n1. Medical care\n2. Legal help\n3. Someone to talk to\n4. Safe shelter\n0. Back"
+  "ምን ያስፈልግሻል?\n1. ሕክምና\n2. የሕግ ድጋፍ\n3. የሚያዳምጥ ሰው\n4. መጠለያ\n5. የሥራና የገንዘብ ድጋፍ\n0. ተመለስ",
+  "Maal si barbaachisa?\n1. Yaala fayyaa\n2. Deeggarsa seeraa\n3. Nama dhaggeeffatu\n4. Iddoo baqannaa\n5. Deeggarsa hojii fi maallaqaa\n0. Deebi'i",
+  "What do you need?\n1. Medical care\n2. Legal help\n3. Someone to talk to\n4. Safe shelter\n5. Work and money support\n0. Back"
  ],
  "area": [
   "ክፍለ ከተማ፦\n1 አራዳ 2 ቦሌ 3 ጉለሌ\n4 ቂርቆስ 5 ልደታ 6 የካ\n7 ሌላ\n0. ተመለስ",
