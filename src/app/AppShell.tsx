@@ -103,7 +103,8 @@ export function AppShell({ onExit }: { onExit: () => void }) {
   return (
     <NavContext.Provider value={nav}>
       <div className="relative h-full flex flex-col bg-bg">
-        {screen === 'home' && <HeroVideo />}
+        {/* Clear background video on every in-app screen except the Learn game. */}
+        {screen !== 'learn' && <HeroVideo />}
         <header className="relative z-10 col flex-none h-[60px] flex items-center justify-between border-b border-[#ECE8E2] bg-white/70 backdrop-blur-xl">
           {showBrand ? (
             <div className="flex items-center gap-2.5 pl-1">
@@ -129,18 +130,25 @@ export function AppShell({ onExit }: { onExit: () => void }) {
         )}
         <main ref={scroller} className="relative z-10 flex-1 overflow-y-auto min-h-0 flex flex-col no-scrollbar">
           {screen === 'home' && <Home />}
-          {screen === 'help' && <Help />}
-          {screen === 'sos' && <Sos />}
-          {screen === 'people' && <PeopleScreen />}
-          {screen === 'finder' && <Finder />}
-          {screen === 'hewan' && <Hewan />}
-          {screen === 'safe' && <SafeBox />}
-          {screen === 'story' && <StoryScreen />}
-          {screen === 'proof' && <ProofScreen />}
-          {screen === 'share' && <ShareScreen />}
-          {screen === 'checkin' && <CheckinScreen />}
           {screen === 'learn' && <LearnGame inApp />}
-          {screen === 'setup' && <InstantSos />}
+          {/* Inner screens sit on one frosted-glass panel over the clear video, so all text stays readable. */}
+          {screen !== 'home' && screen !== 'learn' && (
+            <div className="col flex-1 flex flex-col pt-4 pb-4">
+              <div className="glass rounded-2xl flex-1 flex flex-col">
+              {screen === 'help' && <Help />}
+              {screen === 'sos' && <Sos />}
+              {screen === 'people' && <PeopleScreen />}
+              {screen === 'finder' && <Finder />}
+              {screen === 'hewan' && <Hewan />}
+              {screen === 'safe' && <SafeBox />}
+              {screen === 'story' && <StoryScreen />}
+              {screen === 'proof' && <ProofScreen />}
+              {screen === 'share' && <ShareScreen />}
+              {screen === 'checkin' && <CheckinScreen />}
+              {screen === 'setup' && <InstantSos />}
+              </div>
+            </div>
+          )}
         </main>
 
         {call && (

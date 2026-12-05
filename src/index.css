@@ -48,5 +48,5 @@ button:disabled { cursor: default; }
   body { background: #fff; }
 }
 
-/* Frosted glass card (used over the home video and for cards across the app). */
-@utility glass { background-color: rgb(255 255 255 / .75); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgb(255 255 255 / .6); box-shadow: 0 10px 15px -3px rgb(0 0 0 / .08), 0 4px 6px -4px rgb(0 0 0 / .06); }
+/* Frosted glass card: floats over the background video in the unlocked app (bg-white/65, blur-md, white/50 border, shadow-xl). */
+@utility glass { background-color: rgb(255 255 255 / .65); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgb(255 255 255 / .5); box-shadow: 0 20px 25px -5px rgb(0 0 0 / .1), 0 8px 10px -6px rgb(0 0 0 / .1); }

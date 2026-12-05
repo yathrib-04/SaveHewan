@@ -66,7 +66,7 @@ Edge Functions cannot import from `src/`, so shared logic lives in `supabase/fun
 ## Layout
 
 - `.col` is the website width (1120px). `.col-narrow` (760px) is for forms, chat, card decks and the quiz. Card lists use `grid grid-cols-1 md:grid-cols-2|3 gap-4`. Cards use the `glass` utility (`src/index.css`).
-- The home background video is `public/assets/hero-bg.mp4` (`src/components/HeroVideo.tsx`). It is always muted, is not pre-cached, and falls back to the gradient if the file is missing. Never put it on the weather disguise.
+- The background video is `public/assets/hero-bg.mp4` (`src/components/HeroVideo.tsx`). It plays on every unlocked screen except the Learn game, shown clear with no white overlay, and scaled up from the bottom-left so the top-right watermark is cropped off. Inner screens sit on one `glass` panel (`AppShell`) so text stays readable. It is always muted and not pre-cached. Never put it on the weather disguise.
 
 ## i18n rules
 

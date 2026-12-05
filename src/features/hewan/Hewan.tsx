@@ -117,7 +117,7 @@ export function Hewan() {
 
   const last = msgs[msgs.length - 1]?.id;
   return (
-    <div className="col-narrow flex-1 flex flex-col pt-3.5 pb-2 gap-2.5 bg-[#F3F1ED]">
+    <div className="col-narrow flex-1 flex flex-col pt-3.5 pb-2 gap-2.5">
       <div className="flex items-start gap-2 justify-center">
         <div className="max-w-[320px] text-center text-[12px] text-muted leading-snug px-2.5 py-1.5 bg-[#EAE6E0] rounded-xl">{s.hewanNoteAi}</div>
         <ListenButton id="hewan" text={s.hewanNoteAi} />
@@ -152,7 +152,7 @@ export function Hewan() {
         {busy && <div className="self-start text-muted text-[20px] px-3" aria-label="…">•••</div>}
       </div>
       <div className="flex-1" />
-      <form className="sticky bottom-0 flex gap-2 pt-2 pb-1 bg-[#F3F1ED]" onSubmit={(e) => { e.preventDefault(); void send(); }}>
+      <form className="sticky bottom-0 flex gap-2 pt-2 pb-1 rounded-t-2xl backdrop-blur-md" onSubmit={(e) => { e.preventDefault(); void send(); }}>
         <input aria-label={s.typeHere} placeholder={s.typeHere} value={draft} onChange={(e) => setDraft(e.target.value)} autoComplete="off" maxLength={600}
           className="flex-1 h-[52px] rounded-[26px] border border-line2 bg-white px-[18px] text-[16px]" />
         <button type="submit" aria-label="Send" className="w-[52px] h-[52px] rounded-full bg-accent text-white border-0 flex items-center justify-center"><ArrowRight size={22} aria-hidden /></button>

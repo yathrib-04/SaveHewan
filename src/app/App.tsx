@@ -58,7 +58,7 @@ function Gate() {
     window.scrollTo(0, 0);
   }, [navigate]);
 
-  if (phase === 'loading') return <div className="min-h-full bg-sky" />;
+  if (phase === 'loading') return <div className="min-h-full bg-[#F8FAFC]" />;
   if (phase === 'setup') return <FirstSetup onDone={() => setPhase('weather')} />;
   if (!unlocked) return <Weather key={epoch} onUnlock={setUnlocked} onReset={check} />;
   return (

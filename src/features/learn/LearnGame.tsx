@@ -24,7 +24,9 @@ export function LearnGame({ inApp, registerBack }: { inApp?: boolean; registerBa
   const { s, L } = useLang();
   const nav = useContext(NavContext);
   const [completed, setCompleted] = useState<number[]>([]);
-  const [view, setView] = useState<View>({ v: 'path' });
+  // Opened from a home card (e.g. Your rights): start on that deck; Back returns home.
+  const startTopic = inApp ? nav?.params.topic : undefined;
+  const [view, setView] = useState<View>(startTopic ? { v: 'topic', k: startTopic } : { v: 'path' });
   const [hist, setHist] = useState<View[]>([]);
 
   useEffect(() => { void loadCompleted().then(setCompleted); }, []);
@@ -63,7 +65,7 @@ export function LearnGame({ inApp, registerBack }: { inApp?: boolean; registerBa
     if (view.v === 'final' && certificate) {
       return <Celebration onTopic={(k) => open({ v: 'topic', k })} onPlayAgain={() => { saveCompleted([]); setHist([]); setView({ v: 'path' }); }} />;
     }
-    if (view.v === 'topic') return <CardDeck key={view.k} topic={view.k} onDone={goBack} />;
+    if (view.v === 'topic') return <CardDeck key={view.k} topic={view.k} onDone={() => { if (!goBack()) nav?.back(); }} />;
     return (
       <div className="col animate-up py-6 flex flex-col gap-3.5">
         <div className="flex items-start justify-between gap-3"><h2 className="m-0 text-[28px] font-bold">{s.learn}</h2><ListenButton id="learn" text={`${s.learn}. ${s.lgSub}`} /></div>

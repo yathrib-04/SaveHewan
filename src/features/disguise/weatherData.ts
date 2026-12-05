@@ -19,3 +19,12 @@ export function days(c: City) {
   for (let i = 2; i < 5; i++) names.push(new Date(now.getTime() + i * 864e5).toLocaleDateString('en', { weekday: 'short' }));
   return names.map((n, i) => ({ n, c: ['Partly cloudy', 'Sunny', 'Light rain', 'Cloudy', 'Sunny'][i], hi: c[3] + [0, 1, -2, -1, 2][i], lo: c[4] + [0, 0, 1, -1, 0][i] }));
 }
+/** Sample current conditions for the details row: [feels like °, humidity %, wind km/h]. */
+const DETAILS: Record<string, [number, number, number]> = {
+  'Addis Ababa': [20, 64, 15], Hawassa: [25, 58, 12], Adama: [27, 41, 18],
+  'Bahir Dar': [23, 72, 10], 'Dire Dawa': [31, 35, 14], Jimma: [21, 69, 9],
+};
+export function details(c: City) {
+  const [feels, humidity, wind] = DETAILS[c[0]] ?? [c[1], 60, 12];
+  return { feels, humidity, wind };
+}
