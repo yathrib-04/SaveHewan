@@ -1,7 +1,6 @@
 // LOCAL DEMO MODE (no Supabase configured). Everything stays inside this one browser:
 // shares move between tabs with BroadcastChannel + localStorage, alerts are NOT sent.
 // The UI labels this mode honestly. Same data shapes as the Supabase backend.
-import { classify, CHIPS, scrub } from '../../../supabase/functions/_shared/hewanCore.ts';
 import { formatUssd, handleUssd } from '../../../supabase/functions/_shared/ussd.ts';
 import { makeShareCode } from '../crypto.ts';
 import { SAMPLE_CENTRES, SAMPLE_SERVICES } from '../sampleData.ts';
@@ -69,14 +68,12 @@ export function localSurvivor(): SurvivorApi {
   return {
     ...publicApi,
     async sendAlert(input) {
-      console.info(`[local demo] alert NOT sent: reason=${input.reason} contacts=${input.contacts.length}`);
+      console.info(`[local demo] alert NOT sent: trigger=${input.trigger} contacts=${input.contacts.length}`);
       await delay(300);
       return { ok: true, simulated: true };
     },
-    async askHewan(text) {
-      const { clean, scrubbed } = scrub(text);
-      const intent = classify(clean);
-      return { intent, text: null, chips: CHIPS[intent], scrubbed, danger: intent === 'danger' };
+    async askHewan() {
+      return { kind: 'offline' }; // no server in local demo mode: Hewan shows her offline message and the vetted chips
     },
     async createShare(s) {
       const id = crypto.randomUUID();

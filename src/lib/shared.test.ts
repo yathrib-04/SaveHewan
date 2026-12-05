@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { classify, filterOutput, scrub } from '../../supabase/functions/_shared/hewanCore.ts';
+import fs from 'node:fs';
+import { chipsFor, cleanReply, detectCrisis, filterOutput, parseTurns, scrub } from '../../supabase/functions/_shared/hewanCore.ts';
+import { canOpenLevel, hasCertificate } from '../features/learn/progress.ts';
 import { handleUssd } from '../../supabase/functions/_shared/ussd.ts';
 import { parseAlert } from '../../supabase/functions/_shared/alertInput.ts';
 import { alertMessage } from '../../supabase/functions/_shared/alertText.ts';
@@ -8,15 +10,40 @@ import { maskPhone } from '../../supabase/functions/_shared/sms.ts';
 const deps = { makeCode: () => 'ABC-DEF', makeAppt: () => '1234' };
 
 describe('hewan pipeline', () => {
-  it('danger wins over every other intent', () => {
-    expect(classify('where can I go, he has a knife')).toBe('danger');
-    expect(classify('ቢላ ይዞ መጣ')).toBe('danger');
-    expect(classify('na hordofa')).toBe('danger');
+  it('violence danger in all three languages', () => {
+    expect(detectCrisis('where can I go, he has a knife')).toEqual({ violence: true, selfHarm: false });
+    expect(detectCrisis('ቢላ ይዞ መጣ').violence).toBe(true);
+    expect(detectCrisis('na hordofa').violence).toBe(true);
+    expect(detectCrisis('is a screenshot enough proof')).toEqual({ violence: false, selfHarm: false });
   });
-  it('keyword intents', () => {
-    expect(classify('is a screenshot enough proof')).toBe('proof');
-    expect(classify('የት መሄድ እችላለሁ')).toBe('where');
-    expect(classify('hello')).toBe('fallback');
+  it('self-harm is separate from violence', () => {
+    expect(detectCrisis('I want to kill myself')).toEqual({ violence: false, selfHarm: true });
+    expect(detectCrisis('መሞት እፈልጋለሁ').selfHarm).toBe(true);
+    expect(detectCrisis("of ajjeesuu yaada").selfHarm).toBe(true);
+    expect(detectCrisis('of ajjeesuu yaada').violence).toBe(false);
+    expect(detectCrisis('he will kill me and I want to die')).toEqual({ violence: true, selfHarm: true });
+  });
+  it('chips always offer a person, plus one that fits', () => {
+    expect(chipsFor('is a screenshot enough proof')).toEqual(['person', 'safe']);
+    expect(chipsFor('where is a shelter')).toEqual(['person', 'finder']);
+    expect(chipsFor('hello')[0]).toBe('person');
+  });
+  it('AI reply check: numbers, links, length, empty', () => {
+    expect(cleanReply('Call 0911 223344 or 7711. See https://x.example')).toBe('Call [•••] or 7711. See [•••]');
+    expect(cleanReply('   ')).toBe('');
+    expect(cleanReply('[•••] 12')).toBe('');
+    const long = Array.from({ length: 60 }, () => 'One two three.').join(' ');
+    expect(cleanReply(long).split(/\s+/).length).toBeLessThanOrEqual(130);
+    expect(cleanReply(long).endsWith('.')).toBe(true);
+  });
+  it('conversation must be well-formed and end with her message', () => {
+    expect(parseTurns([{ role: 'user', text: 'hi' }])).toHaveLength(1);
+    expect(parseTurns([{ role: 'user', text: 'hi' }, { role: 'model', text: 'hello' }])).toBeNull();
+    expect(parseTurns([{ role: 'system', text: 'x' }])).toBeNull();
+    expect(parseTurns(Array.from({ length: 13 }, () => ({ role: 'user', text: 'x' })))).toBeNull();
+  });
+  it('the Edge Function keyword copy is identical to the reviewed file', () => {
+    expect(fs.readFileSync('supabase/functions/_shared/keywords.ts', 'utf8')).toBe(fs.readFileSync('src/lib/safety/keywords.ts', 'utf8'));
   });
   it('scrubs numbers, emails, ids and names but keeps 991/7711', () => {
     const r = scrub('My husband Abebe hit me. Call 0911 223344 or a@b.com, ID AB1234567. Police 991');
@@ -56,12 +83,29 @@ describe('ussd', () => {
 
 describe('alerts', () => {
   it('validates and caps contacts; sub-city only by default', () => {
-    const a = parseAlert({ lang: 'en', reason: 'sos', subcity: 'Bole', contacts: [{ name: 'Test User 01', phone: '0900000000' }, { name: 'x', phone: 'abc' }] });
+    const a = parseAlert({ lang: 'en', trigger: 'sos', subcity: 'Bole', contacts: [{ name: 'Test User 01', phone: '0900000000' }, { name: 'x', phone: 'abc' }] });
     expect(a?.contacts).toHaveLength(1);
     expect(alertMessage('en', a!.subcity, a!.location)).toBe('I need help. This is an automatic message. My area: Bole');
-    expect(parseAlert({ lang: 'xx', reason: 'sos', contacts: [] })).toBeNull();
+    expect(parseAlert({ lang: 'xx', trigger: 'sos', contacts: [] })).toBeNull();
   });
   it('masks phone numbers in logs', () => {
     expect(maskPhone('+251900000000')).toBe('+251•••••••00');
+  });
+});
+
+describe('learn game order', () => {
+  it('a fresh profile can open only level 1, and has no certificate', () => {
+    expect(canOpenLevel([], 1)).toBe(true);
+    expect(canOpenLevel([], 2)).toBe(false);
+    expect(hasCertificate([])).toBe(false);
+  });
+  it('levels open strictly in order', () => {
+    expect(canOpenLevel([1], 2)).toBe(true);
+    expect(canOpenLevel([1, 3], 4)).toBe(false);
+    expect(canOpenLevel([1, 2, 3, 4, 5], 6)).toBe(false);
+  });
+  it('certificate needs 1 to 5', () => {
+    expect(hasCertificate([1, 2, 3, 4])).toBe(false);
+    expect(hasCertificate([5, 4, 3, 2, 1])).toBe(true);
   });
 });

@@ -1,12 +1,12 @@
-import type { HewanReply } from '../../../supabase/functions/_shared/hewanCore.ts';
+import type { HewanReply, Turn } from '../../../supabase/functions/_shared/hewanCore.ts';
 import type { Lang } from '../i18n/index.ts';
 import type { Centre, Service, ServiceType } from '../sampleData.ts';
 
-export type { HewanReply };
+export type { HewanReply, Turn };
 export interface Contact { id: number; name: string; phone: string }
 export interface GeoPoint { lat: number; lng: number }
 
-export interface AlertInput { contacts: Contact[]; subcity: string; lang: Lang; reason: 'sos' | 'decoy' | 'timer'; location?: GeoPoint | null }
+export interface AlertInput { contacts: Contact[]; subcity: string; lang: Lang; /** What fired the alert. 'decoy' = her decoy code was typed (sent silently). */ trigger: 'sos' | 'decoy' | 'timer'; location?: GeoPoint | null }
 export interface AlertResult { ok: boolean; simulated: boolean }
 
 export type ShareStatus = 'waiting' | 'requested' | 'granted' | 'denied' | 'revoked';
@@ -32,7 +32,8 @@ export interface PublicApi {
 /** Her side. In Supabase mode it signs in anonymously; the session lives only inside her encrypted vault. */
 export interface SurvivorApi extends PublicApi {
   sendAlert(input: AlertInput): Promise<AlertResult>;
-  askHewan(text: string, lang: Lang, session: string): Promise<HewanReply>;
+  /** Free text only. `turns` is the current conversation, held in memory on the phone; nothing is stored. */
+  askHewan(turns: Turn[], lang: Lang, session: string): Promise<HewanReply>;
   createShare(s: NewShare): Promise<{ id: string }>;
   watchShare(id: string, cb: (row: ShareRow | null) => void): () => void;
   grantShare(id: string, wrappedKey: string): Promise<void>;

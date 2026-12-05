@@ -7,6 +7,7 @@ import { codeHash, encryptJson, exportRawKey, makeShareCode, newShareKey } from 
 import { fill, useLang } from '../../lib/i18n/index.ts';
 import type { Centre } from '../../lib/sampleData.ts';
 import type { SharePayload } from './storyRows.ts';
+import { DEMO } from '../../lib/demo.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -76,7 +77,7 @@ export function ShareScreen() {
     } catch { setErr(true); } finally { setBusy(false); }
   };
 
-  const demoLink = import.meta.env.VITE_DEMO_HINTS === '1' && (
+  const demoLink = DEMO && (
     <button type="button" onClick={() => { suspendHideLock(); window.open('/centre', '_blank', 'noopener'); }} className="min-h-[52px] rounded-2xl border border-dashed border-muted bg-transparent text-[14px] font-semibold">{s.demoCentre}</button>
   );
   const name = cur?.names[L] ?? '';
@@ -134,7 +135,7 @@ export function ShareScreen() {
           <Btn className="text-[16px] font-semibold" onClick={() => setFresh(true)}>{s.newCode}</Btn>
         </div>
       )}
-      {import.meta.env.VITE_DEMO_HINTS === '1' && cur && api.mode === 'local' && (
+      {DEMO && cur && api.mode === 'local' && (
         <DemoNote>Local demo mode: the counsellor screen must be another tab of this same browser. Configure Supabase to share across two devices.</DemoNote>
       )}
     </div>

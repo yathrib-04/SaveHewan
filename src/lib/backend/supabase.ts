@@ -75,7 +75,7 @@ export function supabaseSurvivor(storage: SupportedStorage): SurvivorApi {
   return {
     ...publicApi(sb),
     async sendAlert(input) { await ensure(); return invokeFn(sb, 'send-alert', input); },
-    async askHewan(text, lang, session) { await ensure(); return invokeFn(sb, 'hewan', { text, lang, session }); },
+    async askHewan(turns, lang, session) { await ensure(); return invokeFn(sb, 'hewan', { turns, lang, session }); },
     async createShare(s) {
       await ensure();
       const row = must(await sb.from('shares').insert(s).select('id').single()) as unknown;

@@ -17,6 +17,7 @@ import { InstantSos } from '../features/setup/InstantSos.tsx';
 import { fill, useLang } from '../lib/i18n/index.ts';
 import { NavContext, type Nav, type ScreenName } from './nav.ts';
 import { useSession } from './session.tsx';
+import { DEMO } from '../lib/demo.ts';
 
 const IDLE_MS = 2 * 60 * 1000;
 
@@ -108,8 +109,10 @@ export function AppShell({ onExit }: { onExit: () => void }) {
             <Cloud size={18} strokeWidth={1.8} aria-hidden />{s.exit}
           </button>
         </header>
-        {session.profile === 'b' && import.meta.env.VITE_DEMO_HINTS === '1' && (
-          <div className="col flex-none py-1.5 bg-chip text-muted text-[11px]">Demo note (never shown to her): decoy opened, silent alert sent.</div>
+        {session.profile === 'b' && DEMO && (
+          <div className="col flex-none py-1.5 bg-chip text-muted text-[11px]">
+            Demo (?demo=1 only): decoy profile open. Silent alert: {session.decoyAlert === 'sent' ? 'sent' : session.decoyAlert === 'none' ? 'no trusted people saved in the real profile' : session.decoyAlert === 'failed' ? 'failed' : 'sending…'}
+          </div>
         )}
         <main ref={scroller} className="flex-1 overflow-y-auto min-h-0 flex flex-col no-scrollbar">
           {screen === 'home' && <Home />}

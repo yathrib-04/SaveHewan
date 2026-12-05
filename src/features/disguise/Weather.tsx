@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Cloud, CloudRain, Loader2, Search, Sun } from 'lucide-react';
 import { eraseEverything, tryUnlock, type Unlocked } from '../../lib/db.ts';
 import { CITIES, days, hours, type Sky } from './weatherData.ts';
+import { DEMO } from '../../lib/demo.ts';
 
 const SkyIcon = ({ sky }: { sky: Sky }) => {
   const p = { size: 24, strokeWidth: 1.6, 'aria-hidden': true } as const;
@@ -81,7 +82,7 @@ export function Weather({ onUnlock, onReset }: { onUnlock: (u: Unlocked) => void
         <Link to="/learn" className="text-slate2 underline min-h-11 inline-flex items-center">Learn</Link>
         <button type="button" onClick={() => setSettings(true)} className="text-slate2 underline bg-transparent border-0 min-h-11">Settings</button>
       </div>
-      {import.meta.env.VITE_DEMO_HINTS === '1' && (
+      {DEMO && (
         <div className="text-[11px] text-slate2 text-center leading-normal p-2 border border-dashed border-[#CBD5E1] rounded-xl">
           Demo only: type your secret code in the search to open SaveHewan · the decoy code opens the safe decoy
         </div>

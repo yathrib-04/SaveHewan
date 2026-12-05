@@ -36,7 +36,7 @@ export function CheckinScreen() {
     if (!checkin || now < checkin.dueAt || fired.current) return;
     fired.current = true;
     (async () => {
-      if (!checkin.id) await api.sendAlert({ contacts: people.contacts, subcity: people.area, lang, reason: 'timer' }).catch(() => undefined);
+      if (!checkin.id) await api.sendAlert({ contacts: people.contacts, subcity: people.area, lang, trigger: 'timer' }).catch(() => undefined);
       await saveCheckin(null);
       setEnd('alert');
     })();

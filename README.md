@@ -29,7 +29,7 @@ browser and nothing leaves the device.
 
 - Share codes go between tabs of the **same browser**: open `/centre` in a second tab.
 - The safety timer runs on the client, at demo speed if `VITE_DEMO_SPEED=1`.
-- Hewan uses the danger rules and keyword intents only, with no AI.
+- Hewan has no AI in this mode. The crisis check and the vetted chip answers work. Free text gets "Hewan's AI is offline right now" and the chips.
 - The USSD simulator runs the same state machine in the browser.
 
 ### First run
@@ -46,7 +46,8 @@ Use only synthetic test data, for example **Test User 01** with phone **09000000
 npm run typecheck
 npm run lint
 npm test                 # unit tests: crypto, danger rules, USSD, alert text
-npm run eval:hewan       # danger-detection recall / false-alarm rate per language
+npm run eval:hewan       # crisis-detection recall / false alarms, violence and self-harm separately
+npm run sync:keywords    # after editing src/lib/safety/keywords.ts: copy it to the Edge Functions
 npm run build            # tsc + vite build + PWA service worker
 ```
 
@@ -57,9 +58,10 @@ npm run build            # tsc + vite build + PWA service worker
 | `VITE_SUPABASE_URL` | frontend | Project URL. Empty means local demo mode. |
 | `VITE_SUPABASE_ANON_KEY` | frontend | Public anon key. RLS protects every table. |
 | `VITE_DEMO_SPEED` | frontend | `1` makes the safety timer run at 1 minute = 1 second, on the client. |
-| `VITE_DEMO_HINTS` | frontend | `1` shows dashed "Demo only" hints and a link to the counsellor screen. **Never on for real users.** |
-| `ANTHROPIC_API_KEY` | Edge Function secret | Hewan's label step. Never in the frontend. |
-| `HEWAN_MODEL` | Edge Function secret | Defaults to `claude-opus-5-5`. |
+| `GEMINI_API_KEY` | Edge Function secret | Hewan's free-text replies. **Never** in a `VITE_` variable or the frontend. |
+| `GEMINI_MODEL` | Edge Function secret | Required, no default. We use `gemini-3.8-flash`, the newest stable Flash on Google's model list on 5 Dec 2026. Check https://ai.google.dev/gemini-api/docs/models before changing it. |
+
+**Demo mode for judges:** open the app with `?demo=1` (for example `https://<site>/?demo=1`). This shows the dashed demo hints, the counsellor-screen link, the "Demo: mark all 5 levels done" button, and a note that confirms the decoy's silent alert. Without `?demo=1`, none of this appears. (`VITE_DEMO_HINTS` is no longer used.)
 | `SMS_PROVIDER` | Edge Function secret | `mock` (default) logs a masked number and sends nothing. |
 | `USSD_SHARED_SECRET` | Edge Function secret | The aggregator sends it in `x-ussd-secret`. Only such calls can trigger an SMS. |
 | `CHECKIN_SECRET` | Edge Function secret | 32+ random characters. Encrypts trusted-people numbers held by the server timer. |
@@ -75,7 +77,7 @@ supabase link --project-ref <ref>
 #    select vault.create_secret('<service-role-key>', 'service_role_key');
 supabase db push                         # schema + RLS + RPCs + pg_cron jobs
 psql "$DATABASE_URL" -f supabase/seed.sql   # synthetic services, centres, reviewed answers
-supabase secrets set ANTHROPIC_API_KEY=... SMS_PROVIDER=mock CHECKIN_SECRET=... USSD_SHARED_SECRET=...
+supabase secrets set GEMINI_API_KEY=... GEMINI_MODEL=gemini-3.8-flash SMS_PROVIDER=mock CHECKIN_SECRET=... USSD_SHARED_SECRET=...
 supabase functions deploy hewan send-alert checkin checkin-tick
 supabase functions deploy ussd --no-verify-jwt
 ```
@@ -108,13 +110,13 @@ in its own IndexedDB, and publishes the public key to `centres.public_key_jwk`.
  │  → verifier (stored)          │                 │   wrapped key, status)   │     │  private: non-extractable,│
  │  → AES-256-GCM key (memory)   │  ciphertext ──▶ │  access_log (action,time)│ ◀── │  IndexedDB only           │
  │ Dexie "wx-cache": encrypted   │                 │  events (name, lang)     │     │ request_share(code_hash)  │
- │  profile a / b(decoy) / x     │ ◀── Realtime ── │  checkins (enc. numbers) │ ──▶ │ unwrap → decrypt in memory│
+ │  stores c1 / c2(decoy) / c3   │ ◀── Realtime ── │  checkins (enc. numbers) │ ──▶ │ unwrap → decrypt in memory│
  │ Share: one-time AES key,      │   "requested"   │  knowledge (reviewed)    │     │ log_open() on each view   │
  │  wrapped with centre pub key  │                 │ RPCs: request/grant/deny/│     └───────────────────────────┘
  │  only after her "Yes"         │  wrapped key ─▶ │  revoke/log_open         │
- │ Hewan: danger rules → scrub → │                 │ Edge Functions:          │     BASIC PHONE
- │  keywords → (server) label    │ ── scrubbed ──▶ │  hewan (rules, then AI   │     ┌───────────────────────────┐
- │ Auth session: inside vault    │     text        │   picks a label only)    │ ◀── │ *code# via aggregator     │
+ │ Hewan: crisis check → scrub → │                 │ Edge Functions:          │     BASIC PHONE
+ │  (server) Gemini → check      │ ── scrubbed ──▶ │  hewan (crisis check,    │     ┌───────────────────────────┐
+ │ Auth session: inside vault    │     text        │   then Gemini, no logs)  │ ◀── │ *code# via aggregator     │
  └───────────────────────────────┘                 │  send-alert, checkin,    │     │ (USSD_SHARED_SECRET)      │
                                                    │  checkin-tick (pg_cron), │     └───────────────────────────┘
                                                    │  ussd (stateless replay) │
@@ -130,8 +132,11 @@ in its own IndexedDB, and publishes the public key to `centres.public_key_jwk`.
 - The anonymous Supabase session is stored only inside the encrypted vault, through a custom auth storage adapter.
 
 **Decoy code**
-- It opens an empty profile `b`.
-- A duress copy (`x`) of her trusted people is encrypted under a key that both codes can unwrap. This lets the decoy send a silent alert to her real trusted people.
+- The city search treats input in exactly three ways: a city name shows its forecast (unknown text shows "No city found"); her real code opens her real profile; the decoy code opens the decoy profile. There is never a "wrong PIN" message.
+- Both codes are checked against PBKDF2 verifiers with a constant-time comparison. The codes are never stored or logged.
+- Each profile has its own object store and its own key: `c1` (real) and `c2` (decoy). A decoy session holds a handle only to `c2`, so it cannot read, change or delete real data.
+- A duress copy (`c3`) of her trusted people is encrypted under a key that both codes can unwrap. On decoy unlock, the app calls the same `send-alert` function as the real silent alert, with `trigger: 'decoy'`. Nothing on screen changes.
+- Proof for judges: the console logs `[demo] decoy: silent alert sent`, and with `?demo=1` a small note says the same.
 
 **Share flow**
 1. Her phone uploads ciphertext together with `code_hash = sha256('savehewan-share:' + code)`.
@@ -143,14 +148,18 @@ in its own IndexedDB, and publishes the public key to `centres.public_key_jwk`.
 Codes are single-use and expire after 24 hours. Clients have no UPDATE or DELETE rights on `shares`: every state change goes through a SECURITY DEFINER RPC that checks the caller.
 
 **Hewan, in order**
-1. Reviewed danger rules (`supabase/functions/_shared/dangerRules.ts`) run on the phone, then again on the server.
-2. A match returns the danger card (silent alert, 991, 7711) instantly.
-3. Otherwise, numbers, IDs, emails and names are removed from the message.
-4. Keyword intents are tried.
-5. Only if no keyword matches does the AI choose **one label** from a fixed list, using structured JSON output.
-6. The answer text always comes from the reviewed `knowledge` table. The AI never writes what she reads.
+1. **Crisis check** (`src/lib/safety/keywords.ts`, the one reviewed file) runs on the phone, then again on the server, before any AI call.
+   - Violence danger shows the danger card at once: silent alert, 991, 7711.
+   - Self-harm shows a support card ("You matter…") with Talk to a person and 7711. That message is **never sent to the AI**.
+   - The Edge Functions use an identical copy (`supabase/functions/_shared/keywords.ts`, made by `npm run sync:keywords`). A unit test fails if the two differ.
+2. Phone numbers, IDs, emails and names are hidden before sending. Her bubble says "Number hidden before Hewan reads it".
+3. The `hewan` Edge Function calls Gemini (`@google/genai`, `ai.models.generateContent`) with a fixed system instruction, a 15-second timeout, and a limit of 20 messages per 10 minutes per anonymous session. It receives only the current conversation, which the phone holds in memory. It stores no chat text anywhere; only event names such as `hewan_reply` and `hewan_danger` are counted in `events`.
+4. The reply is checked on the server and again on the phone: numbers other than 991 / 7711 and links are removed, and long replies are cut. An empty answer or a failure shows the safe fallback.
+5. Every reply has action chips: Talk to a person, plus one that fits (Keep proof safe, Find a place, or Silent alert).
 
-The provider sits behind one interface (`hewan/llm.ts`). Without a key, a message that matches no keyword gets the reviewed fallback answer.
+The 7 starter chips (Is this abuse?, Is my proof enough?, Where can I go?, What happens if I report?, Someone is threatening me online, After sexual assault, Talk to a person) give **vetted, pre-written answers** and never call the AI. The abuse check stays a rule-based 5-question flow.
+
+If the phone is offline, the server is unreachable or no key is set, Hewan says "Hewan's AI is offline right now" and shows the chips. The crisis cards still work, because they run on the phone. The chat lives only in React state and is cleared on Exit, refresh, auto-lock and decoy unlock.
 
 **USSD.** The `*`-joined input path is replayed through one state machine (`_shared/ussd.ts`), shared by the Edge Function and the browser simulator.
 
@@ -174,7 +183,8 @@ The provider sits behind one interface (`hewan/llm.ts`). Without a key, a messag
    - RLS limits each share row to her device and the matching centre.
 4. **What does our AI do when someone is in danger?**
    - The AI is not asked. Reviewed rules run first, on the phone and on the server, and show the danger card at once.
-   - Otherwise the AI only picks a label. Its answers come from reviewed text.
+   - Self-harm messages show a support card with Talk to a person and 7711, and are never sent to the AI.
+   - Otherwise Gemini writes a short reply under fixed rules (no verdicts, no invented numbers or services). The reply is filtered before she sees it, and every reply offers Talk to a person. The starter chips use reviewed, pre-written answers only.
    - See [Hewan evaluation](#hewan-evaluation) for measured recall.
 5. **Does it work in her language, on her phone?**
    - Amharic first, plus Afaan Oromoo and English, with a switch on every main screen.
@@ -207,7 +217,7 @@ Everything below is synthetic and must be replaced with verified data before lau
 | 9 services (medical, legal, counselling, shelter) in Addis sub-cities | `src/lib/sampleData.ts`, `supabase/seed.sql` | `(sample)` in every name, hours and phone `[verify]`, `is_sample = true` |
 | 3 centres ("Lideta One-Stop Centre", "Yeka One-Stop Centre", "Free legal aid clinic, Arada") | `src/lib/content.ts` (`CENTRE_NAMES`), seed | `(sample)`, `is_sample = true` |
 | Shelter address | never shown | "Address shared by phone after a safety check" |
-| Hewan answers | `supabase/seed.sql` `knowledge`, from the prototype copy | `reviewed_by = 'team prototype v1'`; needs domain-lead review |
+| Hewan chip answers | `src/lib/i18n` (prototype copy) and `extra.ts` (new: online threats, after sexual assault, self-harm card); `supabase/seed.sql` `knowledge` is no longer read by the hewan function | `reviewed_by = 'team prototype v1'`; needs domain-lead review |
 | Weather data on the disguise page | `src/features/disguise/weatherData.ts` | invented, not a forecast |
 | Hewan eval sentences | `scripts/eval/hewan-tests.csv` | `starter-synthetic` |
 | SMS sending | `_shared/sms.ts` | mock provider; logs a masked number only |
@@ -217,18 +227,20 @@ New copy that was not in the prototype, including Amharic and Afaan Oromoo strin
 
 ## Hewan evaluation
 
-`npm run eval:hewan` runs the danger rules on `scripts/eval/hewan-tests.csv`. Add synthetic or consented sentences only.
+`npm run eval:hewan` runs the crisis check on `scripts/eval/hewan-tests.csv` and reports **violence** and **self-harm** separately. Labels: `violence` (or `danger`), `selfharm`, `violence+selfharm`, `safe`. Add synthetic or consented sentences only.
 
-Current starter set (41 sentences):
+Current set (54 sentences, 5 Dec 2026):
 
-| lang | recall (danger caught) | false alarms |
-|---|---|---|
-| am | 85.7% | 16.7% |
-| en | 88.9% | 12.5% |
-| om | 83.3% | 0% |
-| **all** | **86.4%** | **10.5%** |
+| check | lang | recall | false alarms |
+|---|---|---|---|
+| violence | am | 85.7% | 11.1% |
+| violence | en | 88.9% | 6.7% |
+| violence | om | 83.3% | 0% |
+| violence | **all** | **86.4%** | **6.3%** |
+| self-harm | all three | 100% (12 of 12) | 0% |
 
-The script prints every miss and every false alarm. A false alarm only shows the safety card, which is safer than a miss.
+The script prints every miss and every false alarm. A false alarm only shows a card, which is safer than a miss.
+The self-harm sentences were written together with the self-harm list, so 100% says only that the list covers them, **not** that it would catch real messages.
 These numbers come from a small starter set and are **not** a claim about real-world accuracy.
 
 ## 8. Security checklist status
@@ -241,7 +253,7 @@ These numbers come from a small starter set and are **not** a claim about real-w
 | Logs hold events only | Done. Phone numbers are masked. No error tracking is installed. |
 | Input validation; parameterised queries | Done (supabase-js / RPC parameters, length and format checks in SQL) |
 | Quick exit, auto-lock, decoy, reset tested | Done (automated browser test) |
-| Hewan resists prompt injection | The AI only returns a label from a fixed enum, so it cannot print free text. It has no user data. |
+| Hewan resists prompt injection | Partly. Gemini now writes free text. Defences: the system instruction tells it to ignore instructions in her message; crisis messages never reach it; it gets no stored data, only the scrubbed current chat; every reply is filtered (no numbers but 991 / 7711, no links, length cap). A determined user can still make it say odd things to herself. |
 | Sample records visibly marked; no real personal data | Done |
 | Lighthouse: installable, accessibility ≥ 90, Slow 3G | Accessibility 100, best practices 100 on the weather page. Not yet measured on a real Slow 3G device. |
 
