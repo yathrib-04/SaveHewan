@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, Cloud, CloudOff, Phone } from 'lucide-react';
-import { Btn, LangSwitch, Sheet, ico, stopAudio, useToast } from '../components/ui.tsx';
-import { TibebBorder } from '../components/Tibeb.tsx';
+import { ChevronLeft, Cloud, CloudOff } from 'lucide-react';
+import { Btn, LangSwitch, Sheet, stopAudio, useToast } from '../components/ui.tsx';
 import { CheckinScreen } from '../features/checkin/Checkin.tsx';
 import { Finder } from '../features/help/Finder.tsx';
 import { Help } from '../features/help/Help.tsx';
@@ -103,28 +102,26 @@ export function AppShell({ onExit }: { onExit: () => void }) {
   return (
     <NavContext.Provider value={nav}>
       <div className="h-full flex flex-col bg-bg">
-        {/* The woven band marks "inside the app"; the weather disguise never shows it. */}
-        <TibebBorder variant="band" height={8} className="flex-none" />
-        <header className="col flex-none h-16 flex items-center justify-between gap-2 border-b border-line bg-bg">
+        <header className="col flex-none h-[60px] flex items-center justify-between border-b border-[#ECE8E2] bg-bg">
           {showBrand ? (
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="font-bold text-[17px] sm:text-[19px] tracking-[-0.01em] truncate">SaveHewan<span className="text-accent">.</span></div>
+            <div className="flex items-center gap-2.5 pl-1">
+              <div className="font-bold text-[18px] tracking-[-0.3px]">SaveHewan<span className="text-accent">.</span></div>
               <LangSwitch />
             </div>
           ) : (
-            <button type="button" onClick={back} aria-label={s.back} className="min-h-12 -ml-2 pl-1 pr-3 bg-transparent border-0 rounded-full text-[17px] font-semibold flex items-center gap-1 hover:bg-surface">
-              <ChevronLeft {...ico()} />{s.back}
+            <button type="button" onClick={back} aria-label={s.back} className="h-11 px-2.5 bg-transparent border-0 text-[16px] font-medium flex items-center gap-1">
+              <ChevronLeft size={22} aria-hidden />{s.back}
             </button>
           )}
-          <div className="flex items-center gap-2 shrink-0">
-            {!online && <span role="status" className="flex items-center gap-1 text-[13px] text-ink-soft"><CloudOff size={16} strokeWidth={1.75} aria-hidden />{s.offline}</span>}
-            <button type="button" onClick={onExit} aria-label="Quick exit to weather" className="min-h-11 px-3 border-[1.5px] border-line bg-surface rounded-full flex items-center gap-1.5 text-[15px] font-semibold text-ink hover:border-ink-soft">
-              <Cloud {...ico()} />{s.exit}
-            </button>
+          <div className="flex items-center gap-2">
+          {!online && <span role="status" className="flex items-center gap-1 text-[12px] text-muted"><CloudOff size={15} aria-hidden />{s.offline}</span>}
+          <button type="button" onClick={onExit} aria-label="Quick exit to weather" className="h-11 px-3.5 border border-line2 bg-white rounded-full flex items-center gap-1.5 text-[14px] font-semibold">
+            <Cloud size={18} strokeWidth={1.8} aria-hidden />{s.exit}
+          </button>
           </div>
         </header>
         {session.profile === 'b' && DEMO && (
-          <div className="col flex-none py-1.5 bg-surface border-b border-line text-ink-soft text-[12px]">
+          <div className="col flex-none py-1.5 bg-chip text-muted text-[11px]">
             Demo (?demo=1 only): decoy profile open. Silent alert: {session.decoyAlert === 'sent' ? 'sent' : session.decoyAlert === 'none' ? 'no trusted people saved in the real profile' : session.decoyAlert === 'failed' ? 'failed' : 'sending…'}
           </div>
         )}
@@ -147,17 +144,17 @@ export function AppShell({ onExit }: { onExit: () => void }) {
         {call && (
           <Sheet onClose={() => setCall(null)} closeLabel={s.cancel}>
             <div className="text-[22px] font-bold leading-snug">{s.callWarnTitle}</div>
-            <div className="text-[16px] text-ink-soft leading-normal">{s.callWarnBody}</div>
-            <a href={`tel:${call}`} onClick={() => setCall(null)} className="min-h-16 rounded-2xl bg-ink text-white text-[18px] font-bold flex items-center justify-center gap-2 no-underline"><Phone {...ico()} />{s.callNow + call}</a>
+            <div className="text-[16px] text-muted leading-normal">{s.callWarnBody}</div>
+            <a href={`tel:${call}`} onClick={() => setCall(null)} className="min-h-[60px] rounded-[18px] bg-ink text-white text-[18px] font-bold flex items-center justify-center no-underline">{s.callNow + call}</a>
             <Btn variant="accent" onClick={() => { setCall(null); go('sos'); }}>{s.useAlert}</Btn>
           </Sheet>
         )}
 
         {consent && !call && (
           <Sheet onClose={() => setConsentHidden(consent.id)} closeLabel={s.cancel}>
-            <div className="text-[13px] text-ink-soft">SaveHewan</div>
+            <div className="text-[13px] text-muted">SaveHewan</div>
             <div className="text-[22px] font-bold leading-snug">{fill(s.consentTitle, { c: centreName })}</div>
-            <div className="text-[15px] text-ink-soft leading-normal">{s.consentBody}</div>
+            <div className="text-[15px] text-muted leading-normal">{s.consentBody}</div>
             <Btn variant="dark" big disabled={consentBusy} onClick={() => answer(true)}>{s.allow}</Btn>
             <Btn disabled={consentBusy} onClick={() => answer(false)}>{s.deny}</Btn>
           </Sheet>

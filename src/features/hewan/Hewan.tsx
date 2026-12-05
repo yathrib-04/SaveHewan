@@ -1,10 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  AlertTriangle, ArrowUp, Briefcase, Camera, Check, FileText, Hand, HeartHandshake, Lock, MapPin, Phone, PhoneIncoming,
-  ScanSearch, ShieldAlert, ShieldCheck, Smartphone, UserRound, X, type LucideIcon,
-} from 'lucide-react';
-import { Chip, ListenButton, cx, ico } from '../../components/ui.tsx';
-import { TibebBorder } from '../../components/Tibeb.tsx';
+import { ArrowRight } from 'lucide-react';
+import { ListenButton, cx } from '../../components/ui.tsx';
 import { useNav } from '../../app/nav.ts';
 import { useSession } from '../../app/session.tsx';
 import {
@@ -21,12 +17,6 @@ const CHIP_LABEL: Record<Act, keyof Strings> = {
   abuse: 'chAbuse', proof: 'chProof', where: 'chWhere', report: 'chReport', person: 'chPerson', online: 'chOnline', assault: 'chAssault',
   rebuild: 'chRebuild', finder: 'actFinder', finderWork: 'actFinderWork', safe: 'actSafe',
   alert: 'silentAlert', c991: 'call991', c7711: 'call7711', yes: 'yes', no: 'no', stop: 'stop', callback: 'askCall',
-};
-/** One outline icon per chip, so every choice can be recognised without reading. */
-const CHIP_ICON: Record<Act, LucideIcon> = {
-  abuse: ScanSearch, proof: Camera, where: MapPin, report: FileText, person: UserRound, online: Smartphone, assault: ShieldAlert,
-  rebuild: Briefcase, finder: MapPin, finderWork: Briefcase, safe: Lock,
-  alert: ShieldAlert, c991: Phone, c7711: Phone, yes: Check, no: X, stop: Hand, callback: PhoneIncoming,
 };
 const ANSWER_KEY: Record<Intent, keyof Strings> = {
   danger: 'bDanger', abuse: 'bAbuseStart2', proof: 'bProof', where: 'bWhere', report: 'bReport', person: 'bPerson',
@@ -127,68 +117,47 @@ export function Hewan() {
 
   const last = msgs[msgs.length - 1]?.id;
   return (
-    <div className="col flex-1 flex flex-col pt-4 gap-3">
-      <h1 className="sr-only">{s.talkHewan}</h1>
-      {/* Safety notice: the one place in the chat with a woven accent. */}
-      <div className="relative overflow-hidden rounded-2xl bg-surface border-[1.5px] border-line">
-        <TibebBorder variant="band" height={6} />
-        <div className="flex items-start gap-3 p-3.5">
-          <span className="shrink-0 w-10 h-10 rounded-full bg-accent-tint text-accent-ink flex items-center justify-center"><ShieldCheck {...ico()} /></span>
-          <p className="m-0 flex-1 min-w-0 text-[15px] leading-snug text-ink">{s.hewanNoteAi}</p>
-        </div>
-        <div className="px-3.5 pb-3.5 -mt-1 flex justify-end"><ListenButton small id="hewan" text={s.hewanNoteAi} /></div>
+    <div className="col flex-1 flex flex-col pt-3.5 pb-2 gap-2.5 bg-[#F3F1ED]">
+      <div className="flex items-start gap-2 justify-center">
+        <div className="max-w-[320px] text-center text-[12px] text-muted leading-snug px-2.5 py-1.5 bg-[#EAE6E0] rounded-xl">{s.hewanNoteAi}</div>
+        <ListenButton id="hewan" text={s.hewanNoteAi} />
       </div>
-      <div aria-live="polite" className="flex flex-col gap-4">
+      <div aria-live="polite" className="flex flex-col gap-2.5">
         {msgs.map((m) => m.me ? (
-          <div key={m.id} className="self-end max-w-[82%] flex flex-col items-end gap-1">
-            <div className="px-4 py-3 rounded-[20px_20px_6px_20px] bg-ink text-white text-[17px] leading-normal break-words">{m.text}</div>
-            {m.scrubbed && <span className="text-[13px] text-ink-soft">{s.numberHidden}</span>}
+          <div key={m.id} className="self-end max-w-[80%] flex flex-col items-end gap-[3px]">
+            <div className="px-3.5 py-[11px] rounded-[18px_18px_4px_18px] bg-ink text-white text-[16px] leading-snug break-words">{m.text}</div>
+            {m.scrubbed && <span className="text-[11px] text-muted">{s.numberHidden}</span>}
           </div>
         ) : (
-          <div key={m.id} className="animate-up self-stretch flex items-start gap-2.5">
-            <HewanMark />
-            <div className="flex-1 min-w-0 flex flex-col items-start gap-2">
-              <div className={cx('max-w-full px-4 py-3 rounded-[6px_20px_20px_20px] text-[17px] leading-normal whitespace-pre-line',
-                m.tone ? 'border-2 border-accent' : 'border-[1.5px] border-line', m.tone === 'support' ? 'bg-accent-tint' : 'bg-surface')}>
-                {m.tone && (
-                  <span className="flex items-center gap-2 mb-1.5 text-accent-ink">
-                    {m.tone === 'danger' ? <AlertTriangle {...ico()} /> : <HeartHandshake {...ico()} />}
-                  </span>
-                )}
-                {m.text}
-              </div>
+          <div key={m.id} className="animate-up self-start max-w-[88%] flex flex-col gap-2">
+            <div className="flex items-end gap-1.5">
+              <div className={cx('px-3.5 py-3 rounded-[18px_18px_18px_4px] border text-[16px] leading-normal whitespace-pre-line',
+                m.tone === 'danger' ? 'bg-white border-accent border-2' : m.tone === 'support' ? 'bg-accent-soft border-accent-soft' : 'bg-white border-line')}>{m.text}</div>
               <ListenButton small text={m.text} id={m.clip} />
-              {(m.id === last || m.tone) && m.acts.length > 0 && (
-                <div className="w-full grid grid-cols-2 gap-2">
-                  {m.acts.map((a) => (
-                    <Chip key={a} icon={CHIP_ICON[a]} primary={a === 'alert' || a === 'yes'} onClick={() => act(a)}>{s[CHIP_LABEL[a]]}</Chip>
-                  ))}
-                </div>
-              )}
             </div>
+            {(m.id === last || m.tone) && m.acts.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {m.acts.map((a) => {
+                  const pri = a === 'alert' || a === 'yes';
+                  return (
+                    <button key={a} type="button" onClick={() => act(a)} className={cx('min-h-11 px-3.5 rounded-full border text-[14px] font-semibold', pri ? 'bg-accent text-white border-accent' : 'bg-white text-ink border-line2')}>
+                      {s[CHIP_LABEL[a]]}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         ))}
-        {busy && <div className="flex items-center gap-2.5"><HewanMark /><span className="text-ink-soft text-[20px] tracking-[3px]" aria-label="…">•••</span></div>}
+        {busy && <div className="self-start text-muted text-[20px] px-3" aria-label="…">•••</div>}
       </div>
       <div className="flex-1" />
-      {/* Pinned input, inside the 520 column, above the phone's home bar. */}
-      <form className="sticky bottom-0 flex gap-2 pt-2 pb-[max(12px,env(safe-area-inset-bottom))] bg-bg" onSubmit={(e) => { e.preventDefault(); void send(); }}>
+      <form className="sticky bottom-0 flex gap-2 pt-2 pb-1 bg-[#F3F1ED]" onSubmit={(e) => { e.preventDefault(); void send(); }}>
         <input aria-label={s.typeHere} placeholder={s.typeHere} value={draft} onChange={(e) => setDraft(e.target.value)} autoComplete="off" maxLength={600}
-          className="flex-1 min-w-0 h-14 rounded-full border-[1.5px] border-field bg-surface px-5 text-[17px] placeholder:text-ink-soft focus:border-accent focus-visible:outline-offset-0" />
-        <button type="submit" aria-label="Send" className="shrink-0 w-14 h-14 rounded-full bg-accent text-white border-0 flex items-center justify-center"><ArrowUp {...ico()} /></button>
+          className="flex-1 h-[52px] rounded-[26px] border border-line2 bg-white px-[18px] text-[16px]" />
+        <button type="submit" aria-label="Send" className="w-[52px] h-[52px] rounded-full bg-accent text-white border-0 flex items-center justify-center"><ArrowRight size={22} aria-hidden /></button>
       </form>
       <div ref={end} />
     </div>
-  );
-}
-
-/** Hewan's mark: an original monogram, her initial inside a woven-style diamond. Decorative. */
-function HewanMark() {
-  return (
-    <svg aria-hidden focusable="false" width="36" height="36" viewBox="0 0 36 36" className="shrink-0 mt-0.5">
-      <circle cx="18" cy="18" r="18" fill="#1C1917" />
-      <path d="M18 5.5 L30.5 18 L18 30.5 L5.5 18 Z" fill="none" stroke="#C84B11" strokeWidth="1.5" />
-      <path d="M12.5 12 v12 M23.5 12 v12 M12.5 18 h11" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" />
-    </svg>
   );
 }
