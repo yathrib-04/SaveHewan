@@ -78,4 +78,46 @@ export const EXTRA = {
   play: ['Play', 'አጫውቺ', 'Taphachiisi'],
   centreSignIn: ['Sign in', 'ግቢ', 'Seeni'],
   centrePick: ['Choose your centre', 'ማዕከልሽን ምረጪ', 'Giddugala kee filadhu'],
+  // ---- Prompt 2: the 8 forms of abuse from the organisers' training deck ----
+  // REVIEW: native speaker
+  tHarmful: ['harmful practices', 'ጎጂ ልማዳዊ ድርጊቶች', 'aadaa miidhaa geessisu'],
+  // REVIEW: native speaker
+  tTrafficking: ['trafficking or exploitation', 'ሕገወጥ የሰዎች ዝውውር ወይም ብዝበዛ', 'daldala namaa ykn saamicha'],
+  // REVIEW: native speaker
+  tOther: ['other / not sure', 'ሌላ / እርግጠኛ አይደለሁም', 'kan biraa / hin beeku'],
+  // Short hints under the choices in My story. REVIEW: native speaker
+  hEmotional: ['Threats, insults, control', 'ማስፈራራት፣ ስድብ፣ ቁጥጥር', "Doorsisa, arrabsoo, to'annoo"],
+  // REVIEW: native speaker
+  hEconomic: ['Control of money and resources', 'ገንዘብንና ንብረትን መቆጣጠር', "Maallaqaa fi qabeenya to'achuu"],
+  // REVIEW: native speaker
+  hHarmful: ['FGM, child marriage', 'የሴት ልጅ ግርዛት፣ ያለ ዕድሜ ጋብቻ', 'Dhaqna qabaa, heeruma ijoollummaa'],
+  // REVIEW: native speaker
+  hOnline: ['Harassment, stalking, image-based abuse', 'ትንኮሳ፣ መከታተል፣ በምስል የሚፈጸም ጥቃት', 'Dararaa, hordoffii, miidhaa suuraan raawwatamu'],
+  // Hewan "Is this abuse?" now asks 7 questions. REVIEW: native speaker
+  bAbuseStart2: ['Let us check together. 7 short questions. You can stop at any time.', 'አብረን እንመልከት። 7 አጭር ጥያቄዎች። በማንኛውም ጊዜ ማቆም ትችያለሽ።', 'Waliin haa ilaallu. Gaaffii gaggabaabaa 7. Yeroo kamiyyuu dhaabuu dandeessa.'],
+  // REVIEW: native speaker
+  aq5: [
+    'Is someone forcing you, or a girl in your family, into marriage or into cutting (FGM)?',
+    'አንድ ሰው አንቺን ወይም በቤተሰብሽ ያለችን ልጅ ለጋብቻ ወይም ለግርዛት እያስገደደ ነው?',
+    'Namni tokko si ykn intala maatii kee keessaa heerumaaf ykn dhaqna qabaaf dirqisiisaa jiraa?',
+  ],
+  // REVIEW: native speaker
+  aq6: [
+    'Has someone taken your ID or papers, made you work without pay, or kept you somewhere you cannot leave?',
+    'አንድ ሰው መታወቂያሽን ወይም ሰነዶችሽን ወስዷል፣ ያለ ክፍያ አሰርቶሻል፣ ወይስ መውጣት በማትችዪበት ቦታ አስቀምጦሻል?',
+    "Namni tokko eenyummeessaa ykn waraqaalee kee fudhateera, kaffaltii malee si hojjechiiseera, ykn bakka itti ba'uu hin dandeenye si kaa'eeraa?",
+  ],
+  // ---- My story: "Where did it happen?" (private spaces, digital spaces, the world of work) ----
+  // REVIEW: native speaker
+  placeQ: ['Where did it happen?', 'የት ነው የተፈጠረው?', 'Eessatti raawwatame?'],
+  // REVIEW: native speaker
+  pHome: ['At home', 'ቤት ውስጥ', 'Mana keessatti'],
+  // REVIEW: native speaker
+  pOnline: ['Online', 'በኢንተርኔት', 'Interneetii irratti'],
+  // REVIEW: native speaker
+  pWork: ['At work or school', 'በሥራ ቦታ ወይም በትምህርት ቤት', 'Bakka hojii ykn mana barumsaa'],
+  // REVIEW: native speaker
+  pOther: ['Somewhere else', 'ሌላ ቦታ', 'Bakka biraa'],
+  // REVIEW: native speaker
+  kPlace: ['Where it happened', 'የተፈጠረበት ቦታ', 'Bakka itti raawwatame'],
 } as const satisfies Record<string, readonly [string, string, string]>;

@@ -19,10 +19,11 @@ const CHIP_LABEL: Record<Act, keyof Strings> = {
   alert: 'silentAlert', c991: 'call991', c7711: 'call7711', yes: 'yes', no: 'no', stop: 'stop', callback: 'askCall',
 };
 const ANSWER_KEY: Record<Intent, keyof Strings> = {
-  danger: 'bDanger', abuse: 'bAbuseStart', proof: 'bProof', where: 'bWhere', report: 'bReport', person: 'bPerson',
+  danger: 'bDanger', abuse: 'bAbuseStart2', proof: 'bProof', where: 'bWhere', report: 'bReport', person: 'bPerson',
   online: 'bOnline', assault: 'bAssault', fallback: 'bFallback',
 };
-const TYPES = ['tEconomic', 'tEmotional', 'tPhysical', 'tSexual', 'tOnline'] as const;
+/** One yes/no question per form of abuse (aq0..aq6). "Other / not sure" is the no-answer path. */
+const TYPES = ['tEconomic', 'tEmotional', 'tPhysical', 'tSexual', 'tOnline', 'tHarmful', 'tTrafficking'] as const;
 let nextId = 1;
 
 /**
@@ -51,7 +52,7 @@ export function Hewan() {
   const abuseQ = (i: number) => bot(s[`aq${i}` as keyof Strings], ['yes', 'no', 'stop']);
 
   const reply = (intent: Intent, mine: Msg, text?: string | null) => {
-    if (intent === 'abuse') { setAbuseI(0); setAbuseYes([]); return push(mine, bot(s.bAbuseStart), abuseQ(0)); }
+    if (intent === 'abuse') { setAbuseI(0); setAbuseYes([]); return push(mine, bot(s.bAbuseStart2), abuseQ(0)); }
     push(mine, bot(text ?? s[ANSWER_KEY[intent]], CHIPS[intent], intent === 'danger' ? 'danger' : undefined, text ? undefined : 'hewan-' + ANSWER_KEY[intent]));
   };
   /** Danger card first (above anything else), then the self-harm support card. No AI. */
@@ -73,7 +74,7 @@ export function Hewan() {
     if (k === 'yes' || k === 'no') {
       if (abuseI < 0) return;
       const list = k === 'yes' ? [...abuseYes, TYPES[abuseI]] : abuseYes;
-      if (abuseI < 4) { setAbuseI(abuseI + 1); setAbuseYes(list); return push(mine, abuseQ(abuseI + 1)); }
+      if (abuseI < TYPES.length - 1) { setAbuseI(abuseI + 1); setAbuseYes(list); return push(mine, abuseQ(abuseI + 1)); }
       setAbuseI(-1); setAbuseYes([]);
       if (list.length) return push(mine, bot(fill(s.bAbuseYes, { t: list.map((t) => s[t as keyof Strings]).join(', ') }), ['safe', 'finder', 'person']));
       return push(mine, bot(s.bAbuseNo, ['person', 'abuse']));

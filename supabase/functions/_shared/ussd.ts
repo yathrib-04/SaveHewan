@@ -30,7 +30,7 @@ export function handleUssd(text: string, deps: { makeCode: () => string; makeApp
       if (n >= 1 && n <= 7) { node = 'found'; effect = { kind: 'found', need, area: n, sms: USSD_TEXT.sms[lang].replace('{n}', deps.makeAppt()) }; }
       continue;
     }
-    if (node === 'cat') { if (n >= 1 && n <= 5) { cat = n; node = 'when'; } continue; }
+    if (node === 'cat') { if (n >= 1 && n <= 8) { cat = n; node = 'when'; } continue; }
     if (node === 'when') { if (n >= 1 && n <= 4) { node = 'saved'; effect = { kind: 'saved', cat, when: n, code: deps.makeCode() }; } continue; }
     if (node === 'abuse') { node = n === 1 ? 'abuseYes' : 'abuseNo'; continue; }
   }

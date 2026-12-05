@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { strings } from './i18n/index.ts';
 import fs from 'node:fs';
 import { chipsFor, cleanReply, detectCrisis, filterOutput, parseTurns, scrub } from '../../supabase/functions/_shared/hewanCore.ts';
 import { canOpenLevel, hasCertificate } from '../features/learn/progress.ts';
@@ -123,5 +124,33 @@ describe('listen button fallbacks', () => {
     const { play, hasClip } = await import('./audio.ts');
     expect(hasClip('am', 'does-not-exist')).toBe(false);
     expect(await play({ key: 'k', text: 'hello', lang: 'am', id: 'does-not-exist' })).toBe('none');
+  });
+});
+
+describe('8 forms of abuse and "Where did it happen?"', () => {
+  it('My story, USSD and the shared list use the same 8 forms in the same order', async () => {
+    const { TYPE_KEYS } = await import('../features/safe/storyRows.ts');
+    const { ABUSE_TYPES } = await import('../../supabase/functions/_shared/taxonomy.ts');
+    expect([...TYPE_KEYS]).toEqual([...ABUSE_TYPES]);
+    expect(ABUSE_TYPES).toHaveLength(8);
+    expect(ABUSE_TYPES).not.toContain('femicide');
+    for (const lang of ['am', 'om', 'en'] as const) {
+      const s = strings(lang);
+      for (const k of ABUSE_TYPES) expect(s[('t' + k[0].toUpperCase() + k.slice(1)) as keyof typeof s]).toBeTruthy();
+    }
+  });
+  it('USSD accepts all 8 categories and nothing past 8', () => {
+    expect(handleUssd('3*3*8*1', deps).effect).toMatchObject({ kind: 'saved', cat: 8 });
+    expect(handleUssd('3*3*9', deps).node).toBe('cat');
+    expect(handleUssd('3*3', deps).body).toContain('8 Other/not sure');
+  });
+  it('a story saved before the place step still shows, with "None" for the place', async () => {
+    const { storyRows } = await import('../features/safe/storyRows.ts');
+    const s = strings('en');
+    const old = storyRows(s, { types: ['online'], when: 'week', area: 'Bole', words: '', voiceSec: 0 });
+    expect(old.find((r) => r.k === s.kPlace)?.v).toBe(s.none);
+    expect(old.find((r) => r.k === s.kWhat)?.v).toBe('Digital abuse');
+    const fresh = storyRows(s, { types: ['harmful'], place: 'work', when: 'today', area: 'Bole', words: '', voiceSec: 0 });
+    expect(fresh.find((r) => r.k === s.kPlace)?.v).toBe('At work or school');
   });
 });

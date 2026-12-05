@@ -8,7 +8,8 @@ import { useLang, type Lang } from '../lib/i18n/index.ts';
 
 export interface People { contacts: Contact[]; area: string; precise: boolean }
 export interface VoiceNote { sec: number; mime: string; data: string }
-export interface Story { types: string[]; when: string | null; area: string; words: string; voice: VoiceNote | null; savedAt: number }
+/** place: "Where did it happen?" (added later: stories saved before have none). */
+export interface Story { types: string[]; when: string | null; place?: string | null; area: string; words: string; voice: VoiceNote | null; savedAt: number }
 export interface ProofItem { kind: 'photo' | 'note'; title: string; hash: string; at: number; mime?: string; data?: string }
 /** names = centre name as [en, am, om] */
 export interface ShareRecord { id: string; code: string; centreId: string; names: [string, string, string]; key: string; expiresAt: string; status: ShareStatus }

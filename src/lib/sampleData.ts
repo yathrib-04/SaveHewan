@@ -6,7 +6,7 @@ export type ServiceType = 'medical' | 'legal' | 'counsel' | 'shelter';
 export interface Service { id: string; type: ServiceType; name_en: string; name_am: string; name_om: string; subcity: string; hours: string; phone: string; is_sample: boolean }
 export interface Centre { id: string; name_en: string; name_am: string; name_om: string; is_sample: boolean }
 
-export const SUBCITIES = ['Addis Ketema', 'Akaky Kaliti', 'Arada', 'Bole', 'Gulele', 'Kirkos', 'Kolfe Keranio', 'Lemi Kura', 'Lideta', 'Nifas Silk-Lafto', 'Yeka'];
+export { SUBCITIES } from '../../supabase/functions/_shared/taxonomy.ts';
 
 const NAMES: Record<ServiceType, [string, string, string]> = {
   medical: ['One-Stop Centre (sample)', 'የአንድ ማዕከል አገልግሎት (ናሙና)', 'Giddugala Tajaajila Tokkoo (fakkeenya)'],

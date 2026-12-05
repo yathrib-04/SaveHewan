@@ -64,6 +64,32 @@ export const LEVELS: Level[] = [
      "ማንን እንደምታዪ መቆጣጠር የጥቃት ምልክት ነው።",
      "Eenyu akka argitu to'achuun mallattoo miidhaati."
     ]
+   },
+   // REVIEW: native speaker (added for Prompt 2: harmful practices)
+   {
+    "q": [
+     "Her family plans to marry her to a man when she is 14. Is this abuse?",
+     "ቤተሰቧ በ14 ዓመቷ ለአንድ ሰው ሊድሯት አቅደዋል። ይህ ጥቃት ነው?",
+     "Maatiin ishee yeroo umuriin ishee 14 ta'etti nama tokkoof heerumsiisuuf karoorfataniiru. Kun miidhaa dha?"
+    ],
+    "opts": [
+     [
+      "Yes, child marriage is a harmful practice",
+      "አዎ፣ ያለ ዕድሜ ጋብቻ ጎጂ ልማድ ነው",
+      "Eeyyee, heerumni ijoollummaa aadaa miidhaa geessisu dha"
+     ],
+     [
+      "No, it is family tradition",
+      "አይ፣ የቤተሰብ ባህል ነው",
+      "Lakki, aadaa maatii ti"
+     ]
+    ],
+    "c": 0,
+    "e": [
+     "Child marriage and FGM are harmful practices. Ethiopia's Criminal Code makes both of them crimes.",
+     "ያለ ዕድሜ ጋብቻና የሴት ልጅ ግርዛት ጎጂ ልማዳዊ ድርጊቶች ናቸው። የኢትዮጵያ የወንጀል ሕግ ሁለቱንም ወንጀል አድርጓቸዋል።",
+     "Heerumni ijoollummaa fi dhaqna qabaan aadaa miidhaa geessisanii dha. Seerri Yakkaa Itoophiyaa lachuu yakka taasiseera."
+    ]
    }
   ]
  },
@@ -181,6 +207,32 @@ export const LEVELS: Level[] = [
      "Taking her income and controlling it is economic abuse.",
      "ገቢዋን ወስዶ መቆጣጠር ኢኮኖሚያዊ ጥቃት ነው።",
      "Galii ishee fudhatanii to'achuun miidhaa diinagdeeti."
+    ]
+   },
+   // REVIEW: native speaker (added for Prompt 2: trafficking)
+   {
+    "q": [
+     "A man offers her a job in another city. When she arrives, he keeps her ID and her pay, and she cannot leave. What is this?",
+     "አንድ ሰው በሌላ ከተማ ሥራ ያቀርብላታል። ስትደርስ መታወቂያዋንና ደሞዟን ይይዛል፤ መውጣትም አትችልም። ይህ ምንድን ነው?",
+     "Namni tokko magaalaa biraatti hojii isheef dhiyeessa. Yeroo geessu eenyummeessaa fi mindaa ishee qabata, isheenis ba'uu hin dandeessu. Kun maali?"
+    ],
+    "opts": [
+     [
+      "A normal job",
+      "የተለመደ ሥራ",
+      "Hojii idilee"
+     ],
+     [
+      "Trafficking or exploitation",
+      "ሕገወጥ የሰዎች ዝውውር ወይም ብዝበዛ",
+      "Daldala namaa ykn saamicha"
+     ]
+    ],
+    "c": 1,
+    "e": [
+     "Taking her papers and pay so she cannot leave is trafficking or exploitation. It is a crime, and she can get help.",
+     "ሰነዶቿንና ደሞዟን ይዞ እንዳትወጣ ማድረግ ሕገወጥ የሰዎች ዝውውር ወይም ብዝበዛ ነው። ወንጀል ነው፤ እርዳታም ማግኘት ትችላለች።",
+     "Akka hin baane waraqaa fi mindaa ishee qabachuun daldala namaa ykn saamicha dha. Yakka dha, isheenis gargaarsa argachuu dandeessi."
     ]
    }
   ]
