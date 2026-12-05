@@ -21,6 +21,8 @@ export const EXTRA = {
   suBadLen: ['Use 4 to 8 numbers.', 'ከ4 እስከ 8 ቁጥሮች ተጠቀሚ።', 'Lakkoofsa 4 hanga 8 fayyadami.'],
   suSame: ['The decoy code must be different from your secret code.', 'የማታለያ ኮዱ ከሚስጥራዊ ኮድሽ የተለየ መሆን አለበት።', 'Koodiin gowwoomsaa koodii iccitii kee irraa adda ta\'uu qaba.'],
   suStart: ['Save and start', 'አስቀምጪና ጀምሪ', 'Kuusii jalqabi'],
+  showCode: ['Show code', 'ኮዱን አሳዪ', 'Koodii agarsiisi'],
+  hideCode: ['Hide code', 'ኮዱን ደብቂ', 'Koodii dhoksi'],
   suSaving: ['Locking…', 'እየተቆለፈ ነው…', 'Cufamaa jira…'],
   audioSoon: ['Audio for this screen is coming soon.', 'የዚህ ገጽ ድምፅ በቅርቡ ይመጣል።', 'Sagaleen fuula kanaa dhiheenyatti ni dhufa.'],
   netError: ['Could not connect. Try again, or call 991 or 7711.', 'መገናኘት አልተቻለም። እንደገና ሞክሪ፣ ወይም 991 ወይም 7711 ደውዪ።', 'Walqunnamuun hin danda\'amne. Irra deebi\'ii yaali, ykn 991 ykn 7711 bilbili.'],

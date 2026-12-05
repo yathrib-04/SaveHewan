@@ -21,6 +21,8 @@ Source: `src/lib/i18n/extra.ts`. Triples are `[en, am, om]`. Fix the text there 
 | `suSame` | The decoy code must be different from your secret code. | የማታለያ ኮዱ ከሚስጥራዊ ኮድሽ የተለየ መሆን አለበት። | Koodiin gowwoomsaa koodii iccitii kee irraa adda ta'uu qaba. | ☐ | ☐ |
 | `suStart` | Save and start | አስቀምጪና ጀምሪ | Kuusii jalqabi | ☐ | ☐ |
 | `suSaving` | Locking… | እየተቆለፈ ነው… | Cufamaa jira… | ☐ | ☐ |
+| `showCode` | Show code | ኮዱን አሳዪ | Koodii agarsiisi | ☐ | ☐ |
+| `hideCode` | Hide code | ኮዱን ደብቂ | Koodii dhoksi | ☐ | ☐ |
 | `audioSoon` | Audio for this screen is coming soon. | የዚህ ገጽ ድምፅ በቅርቡ ይመጣል። | Sagaleen fuula kanaa dhiheenyatti ni dhufa. | ☐ | ☐ |
 | `netError` | Could not connect. Try again, or call 991 or 7711. | መገናኘት አልተቻለም። እንደገና ሞክሪ፣ ወይም 991 ወይም 7711 ደውዪ። | Walqunnamuun hin danda'amne. Irra deebi'ii yaali, ykn 991 ykn 7711 bilbili. | ☐ | ☐ |
 | `preciseLoc` | Send my exact location with alerts | ከማንቂያዎች ጋር ትክክለኛ ቦታዬን ላክ | Akeekkachiisa wajjin bakka koo sirrii ergi | ☐ | ☐ |

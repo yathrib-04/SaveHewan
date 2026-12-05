@@ -1,12 +1,13 @@
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, Star } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { Btn, ListenButton, LangSwitch, cx } from '../../components/ui.tsx';
 import { NavContext } from '../../app/nav.ts';
 import { LEVELS, TOPICS, type TopicKey } from '../../lib/content.ts';
 import { getKV, setKV } from '../../lib/db.ts';
 import { fill, useLang, type Strings } from '../../lib/i18n/index.ts';
 import { Celebration } from './Celebration.tsx';
+import { LevelComplete } from './LevelComplete.tsx';
 
 type View = { v: 'path' } | { v: 'level'; n: number } | { v: 'final' } | { v: 'topic'; k: TopicKey };
 const TOPIC_LABEL: Record<TopicKey, keyof Strings> = { signs: 'tpSigns', friend: 'tpFriend', plan: 'tpPlan', online: 'tpOnline', rights: 'tpRights' };
@@ -106,13 +107,9 @@ function LevelPlay({ n, onComplete, onNext }: { n: number; onComplete: () => voi
 
   if (complete) {
     return (
-      <div className="col animate-up flex-1 py-6 flex flex-col justify-between gap-4">
-        <div className="animate-pop flex flex-col items-center gap-3.5 pt-10 text-center">
-          <div className="flex gap-2" aria-hidden>{[1, 2, 3].map((i) => <Star key={i} size={44} fill="#C2410C" stroke="#C2410C" strokeWidth={1.5} />)}</div>
-          <div className="text-[28px] font-bold">{fill(s.lvDone, { n })}</div>
-          <div className="text-[16px] text-muted">{kicker}</div>
-        </div>
-        <Btn variant="accent" big className="text-[18px]" onClick={onNext}>{n >= 5 ? s.seeCert : s.nextLevel}</Btn>
+      <div className="col flex-1 py-6 flex flex-col justify-between gap-4 overflow-hidden">
+        <LevelComplete title={fill(s.lvDone, { n })} kicker={kicker} />
+        <Btn variant="accent" big className="text-[18px]" style={{ animation: 'up .4s ease-out 1.7s both' }} onClick={onNext}>{n >= 5 ? s.seeCert : s.nextLevel}</Btn>
       </div>
     );
   }
