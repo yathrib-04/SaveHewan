@@ -140,10 +140,10 @@ in its own IndexedDB, and publishes the public key to `centres.public_key_jwk`.
 - The anonymous Supabase session is stored only inside the encrypted vault, through a custom auth storage adapter.
 
 **Decoy code**
-- The city search treats input in exactly three ways: a city name shows its forecast (unknown text shows "No city found"); her real code opens her real profile; the decoy code opens the decoy profile. There is never a "wrong PIN" message.
+- The city search treats input in exactly three ways: a city name shows its forecast (unknown text shows "No city found"); her real code opens her real profile; the decoy code opens a plain, empty "My notes" page (never the SaveHewan app). There is never a "wrong PIN" message.
 - Both codes are checked against PBKDF2 verifiers with a constant-time comparison. The codes are never stored or logged.
 - Each profile has its own object store and its own key: `c1` (real) and `c2` (decoy). A decoy session holds a handle only to `c2`, so it cannot read, change or delete real data.
-- A duress copy (`c3`) of her trusted people is encrypted under a key that both codes can unwrap. On decoy unlock, the app calls the same `send-alert` function as the real silent alert, with `trigger: 'decoy'`. Nothing on screen changes.
+- A duress copy (`c3`) of her trusted people is encrypted under a key that both codes can unwrap. On decoy unlock, the app shows only the "My notes" page (`DecoyNotes.tsx`; the SaveHewan chunk is never loaded) and calls the same `send-alert` function as the real silent alert, with `trigger: 'decoy'`. No sound, toast or hint on screen. Notes written there are kept only in `c2`.
 - Proof for judges: the console logs `[demo] decoy: silent alert sent`, and with `?demo=1` a small note says the same.
 
 **Share flow**
@@ -178,7 +178,7 @@ If the phone is offline, the server is unreachable or no key is set, Hewan says 
    - Every in-app screen lives at `/`, so browser history shows nothing.
    - There are no notifications and no "wrong PIN" message. A wrong code is just "No city found".
    - Quick exit is one tap. Auto-lock happens after 2 minutes or when the tab is hidden.
-   - If she is forced to open the app, the decoy code shows an empty app and silently alerts her trusted people.
+   - If she is forced to open the app, the decoy code shows an empty "My notes" page, with no sign of SaveHewan, and silently alerts her trusted people.
 2. **What is the least data we collect and still help?**
    - No account, name or phone number for her.
    - A story is a few choices: type, when, and sub-city (never GPS). Words and a voice note are optional.

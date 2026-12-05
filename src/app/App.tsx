@@ -10,6 +10,8 @@ import { LangContext, LI, strings, type Lang } from '../lib/i18n/index.ts';
 const CentreScreen = lazy(() => import('../features/centre/Centre.tsx').then((m) => ({ default: m.CentreScreen })));
 const UssdDemo = lazy(() => import('../features/ussd-demo/UssdDemo.tsx').then((m) => ({ default: m.UssdDemo })));
 const UnlockedApp = lazy(() => import('./Unlocked.tsx'));
+// The decoy code opens only this plain notes page: the SaveHewan chunk is never loaded for it.
+const DecoyNotes = lazy(() => import('../features/disguise/DecoyNotes.tsx').then((m) => ({ default: m.DecoyNotes })));
 const Insights = lazy(() => import('../features/insights/Insights.tsx').then((m) => ({ default: m.Insights })));
 const HowItProtects = lazy(() => import('../features/protects/HowItProtects.tsx').then((m) => ({ default: m.HowItProtects })));
 
@@ -61,6 +63,13 @@ function Gate() {
   if (phase === 'loading') return <div className="min-h-full bg-[#F8FAFC]" />;
   if (phase === 'setup') return <FirstSetup onDone={() => setPhase('weather')} />;
   if (!unlocked) return <Weather key={epoch} onUnlock={setUnlocked} onReset={check} />;
+  if (unlocked.profile === 'b') {
+    return (
+      <Suspense fallback={<div className="min-h-full bg-[#F8FAFC]" />}>
+        <DecoyNotes key={epoch} unlocked={unlocked} onExit={lock} />
+      </Suspense>
+    );
+  }
   return (
     <Suspense fallback={<div className="min-h-full bg-bg" />}>
       <UnlockedApp key={epoch} unlocked={unlocked} onExit={lock} />

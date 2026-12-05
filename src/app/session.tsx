@@ -1,10 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { SupportedStorage } from '@supabase/supabase-js';
 import { importPublicJwk, importRawKey, wrapForCentre } from '../lib/crypto.ts';
 import { makeSurvivorApi, type Contact, type ShareStatus, type SurvivorApi } from '../lib/backend/index.ts';
 import type { Unlocked } from '../lib/db.ts';
 import { Vault } from '../lib/db.ts';
-import { useLang, type Lang } from '../lib/i18n/index.ts';
+import { useLang } from '../lib/i18n/index.ts';
+import { vaultAuthStorage, type DuressCopy } from '../lib/vaultAuth.ts';
 
 export interface People { contacts: Contact[]; area: string; precise: boolean }
 export interface VoiceNote { sec: number; mime: string; data: string }
@@ -15,7 +15,6 @@ export interface ProofItem { kind: 'photo' | 'note'; title: string; hash: string
 /** names = centre name as [en, am, om] */
 export interface ShareRecord { id: string; code: string; centreId: string; names: [string, string, string]; key: string; expiresAt: string; status: ShareStatus }
 export interface CheckinRecord { id: string | null; dueAt: number; demo: boolean; startedAt: number }
-interface DuressCopy { contacts: Contact[]; area: string; lang: Lang }
 
 const EMPTY_PEOPLE: People = { contacts: [], area: 'Lideta', precise: false };
 
@@ -38,28 +37,13 @@ export interface Session {
   /** Her answer to a centre's request. Wraps the share key for the centre only on yes. */
   respondConsent: (rec: ShareRecord, yes: boolean) => Promise<void>;
   hewanSession: string;
-  /** Decoy profile only: what happened to the silent alert. Shown only in ?demo=1 mode. */
-  decoyAlert: DecoyAlert;
 }
-export type DecoyAlert = 'pending' | 'sent' | 'none' | 'failed' | null;
 
 const Ctx = createContext<Session | null>(null);
 export function useSession(): Session {
   const s = useContext(Ctx);
   if (!s) throw new Error('No session');
   return s;
-}
-
-/** Supabase auth storage that lives in memory and is persisted only inside the encrypted vault. */
-function vaultAuthStorage(vault: Vault, initial: Record<string, string>): SupportedStorage {
-  const map = new Map(Object.entries(initial));
-  let t: ReturnType<typeof setTimeout> | undefined;
-  const persist = () => { clearTimeout(t); t = setTimeout(() => { void vault.setOne('auth', Object.fromEntries(map)); }, 200); };
-  return {
-    getItem: (k) => map.get(k) ?? null,
-    setItem: (k, v) => { map.set(k, v); persist(); },
-    removeItem: (k) => { map.delete(k); persist(); },
-  };
 }
 
 export function SessionProvider({ unlocked, children }: { unlocked: Unlocked; children: ReactNode }) {
@@ -72,7 +56,6 @@ export function SessionProvider({ unlocked, children }: { unlocked: Unlocked; ch
   const [shares, setShares] = useState<ShareRecord[]>([]);
   const [checkin, setCheckin] = useState<CheckinRecord | null>(null);
   const [ready, setReady] = useState(false);
-  const [decoyAlert, setDecoyAlert] = useState<DecoyAlert>(unlocked.profile === 'b' ? 'pending' : null);
   const hewanSession = useMemo(() => crypto.randomUUID(), []);
   const sharesRef = useRef<ShareRecord[]>([]);
   sharesRef.current = shares;
@@ -91,19 +74,6 @@ export function SessionProvider({ unlocked, children }: { unlocked: Unlocked; ch
       ]);
       if (dead) return;
       setApi(a); setPeople(p ?? EMPTY_PEOPLE); setStory(s); setProofs(pr); setShares(sh ?? []); setCheckin(ci); setReady(true);
-      // Decoy code: open an empty profile and silently alert her real trusted people.
-      // Nothing on screen changes. Proof for judges goes to the console, and to a note only with ?demo=1.
-      if (vault.profile === 'b') {
-        const copy = await vault.getDuressCopy<DuressCopy>();
-        if (!copy?.contacts.length) {
-          console.info('[demo] decoy: no trusted people saved in the real profile, so no alert to send');
-          if (!dead) setDecoyAlert('none');
-          return;
-        }
-        const r = await a.sendAlert({ contacts: copy.contacts, subcity: copy.area, lang: copy.lang, trigger: 'decoy' }).catch(() => null);
-        console.info(r?.ok ? `[demo] decoy: silent alert sent${r.simulated ? ' (simulated: no SMS provider)' : ''}` : '[demo] decoy: silent alert failed');
-        if (!dead) setDecoyAlert(r?.ok ? 'sent' : 'failed');
-      }
     })().catch((e) => console.error('unlock load failed', e));
     // On lock / Quick exit the provider unmounts: realtime and token refresh stop, and the
     // decrypted state above is dropped with it (the Gate also drops the key itself).
@@ -160,7 +130,7 @@ export function SessionProvider({ unlocked, children }: { unlocked: Unlocked; ch
   if (!api) return null;
   const value: Session = {
     profile: vault.profile, api, ready, people, savePeople, story, saveStory, proofs, addProof,
-    shares, saveShares, checkin, saveCheckin, consentFor, respondConsent, hewanSession, decoyAlert,
+    shares, saveShares, checkin, saveCheckin, consentFor, respondConsent, hewanSession,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

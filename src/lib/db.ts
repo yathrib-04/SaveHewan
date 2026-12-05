@@ -6,7 +6,7 @@ import {
 } from './crypto.ts';
 
 export type Profile = 'a' | 'b'; // a = her real profile, b = decoy profile
-export type Kind = 'story' | 'proof' | 'people' | 'auth' | 'shares' | 'checkin';
+export type Kind = 'story' | 'proof' | 'people' | 'auth' | 'shares' | 'checkin' | 'note';
 
 export interface VaultRow extends Box { id?: number; kind: Kind; at: number }
 interface DuressRow extends Box { id?: number; at: number }
