@@ -129,4 +129,19 @@ export const EXTRA = {
   rightsFooter: ['Simple summary, not legal advice. Reviewed by: [legal lead name]', 'ቀላል ማጠቃለያ ነው፤ የሕግ ምክር አይደለም። የገመገመው፦ [የሕግ ባለሙያ ስም]', 'Cuunfaa salphaa dha, gorsa seeraa miti. Kan sakatta\'e: [maqaa ogeessa seeraa]'],
   // REVIEW: native speaker
   findLegalAid: ['Find free legal aid near me', 'በአቅራቢያዬ ነፃ የሕግ ድጋፍ ፈልጊ', 'Deeggarsa seeraa bilisaa naannoo koo barbaadi'],
+  // ---- Rebuild: long-term work and money support (Prompt 2) ----
+  // REVIEW: native speaker
+  work: ['Work and money support', 'የሥራና የገንዘብ ድጋፍ', 'Deeggarsa hojii fi maallaqaa'],
+  // REVIEW: native speaker
+  workSub: ['For the long term: skills training, savings groups and help to earn a living.', 'ለረጅም ጊዜ፦ የሙያ ስልጠና፣ የቁጠባ ቡድኖችና ኑሮን ለመምራት የሚረዳ ድጋፍ።', "Yeroo dheeraaf: leenjii ogummaa, gareewwan qusannaa fi deeggarsa jireenya ittiin geggeessan."],
+  // REVIEW: native speaker
+  chRebuild: ['Work and money support', 'የሥራና የገንዘብ ድጋፍ', 'Deeggarsa hojii fi maallaqaa'],
+  // REVIEW: native speaker + domain lead
+  bRebuild: [
+    'Support does not stop after the crisis. Skills training, savings groups and help to earn a living can make you more independent over time. I can show you places (sample entries for now).',
+    'ድጋፍ ከችግሩ በኋላ አያበቃም። የሙያ ስልጠና፣ የቁጠባ ቡድኖችና ኑሮን ለመምራት የሚረዳ ድጋፍ ቀስ በቀስ በራስሽ እንድትቆሚ ሊረዱሽ ይችላሉ። ቦታዎችን ላሳይሽ እችላለሁ (ለአሁኑ ናሙናዎች ናቸው)።',
+    "Deeggarsi rakkoo booda hin dhaabbatu. Leenjiin ogummaa, gareewwan qusannaa fi deeggarsi jireenyaa yeroo keessa of danda'uu si gargaaruu danda'u. Bakkeewwan sii agarsiisuu nan danda'a (amma fakkeenya qofa).",
+  ],
+  // REVIEW: native speaker
+  actFinderWork: ['See work and money support', 'የሥራና የገንዘብ ድጋፍ እዪ', 'Deeggarsa hojii fi maallaqaa ilaali'],
 } as const satisfies Record<string, readonly [string, string, string]>;

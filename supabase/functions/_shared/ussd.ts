@@ -25,7 +25,7 @@ export function handleUssd(text: string, deps: { makeCode: () => string; makeApp
     if (v === '0' && node === 'main') { node = 'ended'; continue; }
     if (v === '0') { node = node === 'area' ? 'need' : node === 'when' ? 'cat' : 'main'; continue; }
     if (node === 'main') { node = (['main', 'danger', 'need', 'cat', 'abuse'] as UssdNode[])[n] ?? 'main'; if (node === 'danger') effect = { kind: 'danger' }; continue; }
-    if (node === 'need') { if (n >= 1 && n <= 4) { need = n; node = 'area'; } continue; }
+    if (node === 'need') { if (n >= 1 && n <= 5) { need = n; node = 'area'; } continue; }
     if (node === 'area') {
       if (n >= 1 && n <= 7) { node = 'found'; effect = { kind: 'found', need, area: n, sms: USSD_TEXT.sms[lang].replace('{n}', deps.makeAppt()) }; }
       continue;

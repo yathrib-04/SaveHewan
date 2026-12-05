@@ -10,8 +10,8 @@ import { detectCrisis, isCrisis, topicOf, type Crisis } from './keywords.ts';
 export { detectCrisis, isCrisis, type Crisis };
 
 /** Topics with vetted, pre-written answers (the starter chips). These never go to the AI. */
-export type Intent = 'danger' | 'abuse' | 'proof' | 'where' | 'report' | 'person' | 'online' | 'assault' | 'fallback';
-export type ChipKey = 'abuse' | 'proof' | 'where' | 'report' | 'person' | 'online' | 'assault' | 'finder' | 'safe' | 'alert' | 'c991' | 'c7711' | 'callback';
+export type Intent = 'danger' | 'abuse' | 'proof' | 'where' | 'report' | 'person' | 'online' | 'assault' | 'rebuild' | 'fallback';
+export type ChipKey = 'abuse' | 'proof' | 'where' | 'report' | 'person' | 'online' | 'assault' | 'rebuild' | 'finder' | 'finderWork' | 'safe' | 'alert' | 'c991' | 'c7711' | 'callback';
 
 /** Action chips under each vetted answer. Every answer offers a person. */
 export const CHIPS: Record<Intent, ChipKey[]> = {
@@ -23,7 +23,9 @@ export const CHIPS: Record<Intent, ChipKey[]> = {
   person: ['callback', 'c7711'],
   online: ['safe', 'person'],
   assault: ['finder', 'person'],
-  fallback: ['abuse', 'proof', 'where', 'report', 'online', 'assault', 'person'],
+  /** Long-term help points to Work and money support in Find a safe place. */
+  rebuild: ['finderWork', 'person'],
+  fallback: ['abuse', 'proof', 'where', 'report', 'online', 'assault', 'rebuild', 'person'],
 };
 /** Under the self-harm support card. */
 export const SUPPORT_CHIPS: ChipKey[] = ['person', 'c7711'];
@@ -94,7 +96,7 @@ export function cleanReply(raw: string, maxWords = MAX_WORDS): string {
 /** Chips under an AI reply: "Talk to a person" first, plus the one that fits the message. */
 export function chipsFor(userText: string): ChipKey[] {
   const topic = topicOf(userText);
-  const extra: ChipKey = topic === 'proof' ? 'safe' : topic === 'where' || topic === 'report' ? 'finder' : topic === 'abuse' ? 'alert' : 'safe';
+  const extra: ChipKey = topic === 'proof' ? 'safe' : topic === 'where' || topic === 'report' ? 'finder' : topic === 'abuse' ? 'alert' : topic === 'rebuild' ? 'finderWork' : 'safe';
   return ['person', extra];
 }
 

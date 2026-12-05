@@ -15,12 +15,12 @@ interface Msg { id: number; me: boolean; text: string; scrubbed?: boolean; acts:
 
 const CHIP_LABEL: Record<Act, keyof Strings> = {
   abuse: 'chAbuse', proof: 'chProof', where: 'chWhere', report: 'chReport', person: 'chPerson', online: 'chOnline', assault: 'chAssault',
-  finder: 'actFinder', safe: 'actSafe',
+  rebuild: 'chRebuild', finder: 'actFinder', finderWork: 'actFinderWork', safe: 'actSafe',
   alert: 'silentAlert', c991: 'call991', c7711: 'call7711', yes: 'yes', no: 'no', stop: 'stop', callback: 'askCall',
 };
 const ANSWER_KEY: Record<Intent, keyof Strings> = {
   danger: 'bDanger', abuse: 'bAbuseStart2', proof: 'bProof', where: 'bWhere', report: 'bReport', person: 'bPerson',
-  online: 'bOnline', assault: 'bAssault', fallback: 'bFallback',
+  online: 'bOnline', assault: 'bAssault', rebuild: 'bRebuild', fallback: 'bFallback',
 };
 /** One yes/no question per form of abuse (aq0..aq6). "Other / not sure" is the no-answer path. */
 const TYPES = ['tEconomic', 'tEmotional', 'tPhysical', 'tSexual', 'tOnline', 'tHarmful', 'tTrafficking'] as const;
@@ -64,6 +64,7 @@ export function Hewan() {
 
   const act = (k: Act) => {
     if (k === 'finder') return go('finder');
+    if (k === 'finderWork') return go('finder', { need: 'work' });
     if (k === 'safe') return go('safe');
     if (k === 'alert') return go('sos');
     if (k === 'c991') return openCall('991');

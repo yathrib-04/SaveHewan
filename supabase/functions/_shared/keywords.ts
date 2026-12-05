@@ -7,7 +7,8 @@
 // Matching is lower-case substring matching. The lists start from the prototype's send().
 // Lines marked "added" were not in the prototype: the domain lead must review them.
 // Change log: v1 prototype lists (team) + added English phrases (build day);
-//             v2 self-harm split out into its own list (added, all three languages: REVIEW).
+//             v2 self-harm split out into its own list (added, all three languages: REVIEW);
+//             v3 rebuild topic words (chip only, never safety).
 
 /** Violence danger: show the danger card (silent alert, 991, 7711) at once. */
 export const VIOLENCE: Record<'en' | 'am' | 'om', string[]> = {
@@ -36,12 +37,14 @@ export const SELF_HARM: Record<'en' | 'am' | 'om', string[]> = {
 };
 
 /** Topic words, used only to pick a helpful action chip under an AI reply. Never for safety. */
-export const TOPICS: Record<'abuse' | 'proof' | 'where' | 'report' | 'person', string[]> = {
+export const TOPICS: Record<'abuse' | 'proof' | 'where' | 'report' | 'person' | 'rebuild', string[]> = {
   abuse: ['abuse', 'hit', 'beat', 'insult', 'control', 'slap', 'ጥቃት', 'መታኝ', 'ደበደበኝ', 'ይሰድበኛል', 'ይመታኛል', 'miidhaa', 'na reebe', 'na rukute', 'na arrabsa'],
   proof: ['proof', 'evidence', 'photo', 'screenshot', 'ማስረጃ', 'ፎቶ', 'ragaa', 'suuraa'],
   where: ['where', 'place', 'centre', 'center', 'shelter', 'hospital', 'የት', 'ቦታ', 'ማዕከል', 'መጠለያ', 'eessa', 'bakka', 'giddugala'],
   report: ['report', 'police', 'court', 'ሪፖርት', 'ፖሊስ', 'ክስ', 'gabaas', 'poolisii'],
   person: ['person', 'human', 'counsellor', 'talk to', 'ሰው', 'አማካሪ', 'nama', 'gorsaa'],
+  // Long-term "Rebuild" questions (work, money, training). v3 added: REVIEW native speakers (am, om).
+  rebuild: ['job', 'work', 'income', 'savings', 'training', 'livelihood', 'earn', 'ሥራ', 'ስራ', 'ቁጠባ', 'ስልጠና', 'ገቢ', 'hojii', 'qusannaa', 'leenjii', 'galii'],
 };
 
 const ALL_VIOLENCE = [...VIOLENCE.en, ...VIOLENCE.am, ...VIOLENCE.om];
