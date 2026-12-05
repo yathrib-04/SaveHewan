@@ -34,7 +34,7 @@ export function Sos() {
       setPhase('sending');
       (async () => {
         const location = people.precise ? await getLocation() : null;
-        const r = await api.sendAlert({ contacts: people.contacts, subcity: people.area, lang, reason: 'sos', location });
+        const r = await api.sendAlert({ contacts: people.contacts, subcity: people.area, lang, trigger: 'sos', location });
         setSimulated(r.simulated);
         setPhase(r.ok ? 'done' : 'error');
       })().catch(() => setPhase('error'));

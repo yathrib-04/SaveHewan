@@ -3,32 +3,39 @@ import { ArrowRight } from 'lucide-react';
 import { ListenButton, cx } from '../../components/ui.tsx';
 import { useNav } from '../../app/nav.ts';
 import { useSession } from '../../app/session.tsx';
-import { CHIPS, scrub, type ChipKey, type Intent } from '../../../supabase/functions/_shared/hewanCore.ts';
-import { detectDanger } from '../../../supabase/functions/_shared/dangerRules.ts';
+import {
+  CHIPS, MAX_CHARS, MAX_TURNS, SUPPORT_CHIPS, cleanReply, detectCrisis, scrub, type ChipKey, type Crisis, type Intent, type Turn,
+} from '../../../supabase/functions/_shared/hewanCore.ts';
 import { fill, useLang, type Strings } from '../../lib/i18n/index.ts';
 
 type Act = ChipKey | 'yes' | 'no' | 'stop';
-interface Msg { id: number; me: boolean; text: string; scrubbed?: boolean; acts: Act[]; danger?: boolean }
+type Tone = 'danger' | 'support';
+interface Msg { id: number; me: boolean; text: string; scrubbed?: boolean; acts: Act[]; tone?: Tone }
 
 const CHIP_LABEL: Record<Act, keyof Strings> = {
-  abuse: 'chAbuse', proof: 'chProof', where: 'chWhere', report: 'chReport', person: 'chPerson', finder: 'actFinder', safe: 'actSafe',
+  abuse: 'chAbuse', proof: 'chProof', where: 'chWhere', report: 'chReport', person: 'chPerson', online: 'chOnline', assault: 'chAssault',
+  finder: 'actFinder', safe: 'actSafe',
   alert: 'silentAlert', c991: 'call991', c7711: 'call7711', yes: 'yes', no: 'no', stop: 'stop', callback: 'askCall',
 };
 const ANSWER_KEY: Record<Intent, keyof Strings> = {
-  danger: 'bDanger', abuse: 'bAbuseStart', proof: 'bProof', where: 'bWhere', report: 'bReport', person: 'bPerson', fallback: 'bFallback',
+  danger: 'bDanger', abuse: 'bAbuseStart', proof: 'bProof', where: 'bWhere', report: 'bReport', person: 'bPerson',
+  online: 'bOnline', assault: 'bAssault', fallback: 'bFallback',
 };
 const TYPES = ['tEconomic', 'tEmotional', 'tPhysical', 'tSexual', 'tOnline'] as const;
 let nextId = 1;
 
 /**
- * Hewan. Chat lives only in this component's memory: nothing is stored, and Quick exit / auto-lock
- * unmount it. Danger is checked on the phone first, instantly, before anything is sent.
+ * Hewan. Chat lives only in this component's memory: nothing is stored, and Quick exit, auto-lock,
+ * a refresh or the decoy code all start it fresh. The starter chips give vetted, pre-written answers
+ * (no AI). Only free text goes to the server's AI, and only after the crisis check here on the phone.
  */
 export function Hewan() {
   const { s, lang } = useLang();
   const { go, openCall } = useNav();
   const { api, hewanSession } = useSession();
-  const [msgs, setMsgs] = useState<Msg[]>(() => [{ id: nextId++, me: false, text: s.bIntro, acts: CHIPS.fallback }]);
+  const [msgs, setMsgs] = useState<Msg[]>(() => [{ id: nextId++, me: false, text: s.bIntroAi, acts: CHIPS.fallback }]);
+  /** Free-text turns sent to the AI as context. Memory only. Crisis messages are never added. */
+  const aiTurns = useRef<Turn[]>([]);
   const [draft, setDraft] = useState('');
   const [abuseI, setAbuseI] = useState(-1);
   const [abuseYes, setAbuseYes] = useState<string[]>([]);
@@ -38,14 +45,20 @@ export function Hewan() {
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [msgs.length]);
 
   const me = (text: string, scrubbed = false): Msg => ({ id: nextId++, me: true, text, scrubbed, acts: [] });
-  const bot = (text: string, acts: Act[] = [], danger = false): Msg => ({ id: nextId++, me: false, text, acts, danger });
+  const bot = (text: string, acts: Act[] = [], tone?: Tone): Msg => ({ id: nextId++, me: false, text, acts, tone });
   const push = (...m: Msg[]) => setMsgs((x) => [...x, ...m]);
   const abuseQ = (i: number) => bot(s[`aq${i}` as keyof Strings], ['yes', 'no', 'stop']);
 
   const reply = (intent: Intent, mine: Msg, text?: string | null) => {
     if (intent === 'abuse') { setAbuseI(0); setAbuseYes([]); return push(mine, bot(s.bAbuseStart), abuseQ(0)); }
-    push(mine, bot(text ?? s[ANSWER_KEY[intent]], CHIPS[intent], intent === 'danger'));
+    push(mine, bot(text ?? s[ANSWER_KEY[intent]], CHIPS[intent], intent === 'danger' ? 'danger' : undefined));
   };
+  /** Danger card first (above anything else), then the self-harm support card. No AI. */
+  const crisisCards = (mine: Msg, c: Crisis) => push(
+    mine,
+    ...(c.violence ? [bot(s.bDanger, CHIPS.danger, 'danger')] : []),
+    ...(c.selfHarm ? [bot(s.bSupport, SUPPORT_CHIPS, 'support')] : []),
+  );
 
   const act = (k: Act) => {
     if (k === 'finder') return go('finder');
@@ -68,18 +81,34 @@ export function Hewan() {
   };
 
   const send = async () => {
-    const raw = draft.trim().slice(0, 600);
+    const raw = draft.trim().slice(0, MAX_CHARS);
     if (!raw || busy) return;
     setDraft(''); setAbuseI(-1);
+    // 1. Crisis check, here on the phone, before anything is sent. Works offline.
+    const crisis = detectCrisis(raw);
+    // 2. Hide personal details; the bubble shows "Number hidden before Hewan reads it".
     const { clean, scrubbed } = scrub(raw);
     const mine = me(clean, scrubbed);
-    if (detectDanger(raw)) return reply('danger', mine); // never wait for the network or the AI
+    if (crisis.violence || crisis.selfHarm) return crisisCards(mine, crisis); // never sent to the AI
+    if (!navigator.onLine || api.mode === 'local') return push(mine, bot(s.bOffline, CHIPS.fallback));
+    // 3. Send the current conversation only (memory, never stored).
+    const turns: Turn[] = [...aiTurns.current, { role: 'user' as const, text: clean }].slice(-MAX_TURNS);
+    while (turns[0]?.role === 'model') turns.shift();
     setBusy(true);
     try {
-      const r = await api.askHewan(clean, lang, hewanSession);
-      reply(r.intent, mine, r.text);
-    } catch {
+      const r = await api.askHewan(turns, lang, hewanSession);
+      if (r.kind === 'ai') {
+        const text = cleanReply(r.text); // 4. checked again here, whatever the server sent
+        if (!text) return push(mine, bot(s.bFallback, CHIPS.fallback));
+        aiTurns.current = [...turns, { role: 'model', text }];
+        return push(mine, bot(text, r.chips.includes('person') ? r.chips : ['person', ...r.chips])); // 5. chips
+      }
+      if (r.kind === 'crisis') return crisisCards(mine, r.crisis);
+      if (r.kind === 'offline') return push(mine, bot(s.bOffline, CHIPS.fallback));
+      if (r.kind === 'rate') return push(mine, bot(s.bRate, CHIPS.fallback));
       push(mine, bot(s.bFallback, CHIPS.fallback));
+    } catch {
+      push(mine, bot(s.bOffline, CHIPS.fallback)); // server unreachable
     } finally { setBusy(false); }
   };
 
@@ -87,7 +116,7 @@ export function Hewan() {
   return (
     <div className="col flex-1 flex flex-col pt-3.5 pb-2 gap-2.5 bg-[#F3F1ED]">
       <div className="flex items-start gap-2 justify-center">
-        <div className="max-w-[320px] text-center text-[12px] text-muted leading-snug px-2.5 py-1.5 bg-[#EAE6E0] rounded-xl">{s.hewanNote}</div>
+        <div className="max-w-[320px] text-center text-[12px] text-muted leading-snug px-2.5 py-1.5 bg-[#EAE6E0] rounded-xl">{s.hewanNoteAi}</div>
         <ListenButton screen="hewan" />
       </div>
       <div aria-live="polite" className="flex flex-col gap-2.5">
@@ -98,8 +127,9 @@ export function Hewan() {
           </div>
         ) : (
           <div key={m.id} className="animate-up self-start max-w-[88%] flex flex-col gap-2">
-            <div className={cx('px-3.5 py-3 rounded-[18px_18px_18px_4px] bg-white border text-[16px] leading-normal', m.danger ? 'border-accent border-2' : 'border-line')}>{m.text}</div>
-            {(m.id === last || m.danger) && m.acts.length > 0 && (
+            <div className={cx('px-3.5 py-3 rounded-[18px_18px_18px_4px] border text-[16px] leading-normal whitespace-pre-line',
+              m.tone === 'danger' ? 'bg-white border-accent border-2' : m.tone === 'support' ? 'bg-accent-soft border-accent-soft' : 'bg-white border-line')}>{m.text}</div>
+            {(m.id === last || m.tone) && m.acts.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {m.acts.map((a) => {
                   const pri = a === 'alert' || a === 'yes';

@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "eval:hewan": "node scripts/eval-hewan.ts"
+    "eval:hewan": "node scripts/eval-hewan.ts",
+    "sync:keywords": "node scripts/sync-keywords.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",
