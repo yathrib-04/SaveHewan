@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Btn, DemoNote, ListenButton, Option } from '../../components/ui.tsx';
+import { Timer, WifiOff } from 'lucide-react';
+import { Btn, DemoNote, IconTile, Notice, ScreenHead, Title } from '../../components/ui.tsx';
 import { useNav } from '../../app/nav.ts';
 import { useSession } from '../../app/session.tsx';
 import { useLang } from '../../lib/i18n/index.ts';
 import { peopleLabel } from '../help/Help.tsx';
+import { useOnline } from '../../lib/offline.ts';
 
 const DEMO = import.meta.env.VITE_DEMO_SPEED === '1';
 
@@ -21,6 +23,8 @@ export function CheckinScreen() {
   const [err, setErr] = useState(false);
   const fired = useRef(false);
   const clientSide = DEMO || api.mode === 'local';
+  const online = useOnline();
+  const needsNet = !clientSide && !online; // the real timer lives on the server
   const unit = checkin?.demo ? 1000 : 60_000;
 
   useEffect(() => {
@@ -71,8 +75,8 @@ export function CheckinScreen() {
   if (end) {
     return (
       <div className="col animate-up flex-1 py-6 flex flex-col justify-between gap-4">
-        <div className="animate-pop pt-7 text-[26px] font-bold leading-snug">{end === 'ok' ? s.ciSafe : s.ciAlert}</div>
-        <Btn className="text-[16px] font-semibold" onClick={() => setEnd(null)}>{s.done}</Btn>
+        <Title className="animate-pop pt-7">{end === 'ok' ? s.ciSafe : s.ciAlert}</Title>
+        <Btn className="font-semibold" onClick={() => setEnd(null)}>{s.done}</Btn>
       </div>
     );
   }
@@ -81,14 +85,15 @@ export function CheckinScreen() {
     return (
       <div className="col animate-up flex-1 py-6 flex flex-col justify-between gap-4">
         <div className="flex flex-col items-center gap-2.5 pt-7">
-          <div className="text-[84px] font-bold tracking-[-2px]" aria-live="polite">{left}</div>
-          <div className="text-[18px] text-muted">{s.min} {s.ciLeftLabel}</div>
-          {checkin.demo && <div className="text-[12px] text-muted mt-2.5">{s.demoSpeed}</div>}
+          <div className="animate-pulse-soft w-[180px] h-[180px] rounded-full bg-surface border-[3px] border-ink flex items-center justify-center text-[72px] font-bold tabular-nums tracking-[-2px]" aria-live="polite">{left}</div>
+          <div className="text-[18px] text-ink-soft">{s.min} {s.ciLeftLabel}</div>
+          {checkin.demo && <div className="text-[13px] text-ink-soft mt-2.5">{s.demoSpeed}</div>}
         </div>
         <div className="flex flex-col gap-2.5">
+          {needsNet && <Notice icon={WifiOff}>{s.needsNet}</Notice>}
           {err && <div role="alert" className="text-[15px] text-accent-ink">{s.netError}</div>}
-          <Btn variant="dark" className="min-h-[72px] text-[22px] rounded-[22px]" onClick={ok}>{s.ciOk}</Btn>
-          <Btn className="text-[16px] font-semibold" onClick={more}>{s.ciMore}</Btn>
+          <Btn variant="dark" className="min-h-[72px] text-[22px]" onClick={ok}>{s.ciOk}</Btn>
+          <Btn className="font-semibold" onClick={more}>{s.ciMore}</Btn>
         </div>
       </div>
     );
@@ -97,17 +102,17 @@ export function CheckinScreen() {
   return (
     <div className="col animate-up flex-1 py-6 flex flex-col justify-between gap-4">
       <div className="flex flex-col gap-3">
-        <div className="flex items-start justify-between gap-3"><h2 className="m-0 text-[28px] font-bold leading-tight">{s.ciTitle}</h2><ListenButton id="checkin" text={`${s.ciTitle} ${s.ciSub}`} /></div>
-        <p className="m-0 text-[16px] text-muted leading-normal">{s.ciSub}</p>
-        <div className="grid grid-cols-3 gap-2.5 mt-1.5">
-          {[30, 60, 120].map((m) => <Option key={m} on={mins === m} onClick={() => setMins(m)} className="min-h-[72px] text-center text-[18px] font-bold px-1">{m} {s.min}</Option>)}
+        <ScreenHead title={s.ciTitle} sub={s.ciSub} listenId="checkin" listen={`${s.ciTitle} ${s.ciSub}`} />
+        <div className="grid grid-cols-3 gap-3 mt-1.5">
+          {[30, 60, 120].map((m) => <IconTile key={m} icon={Timer} on={mins === m} onClick={() => setMins(m)} className="text-[18px] font-bold">{m} {s.min}</IconTile>)}
         </div>
-        <div className="text-[14px] text-muted">{peopleLabel(s, people.contacts.map((c) => c.name))}</div>
+        <div className="text-[15px] text-ink-soft">{peopleLabel(s, people.contacts.map((c) => c.name))}</div>
         {clientSide && !DEMO && <DemoNote>Local demo mode: this timer runs on the phone only. With Supabase it runs on the server.</DemoNote>}
       </div>
       <div className="flex flex-col gap-2.5">
+        {needsNet && <Notice icon={WifiOff}>{s.needsNet}</Notice>}
         {err && <div role="alert" className="text-[15px] text-accent-ink">{s.netError}</div>}
-        <Btn variant="accent" className="min-h-16 text-[18px] rounded-[20px]" onClick={start}>{s.ciStart}</Btn>
+        <Btn variant="accent" big className="text-[18px]" disabled={needsNet} onClick={start}>{s.ciStart}</Btn>
       </div>
     </div>
   );

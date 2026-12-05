@@ -80,3 +80,15 @@ Translate them if centres need it.
 
 `src/lib/safety/keywords.ts` → `SELF_HARM` was written on build day in all three languages, without a native speaker or the domain lead.
 The domain lead must review the English list. Native speakers must review the Amharic and Afaan Oromoo phrases, and add the common ways people really say this.
+
+## Prompt 2 (features, content, offline)
+
+Every new string is marked `// REVIEW: native speaker` in the code. Where:
+- `src/lib/i18n/extra.ts`: the 8 abuse types and hints (`tHarmful`, `tTrafficking`, `tOther`, `h*`), Hewan's 7-question check (`bAbuseStart2`, `aq5`, `aq6`), "Where did it happen?" (`placeQ`, `p*`, `kPlace`), Listen (`listen`, `stopListen`, `audioSoon`), decks (`digDeeper`, `cardOf`, `rightsFooter`, `findLegalAid`), Rebuild (`work`, `workSub`, `chRebuild`, `bRebuild`, `actFinderWork`), anonymous counts and `/insights` (`countMe*`, `ins*`), offline (`offline`, `sms*`, `needsNet`).
+- `src/lib/decks.ts`: Recognise abuse (4 new cards), Help a friend card 4 (adds 7711), Stay safe online card 4 (adds "never pay a blackmailer"), **all 7 Your rights cards (legal lead too)**.
+- `src/lib/content.ts`: 2 new Learn questions (level 1 child marriage / FGM, level 3 trafficking).
+- `src/lib/sampleData.ts`: 3 sample "Work and money support" names.
+- `supabase/functions/_shared/ussdText.ts`: the 8-item category menu and need 5. Check that the Amharic menus fit on one USSD screen.
+- `src/lib/safety/keywords.ts` v3: `rebuild` topic words (used only to pick a chip, never for safety).
+
+Legal lead: the Amharic and Afaan Oromoo proclamation numbers are written in the Gregorian form from the deck (1156/2019, 1064/2017). Change them to the form people know if that is clearer.

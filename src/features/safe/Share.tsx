@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Btn, DemoNote, Option } from '../../components/ui.tsx';
+import { Building2, Eye, WifiOff } from 'lucide-react';
+import { Btn, Card, DemoNote, ListenButton, Notice, Option, Title, ico } from '../../components/ui.tsx';
 import { useNav } from '../../app/nav.ts';
 import { useSession, type ShareRecord } from '../../app/session.tsx';
 import type { AccessEntry } from '../../lib/backend/index.ts';
@@ -8,6 +9,7 @@ import { fill, useLang } from '../../lib/i18n/index.ts';
 import type { Centre } from '../../lib/sampleData.ts';
 import type { SharePayload } from './storyRows.ts';
 import { DEMO } from '../../lib/demo.ts';
+import { useOnline } from '../../lib/offline.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -25,6 +27,7 @@ export function ShareScreen() {
   const [err, setErr] = useState(false);
   const [log, setLog] = useState<AccessEntry[]>([]);
   const [fresh, setFresh] = useState(false);
+  const online = useOnline();
   const cur: ShareRecord | undefined = fresh ? undefined : shares[shares.length - 1];
 
   useEffect(() => { api.listCentres().then(setCentres).catch(() => setErr(true)); }, [api]);
@@ -40,7 +43,7 @@ export function ShareScreen() {
   if (!story) {
     return (
       <div className="col animate-up py-6 flex flex-col gap-3.5">
-        <h2 className="m-0 text-[26px] font-bold leading-snug">{s.needStory}</h2>
+        <Title>{s.needStory}</Title>
         <Btn variant="accent" onClick={() => go('story')}>{s.myStory}</Btn>
       </div>
     );
@@ -78,51 +81,57 @@ export function ShareScreen() {
   };
 
   const demoLink = DEMO && (
-    <button type="button" onClick={() => { suspendHideLock(); window.open('/centre', '_blank', 'noopener'); }} className="min-h-[52px] rounded-2xl border border-dashed border-muted bg-transparent text-[14px] font-semibold">{s.demoCentre}</button>
+    <button type="button" onClick={() => { suspendHideLock(); window.open('/centre', '_blank', 'noopener'); }} className="min-h-12 rounded-2xl border-[1.5px] border-dashed border-ink-soft bg-transparent text-[15px] font-semibold">{s.demoCentre}</button>
   );
   const name = cur?.names[L] ?? '';
 
   return (
-    <div className="col animate-up flex-1 py-6 flex flex-col gap-3.5">
-      {err && <div role="alert" className="text-[15px] text-accent-ink">{s.netError}</div>}
+    <div className="col animate-up flex-1 py-6 flex flex-col gap-3">
+      {/* Sharing needs the server: say so plainly offline. Nothing is queued. */}
+      {!online && <Notice icon={WifiOff}>{s.needsNet}</Notice>}
+      {err && online && <div role="alert" className="text-[15px] text-accent-ink">{s.netError}</div>}
 
       {!cur && (
         <div className="flex flex-col gap-3">
-          <h2 className="m-0 text-[26px] font-bold">{s.chooseCentre}</h2>
-          {centres.map((c, i) => <Option key={c.id} on={pick === i} onClick={() => setPick(i)} className="min-h-16 text-[16px]">{[c.name_en, c.name_am, c.name_om][L]}</Option>)}
-          <Btn variant="accent" className="mt-1.5" disabled={busy || !centres.length} onClick={makeCode}>{s.makeCode}</Btn>
-          <div className="text-[12px] text-muted">{s.sampleNote}</div>
+          <div className="flex items-start justify-between gap-3"><Title>{s.chooseCentre}</Title><ListenButton id="share" text={s.chooseCentre} className="mt-1" /></div>
+          {centres.map((c, i) => (
+            <Option key={c.id} on={pick === i} onClick={() => setPick(i)} className="min-h-16 text-[17px] flex items-center gap-3">
+              <Building2 {...ico(pick === i)} className="shrink-0" /><span>{[c.name_en, c.name_am, c.name_om][L]}</span>
+            </Option>
+          ))}
+          <Btn variant="accent" big className="mt-1" disabled={busy || !online || !centres.length} onClick={makeCode}>{s.makeCode}</Btn>
+          <div className="text-[13px] text-ink-soft">{s.sampleNote}</div>
         </div>
       )}
 
       {cur && (cur.status === 'waiting' || cur.status === 'requested') && (
         <div className="animate-pop flex flex-col gap-3.5">
-          <h2 className="m-0 text-[24px] font-bold leading-snug">{s.codeTitle}</h2>
-          <div className="py-[26px] px-2.5 rounded-[22px] bg-white border-2 border-ink text-center text-[40px] font-bold tracking-[6px] font-mono" aria-label={cur.code.split('').join(' ')}>{cur.code}</div>
-          <div className="text-[15px] text-muted leading-normal">{s.codeSub}</div>
-          <div className="text-[14px] font-semibold">{name}</div>
-          {cur.status === 'waiting' && <div className="text-[14px] text-muted" aria-live="polite">{s.waitingCentre}</div>}
+          <Title className="text-[26px] sm:text-[28px]">{s.codeTitle}</Title>
+          <div className="py-6 px-2.5 rounded-2xl bg-surface border-2 border-ink text-center text-[40px] font-bold tracking-[6px] font-mono" aria-label={cur.code.split('').join(' ')}>{cur.code}</div>
+          <div className="text-[16px] text-ink-soft leading-normal">{s.codeSub}</div>
+          <div className="text-[16px] font-semibold flex items-center gap-2"><Building2 {...ico()} className="text-accent shrink-0" />{name}</div>
+          {cur.status === 'waiting' && <div className="text-[15px] text-ink-soft" aria-live="polite">{s.waitingCentre}</div>}
           {cur.status === 'requested' && (
-            <div className="flex flex-col gap-2.5 p-4 rounded-[18px] bg-white border border-accent">
+            <div className="flex flex-col gap-2.5 p-4 rounded-2xl bg-surface border-2 border-accent">
               <div className="text-[18px] font-bold leading-snug">{fill(s.consentTitle, { c: name })}</div>
-              <div className="text-[14px] text-muted leading-normal">{s.consentBody}</div>
+              <div className="text-[15px] text-ink-soft leading-normal">{s.consentBody}</div>
               <Btn variant="dark" disabled={busy} onClick={() => { setBusy(true); respondConsent(cur, true).catch(() => setErr(true)).finally(() => setBusy(false)); }}>{s.allow}</Btn>
               <Btn disabled={busy} onClick={() => { setBusy(true); respondConsent(cur, false).catch(() => setErr(true)).finally(() => setBusy(false)); }}>{s.deny}</Btn>
             </div>
           )}
-          <Btn className="text-[15px] font-semibold min-h-12" disabled={busy} onClick={revoke}>{s.stopShare}</Btn>
+          <Btn className="font-semibold" disabled={busy} onClick={revoke}>{s.stopShare}</Btn>
           {demoLink}
         </div>
       )}
 
       {cur?.status === 'granted' && (
         <div className="animate-pop flex flex-col gap-3">
-          <h2 className="m-0 text-[24px] font-bold leading-snug">{fill(s.granted, { c: name })}</h2>
-          <div className="text-[14px] text-muted">{s.accessLog}</div>
+          <Title className="text-[26px] sm:text-[28px]">{fill(s.granted, { c: name })}</Title>
+          <div className="text-[15px] text-ink-soft">{s.accessLog}</div>
           {log.filter((l) => l.action === 'opened').map((l, i) => (
-            <div key={i} className="px-3.5 py-3 rounded-[14px] bg-white border border-line flex justify-between text-[14px]">
-              <span>{name + s.opened}</span><span className="text-muted">{new Date(l.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-            </div>
+            <Card key={i} className="py-3 flex items-center gap-2.5 text-[15px]">
+              <Eye {...ico()} className="text-accent shrink-0" /><span className="flex-1">{name + s.opened}</span><span className="text-ink-soft">{new Date(l.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+            </Card>
           ))}
           <Btn variant="accent" disabled={busy} onClick={revoke}>{s.stopShare}</Btn>
           {demoLink}
@@ -131,8 +140,8 @@ export function ShareScreen() {
 
       {cur && (cur.status === 'revoked' || cur.status === 'denied') && (
         <div className="animate-pop flex flex-col gap-3.5">
-          <h2 className="m-0 text-[24px] font-bold leading-snug">{cur.status === 'denied' ? s.denied : s.revoked}</h2>
-          <Btn className="text-[16px] font-semibold" onClick={() => setFresh(true)}>{s.newCode}</Btn>
+          <Title className="text-[26px] sm:text-[28px]">{cur.status === 'denied' ? s.denied : s.revoked}</Title>
+          <Btn className="font-semibold" onClick={() => setFresh(true)}>{s.newCode}</Btn>
         </div>
       )}
       {DEMO && cur && api.mode === 'local' && (

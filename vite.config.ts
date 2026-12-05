@@ -49,9 +49,15 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // Offline after one visit: the app shell, her screens (Unlocked chunk), fonts, icons, all text
+        // (i18n, Learn, Dig deeper, rights, Instant SOS guide are in the JS), the directory snapshot
+        // and any recorded audio clips. Partner/judge pages are left out of her phone on purpose.
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,mp3}'],
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        navigateFallback: 'index.html',
         globIgnores: ['**/*cyrillic*', '**/*greek*', '**/*vietnamese*', '**/*latin-ext*', '**/Centre-*', '**/UssdDemo-*', '**/HowItProtects-*', '**/Insights-*'],
-        navigateFallbackDenylist: [/^\/functions\//],
+        navigateFallbackDenylist: [/^\/functions\//, /^\/rest\//, /^\/auth\//],
+        // Never cache API responses: Supabase calls (which can carry personal data) always go to the network.
         runtimeCaching: [],
       },
     }),

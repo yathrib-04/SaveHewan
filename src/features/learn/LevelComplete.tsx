@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react';
 import { Star } from 'lucide-react';
 
-const COLORS = ['#C2410C', '#F59E0B', '#222226', '#FDBA74', '#9A3412', '#FBBF24'];
+// Celebration colours: accent, gold and ink only.
+const COLORS = ['#C84B11', '#D49A3A', '#1C1917'];
 const LAND = 1.25; // seconds: when the last star lands and the burst fires
 
 // Deterministic confetti burst: spread around a circle (golden angle), varied distance and size.
@@ -32,9 +33,9 @@ export function LevelComplete({ title, kicker }: { title: string; kicker: string
   return (
     <div className="flex flex-col items-center gap-3 pt-8 text-center">
       <div className="relative flex items-end justify-center gap-5 h-[150px] w-full" aria-hidden>
-        {/* soft glow behind the stars */}
-        <div className="absolute left-1/2 top-1/2 w-[190px] h-[190px] -ml-[95px] -mt-[95px] rounded-full bg-accent-soft"
-          style={{ animation: `glow .6s ease-out ${LAND - 0.1}s both` }} />
+        {/* soft halo disc behind the stars (a flat fill, no glow) */}
+        <div className="absolute left-1/2 top-1/2 w-[190px] h-[190px] -ml-[95px] -mt-[95px] rounded-full bg-accent-tint"
+          style={{ animation: `halo .6s ease-out ${LAND - 0.1}s both` }} />
         {/* expanding ring when the last star lands */}
         <div className="absolute left-1/2 top-1/2 w-[120px] h-[120px] -ml-[60px] -mt-[60px] rounded-full border-4 border-accent motion-reduce:hidden"
           style={{ animation: `ring .8s ease-out ${LAND}s both` }} />
@@ -42,7 +43,7 @@ export function LevelComplete({ title, kicker }: { title: string; kicker: string
         {STARS.map((st, i) => (
           <span key={i} className="relative" style={{ transform: `translateY(-${st.lift}px) rotate(${st.tilt}deg)` }}>
             <span className="block" style={{ animation: `star-drop .7s cubic-bezier(.3,1.5,.6,1) ${st.delay}s both` }}>
-              <Star size={st.size} fill="#C2410C" stroke="#9A3412" strokeWidth={1.2} className="drop-shadow-[0_6px_6px_rgba(154,52,18,.25)]" />
+              <Star size={st.size} fill="#C84B11" stroke="#9A3412" strokeWidth={1.2} className="drop-shadow-[0_4px_4px_rgba(28,25,23,.12)]" />
             </span>
           </span>
         ))}
@@ -57,10 +58,10 @@ export function LevelComplete({ title, kicker }: { title: string; kicker: string
         ))}
       </div>
 
-      <div className="text-[30px] font-bold leading-tight" style={{ animation: `up .4s ease-out ${LAND + 0.15}s both` }}>{title}</div>
-      <div className="inline-flex items-center gap-1.5 rounded-full bg-chip px-3.5 py-1.5 text-[15px] text-muted"
+      <h1 className="m-0 text-[30px] sm:text-[32px] font-bold leading-tight tracking-[-0.01em]" style={{ animation: `up .4s ease-out ${LAND + 0.15}s both` }}>{title}</h1>
+      <div className="inline-flex items-center gap-1.5 rounded-full bg-surface border-[1.5px] border-line px-3.5 py-1.5 text-[15px] text-ink-soft"
         style={{ animation: `up .4s ease-out ${LAND + 0.3}s both` }}>
-        <Star size={14} fill="#C2410C" stroke="none" aria-hidden /> 3 / 3 · {kicker}
+        <Star size={14} fill="#C84B11" stroke="none" aria-hidden /> 3 / 3 · {kicker}
       </div>
     </div>
   );

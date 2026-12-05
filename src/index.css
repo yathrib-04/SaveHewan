@@ -1,42 +1,63 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens (Tailwind v4 keeps theme config here, in @theme; there is no tailwind.config file).
+ * One accent, used to point, not to paint. Contrast (WCAG):
+ *   ink on bg 16.4 · ink-soft on bg 7.1, on surface 7.6, on accent-tint 7.2 · white on accent 4.7 · white on ink 17.5
+ *   accent on surface 4.7 (small accent text only on white) · accent-ink on accent-tint 6.9 (small accent text on cream/tint)
+ *   white on accent-hover is 4.0, so filled accent buttons do NOT change colour on hover; accent-hover is for borders/icons.
+ * gold and charcoal are for Tibeb patterns and the certificate frame only.
+ */
 @theme {
-  --color-bg: #F8F7F5;
-  --color-ink: #222226;
-  --color-muted: #5E5A55;
-  --color-line: #E3DED7;
-  --color-line2: #DED9D2;
-  --color-soft: #F1EEE9;
-  --color-chip: #EFECE7;
-  --color-accent: #C2410C;
-  --color-accent-soft: #FBEDE6;
+  --color-bg: #FAF7F2;
+  --color-surface: #FFFFFF;
+  --color-ink: #1C1917;
+  --color-ink-soft: #57534E;
+  --color-line: #E7DFD5;
+  --color-field: #8F8780;
+  --color-accent: #C84B11;
+  --color-accent-hover: #D9531E;
+  --color-accent-tint: #FFF6F1;
   --color-accent-ink: #9A3412;
+  --color-gold: #D49A3A;
+  --color-charcoal: #1F1A17;
+  /* Weather disguise only: its own neutral look. */
   --color-sky: #E9EFF5;
   --color-slate: #1F2933;
   --color-slate2: #52606D;
-  --font-sans: "Inter", "Noto Sans Ethiopic", system-ui, sans-serif;
+
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Ethiopic", system-ui, sans-serif;
   --font-mono: ui-monospace, Menlo, monospace;
-  --animate-up: up .25s ease-out;
-  --animate-pop: pop .45s ease-out;
-  --animate-pulse-ring: pulse-ring 2s infinite;
+
+  --shadow-card: 0 1px 2px rgba(28, 25, 23, .06), 0 4px 12px rgba(28, 25, 23, .06);
+  --shadow-lift: 0 2px 4px rgba(28, 25, 23, .07), 0 10px 24px rgba(28, 25, 23, .08);
+
+  --animate-up: up .22s ease-out;
+  --animate-pop: pop .25s ease-out;
+  --animate-pulse-soft: pulse-soft 1.6s ease-in-out infinite;
 }
 
-@keyframes up { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
-@keyframes pop { 0% { transform: scale(.6); opacity: 0 } 60% { transform: scale(1.08); opacity: 1 } 100% { transform: scale(1) } }
-@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(34,34,38,.25) } 70% { box-shadow: 0 0 0 18px rgba(34,34,38,0) } 100% { box-shadow: 0 0 0 0 rgba(34,34,38,0) } }
+@keyframes up { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+@keyframes pop { from { opacity: 0; transform: scale(.96) } to { opacity: 1; transform: none } }
+/* Countdown pulse: size only, never a glow or coloured shadow. */
+@keyframes pulse-soft { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.04) } }
 @keyframes star-drop { 0% { transform: translateY(-180px) rotate(-40deg) scale(.5); opacity: 0 } 25% { opacity: 1 } 70% { transform: translateY(6px) rotate(6deg) scale(1.12, .9) } 100% { transform: none; opacity: 1 } }
-@keyframes glow { 0% { transform: scale(0); opacity: 0 } 70% { transform: scale(1.08); opacity: 1 } 100% { transform: scale(1); opacity: 1 } }
+@keyframes halo { 0% { transform: scale(0); opacity: 0 } 100% { transform: scale(1); opacity: 1 } }
 @keyframes ring { 0% { transform: scale(.4); opacity: .8 } 100% { transform: scale(2.2); opacity: 0 } }
 @keyframes burst { 0% { transform: translate(0, 0) rotate(0); opacity: 1 } 55% { transform: translate(var(--dx), var(--dy)) rotate(calc(var(--r) * .6)); opacity: 1 } 100% { transform: translate(calc(var(--dx) * 1.15), calc(var(--dy) + 160px)) rotate(var(--r)); opacity: 0 } }
-@keyframes fall { 0% { transform: translateY(-40px) rotate(0) } 100% { transform: translateY(110vh) rotate(540deg) } }
+@keyframes fall { 0% { transform: translateY(-40px) rotate(0); opacity: 1 } 85% { opacity: 1 } 100% { transform: translateY(110vh) rotate(540deg); opacity: 0 } }
 
 html, body, #root { height: 100%; }
-body { margin: 0; background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-button { -webkit-tap-highlight-color: transparent; cursor: pointer; }
-button:active { transform: scale(.98); }
+body {
+  margin: 0; background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans);
+  font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-wrap: break-word;
+}
+button { -webkit-tap-highlight-color: transparent; cursor: pointer; font: inherit; }
+button:not(:disabled):active { transform: scale(.99); }
 button:disabled { cursor: default; }
-:focus-visible { outline: 3px solid #C2410C; outline-offset: 2px; }
-.col { padding-left: max(18px, calc((100% - 720px) / 2)); padding-right: max(18px, calc((100% - 720px) / 2)); }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+/* The one column: 520px max, 16px side padding on phones. Nothing in the app is wider. */
+.col { padding-left: max(16px, calc((100% - 520px) / 2)); padding-right: max(16px, calc((100% - 520px) / 2)); }
 .no-scrollbar::-webkit-scrollbar { width: 0; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media print {
