@@ -81,7 +81,7 @@ export function LearnGame({ inApp, registerBack }: { inApp?: boolean; registerBa
     }
     return (
       <div className="col animate-up py-6 flex flex-col gap-3.5">
-        <div className="flex items-start justify-between gap-3"><h2 className="m-0 text-[28px] font-bold">{s.learn}</h2><ListenButton screen="learn" /></div>
+        <div className="flex items-start justify-between gap-3"><h2 className="m-0 text-[28px] font-bold">{s.learn}</h2><ListenButton id="learn" text={`${s.learn}. ${s.lgSub}`} /></div>
         <p className="m-0 text-[16px] text-muted leading-normal">{s.lgSub}</p>
         <div className="flex flex-col py-1.5 max-w-[420px] w-full mx-auto">
           {LEVELS.map((lv, i) => {
@@ -138,7 +138,10 @@ function LevelPlay({ n, onComplete, onNext }: { n: number; onComplete: () => voi
       <div className="flex-1 flex flex-col gap-3.5 pb-4">
         <div className="flex justify-between items-center"><span className="text-[14px] font-semibold text-accent">{kicker}</span><span className="text-[14px] text-muted">{qi + 1} / {lv.qs.length}</span></div>
         <div className="h-1.5 rounded bg-[#ECE8E2] overflow-hidden"><div className="h-1.5 bg-accent rounded transition-[width]" style={{ width: `${Math.round(((qi + (right ? 1 : 0)) / lv.qs.length) * 100)}%` }} /></div>
-        <h2 className="mt-1.5 mb-0 text-[24px] leading-snug font-bold">{q.q[L]}</h2>
+        <div className="mt-1.5 flex items-start justify-between gap-3">
+          <h2 className="m-0 text-[24px] leading-snug font-bold">{q.q[L]}</h2>
+          <ListenButton id={`quiz-${n}-${qi + 1}`} text={[q.q[L], ...q.opts.map((o) => o[L]), ...(picked !== null ? [q.e[L]] : [])].join('. ')} />
+        </div>
         {q.opts.map((o, i) => {
           const chosen = picked === i; const ok = chosen && i === q.c; const bad = chosen && i !== q.c;
           return (

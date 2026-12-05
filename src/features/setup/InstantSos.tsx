@@ -13,7 +13,7 @@ export function InstantSos() {
   const tabs: [PhoneTab, string][] = [['android', 'Android'], ['iphone', 'iPhone'], ['basic', BASIC[L]]];
   return (
     <div className="col animate-up py-6 flex flex-col gap-3">
-      <div className="flex items-start justify-between gap-3"><h2 className="m-0 text-[26px] font-bold leading-snug">{s.setupTitle}</h2><ListenButton screen="setup" /></div>
+      <div className="flex items-start justify-between gap-3"><h2 className="m-0 text-[26px] font-bold leading-snug">{s.setupTitle}</h2><ListenButton id={`setup-${tab}`} text={[s.setupTitle, s.setupWhy, s.triggerIs + ': ' + c.trigger, ...c.steps.map((st) => st.t), c.note].join(' ')} /></div>
       <p className="m-0 text-[15px] text-muted leading-normal">{s.setupWhy}</p>
       <div className="grid grid-cols-3 bg-chip rounded-full p-1 gap-1" role="tablist">
         {tabs.map(([k, label]) => (

@@ -10,7 +10,8 @@ import { fill, useLang, type Strings } from '../../lib/i18n/index.ts';
 
 type Act = ChipKey | 'yes' | 'no' | 'stop';
 type Tone = 'danger' | 'support';
-interface Msg { id: number; me: boolean; text: string; scrubbed?: boolean; acts: Act[]; tone?: Tone }
+/** clip = id of a recorded clip for a vetted answer (/audio/{lang}/hewan-{key}.mp3). AI replies have none. */
+interface Msg { id: number; me: boolean; text: string; scrubbed?: boolean; acts: Act[]; tone?: Tone; clip?: string }
 
 const CHIP_LABEL: Record<Act, keyof Strings> = {
   abuse: 'chAbuse', proof: 'chProof', where: 'chWhere', report: 'chReport', person: 'chPerson', online: 'chOnline', assault: 'chAssault',
@@ -45,13 +46,13 @@ export function Hewan() {
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [msgs.length]);
 
   const me = (text: string, scrubbed = false): Msg => ({ id: nextId++, me: true, text, scrubbed, acts: [] });
-  const bot = (text: string, acts: Act[] = [], tone?: Tone): Msg => ({ id: nextId++, me: false, text, acts, tone });
+  const bot = (text: string, acts: Act[] = [], tone?: Tone, clip?: string): Msg => ({ id: nextId++, me: false, text, acts, tone, clip });
   const push = (...m: Msg[]) => setMsgs((x) => [...x, ...m]);
   const abuseQ = (i: number) => bot(s[`aq${i}` as keyof Strings], ['yes', 'no', 'stop']);
 
   const reply = (intent: Intent, mine: Msg, text?: string | null) => {
     if (intent === 'abuse') { setAbuseI(0); setAbuseYes([]); return push(mine, bot(s.bAbuseStart), abuseQ(0)); }
-    push(mine, bot(text ?? s[ANSWER_KEY[intent]], CHIPS[intent], intent === 'danger' ? 'danger' : undefined));
+    push(mine, bot(text ?? s[ANSWER_KEY[intent]], CHIPS[intent], intent === 'danger' ? 'danger' : undefined, text ? undefined : 'hewan-' + ANSWER_KEY[intent]));
   };
   /** Danger card first (above anything else), then the self-harm support card. No AI. */
   const crisisCards = (mine: Msg, c: Crisis) => push(
@@ -117,7 +118,7 @@ export function Hewan() {
     <div className="col flex-1 flex flex-col pt-3.5 pb-2 gap-2.5 bg-[#F3F1ED]">
       <div className="flex items-start gap-2 justify-center">
         <div className="max-w-[320px] text-center text-[12px] text-muted leading-snug px-2.5 py-1.5 bg-[#EAE6E0] rounded-xl">{s.hewanNoteAi}</div>
-        <ListenButton screen="hewan" />
+        <ListenButton id="hewan" text={s.hewanNoteAi} />
       </div>
       <div aria-live="polite" className="flex flex-col gap-2.5">
         {msgs.map((m) => m.me ? (
@@ -127,8 +128,11 @@ export function Hewan() {
           </div>
         ) : (
           <div key={m.id} className="animate-up self-start max-w-[88%] flex flex-col gap-2">
-            <div className={cx('px-3.5 py-3 rounded-[18px_18px_18px_4px] border text-[16px] leading-normal whitespace-pre-line',
-              m.tone === 'danger' ? 'bg-white border-accent border-2' : m.tone === 'support' ? 'bg-accent-soft border-accent-soft' : 'bg-white border-line')}>{m.text}</div>
+            <div className="flex items-end gap-1.5">
+              <div className={cx('px-3.5 py-3 rounded-[18px_18px_18px_4px] border text-[16px] leading-normal whitespace-pre-line',
+                m.tone === 'danger' ? 'bg-white border-accent border-2' : m.tone === 'support' ? 'bg-accent-soft border-accent-soft' : 'bg-white border-line')}>{m.text}</div>
+              <ListenButton small text={m.text} id={m.clip} />
+            </div>
             {(m.id === last || m.tone) && m.acts.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {m.acts.map((a) => {

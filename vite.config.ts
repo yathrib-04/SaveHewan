@@ -1,14 +1,34 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite';
+import fs from 'node:fs';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+
+/** `virtual:audio-clips`: the recorded clips in public/audio, as "lang/id". Restart dev after adding a clip. */
+function audioClips(): Plugin {
+  const id = 'virtual:audio-clips';
+  return {
+    name: 'audio-clips',
+    resolveId: (s) => (s === id ? '\0' + id : undefined),
+    load(s) {
+      if (s !== '\0' + id) return;
+      const list: string[] = [];
+      for (const lang of ['am', 'om', 'en']) {
+        const dir = `public/audio/${lang}`;
+        if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (f.endsWith('.mp3')) list.push(`${lang}/${f.slice(0, -4)}`);
+      }
+      return `export default ${JSON.stringify(list.sort())};`;
+    },
+  };
+}
 
 // Camouflage: every name the phone shows is "Weather". No push, no notifications.
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    audioClips(),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'script-defer',

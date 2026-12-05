@@ -16,7 +16,7 @@ export function Help() {
     <div className="col animate-up flex-1 flex flex-col justify-between py-6 gap-[18px]">
       <div className="flex items-start justify-between gap-3">
         <h2 className="m-0 text-[28px] leading-tight font-bold">{s.helpTitle}</h2>
-        <ListenButton screen="help" />
+        <ListenButton id="help" text={[s.helpTitle, s.silentAlert, s.silentAlertSub, s.call991, s.call7711, s.findPlace].join('. ')} />
       </div>
       <div className="flex flex-col gap-3">
         <button type="button" onClick={() => go('sos')} className="animate-pulse-ring min-h-[120px] rounded-[26px] bg-accent text-white border-0 flex flex-col justify-center gap-1.5 px-[22px] text-left">

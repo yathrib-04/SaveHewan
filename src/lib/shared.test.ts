@@ -109,3 +109,19 @@ describe('learn game order', () => {
     expect(hasCertificate([5, 4, 3, 2, 1])).toBe(true);
   });
 });
+
+describe('listen button fallbacks', () => {
+  it('matches a browser voice to the language, whatever the region suffix', async () => {
+    const { voiceMatches } = await import('./audio.ts');
+    expect(voiceMatches('am-ET', 'am')).toBe(true);
+    expect(voiceMatches('am_ET', 'am')).toBe(true);
+    expect(voiceMatches('om', 'om')).toBe(true);
+    expect(voiceMatches('en-US', 'am')).toBe(false);
+    expect(voiceMatches('amh', 'am')).toBe(false);
+  });
+  it('has no voice and no clip in a plain node run, so the toast is shown', async () => {
+    const { play, hasClip } = await import('./audio.ts');
+    expect(hasClip('am', 'does-not-exist')).toBe(false);
+    expect(await play({ key: 'k', text: 'hello', lang: 'am', id: 'does-not-exist' })).toBe('none');
+  });
+});

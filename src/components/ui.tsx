@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
-import { Volume2 } from 'lucide-react';
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { Square, Volume2 } from 'lucide-react';
+import { play, playingKey, stop as stopAudio, subscribe } from '../lib/audio.ts';
 import { LANGS, useLang, type Lang } from '../lib/i18n/index.ts';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
@@ -116,33 +117,31 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 // ---------- listen ----------
-let playing: HTMLAudioElement | null = null;
-const exists = new Map<string, boolean>();
-
-/** Plays /audio/{lang}/{screen}.mp3 if the clip exists, otherwise says audio is coming. No browser TTS. */
-export function ListenButton({ screen }: { screen: string }) {
-  const { lang, s } = useLang();
+/**
+ * The one Listen button, used on every card, quiz question, Hewan reply and main screen.
+ * Recorded clip (/audio/{lang}/{id}.mp3) first, then a browser voice only if the phone has one
+ * for this language, otherwise a short toast. Tap again to stop. Leaving the screen stops it.
+ */
+export function ListenButton({ text, id, lang: forced, small, className }: { text: string; id?: string; lang?: Lang; small?: boolean; className?: string }) {
+  const { lang: uiLang, s } = useLang();
+  const lang = forced ?? uiLang;
+  const key = useId();
+  const on = useSyncExternalStore(subscribe, () => playingKey() === key, () => false);
+  // Unmount (navigating away) or a change of text or language stops this button's playback.
+  useEffect(() => () => { if (playingKey() === key) stopAudio(); }, [key, text, lang]);
   const toast = useToast();
   const onClick = async () => {
-    const url = `/audio/${lang}/${screen}.mp3`;
-    playing?.pause();
-    let ok = exists.get(url);
-    if (ok === undefined) {
-      try {
-        const r = await fetch(url, { method: 'HEAD', cache: 'no-store' });
-        ok = r.ok && (r.headers.get('content-type') ?? '').includes('audio');
-      } catch { ok = false; }
-      exists.set(url, ok);
-    }
-    if (!ok) return toast(s.audioSoon);
-    playing = new Audio(url);
-    playing.play().catch(() => toast(s.audioSoon));
+    if (on) return stopAudio();
+    if ((await play({ key, text, lang, id })) === 'none') toast(s.audioSoon);
   };
+  const Icon = on ? Square : Volume2;
   return (
-    <button type="button" onClick={onClick} aria-label="Listen" className="w-11 h-11 rounded-full border border-line2 bg-white flex items-center justify-center shrink-0">
-      <Volume2 size={20} strokeWidth={1.8} aria-hidden />
+    <button type="button" onClick={onClick} aria-label={on ? s.stopListen : s.listen} aria-pressed={on}
+      className={cx('rounded-full border flex items-center justify-center shrink-0', small ? 'w-9 h-9' : 'w-11 h-11',
+        on ? 'bg-ink text-white border-ink' : 'bg-white border-line2', className)}>
+      <Icon size={small ? 16 : 20} strokeWidth={1.8} aria-hidden />
     </button>
   );
 }
 
-export function stopAudio() { playing?.pause(); playing = null; }
+export { stop as stopAudio } from '../lib/audio.ts';
