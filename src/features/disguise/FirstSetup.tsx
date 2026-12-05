@@ -1,10 +1,25 @@
 import { useState } from 'react';
-import { KeyRound } from 'lucide-react';
+import { Eye, EyeOff, KeyRound } from 'lucide-react';
 import { Btn, LangSwitch } from '../../components/ui.tsx';
 import { createSetup } from '../../lib/db.ts';
 import { useLang } from '../../lib/i18n/index.ts';
 
-const field = 'h-14 px-4 rounded-2xl border border-line2 bg-white text-[20px] tracking-[6px] text-ink w-full';
+const field = 'h-14 pl-4 pr-14 rounded-2xl border border-line2 bg-white text-[20px] tracking-[6px] text-ink w-full';
+
+/** Numeric code input with a show/hide (eye) toggle. */
+function PinInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const { s } = useLang();
+  const [show, setShow] = useState(false);
+  return (
+    <div className="relative">
+      <input className={field} type={show ? 'text' : 'password'} inputMode="numeric" autoComplete="off" value={value} onChange={(e) => onChange(e.target.value)} />
+      <button type="button" onClick={() => setShow(!show)} aria-label={show ? s.hideCode : s.showCode} aria-pressed={show}
+        className="absolute right-1.5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-xl flex items-center justify-center bg-transparent border-0 text-muted hover:text-ink">
+        {show ? <EyeOff size={22} aria-hidden /> : <Eye size={22} aria-hidden />}
+      </button>
+    </div>
+  );
+}
 
 /** First open only: choose the secret code (and optional decoy). Only a verifier is saved. */
 export function FirstSetup({ onDone }: { onDone: () => void }) {
@@ -38,14 +53,14 @@ export function FirstSetup({ onDone }: { onDone: () => void }) {
       <p className="m-0 text-[16px] text-muted leading-normal">{s.suIntro}</p>
       <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); void save(); }}>
         <label className="flex flex-col gap-1.5 text-[16px] font-semibold">{s.suCode}
-          <input className={field} type="password" inputMode="numeric" autoComplete="off" value={code} onChange={(e) => { setCode(digits(e.target.value)); setErr(''); }} />
+          <PinInput value={code} onChange={(v) => { setCode(digits(v)); setErr(''); }} />
         </label>
         <label className="flex flex-col gap-1.5 text-[16px] font-semibold">{s.suRepeat}
-          <input className={field} type="password" inputMode="numeric" autoComplete="off" value={again} onChange={(e) => { setAgain(digits(e.target.value)); setErr(''); }} />
+          <PinInput value={again} onChange={(v) => { setAgain(digits(v)); setErr(''); }} />
         </label>
         <div className="text-[14px] font-semibold text-accent-ink bg-accent-soft rounded-xl px-3 py-2.5">{s.suPinWarn}</div>
         <label className="flex flex-col gap-1.5 text-[16px] font-semibold mt-2">{s.suDecoy}
-          <input className={field} type="password" inputMode="numeric" autoComplete="off" value={decoy} onChange={(e) => { setDecoy(digits(e.target.value)); setErr(''); }} />
+          <PinInput value={decoy} onChange={(v) => { setDecoy(digits(v)); setErr(''); }} />
           <span className="text-[14px] font-normal text-muted leading-normal">{s.suDecoyHelp}</span>
         </label>
         {err && <div role="alert" className="text-[15px] text-accent-ink">{err}</div>}
