@@ -28,10 +28,11 @@ export const USSD_TEXT: Record<string, [string, string, string]> = {
   "Tajaajilli dhihoo (fakkeenya) argameera.\nOdeeffannoon SMS giddu-galeessaan ergameera.",
   "Nearest service (sample) found.\nDetails sent in a neutral SMS."
  ],
+ // REVIEW: native speaker. The 8 forms from the organisers' deck, same order as taxonomy.ts ABUSE_TYPES.
  "cat": [
-  "ምን ተፈጠረ?\n1. አካላዊ ጥቃት\n2. ጾታዊ ጥቃት\n3. ስሜታዊ ጥቃት\n4. ኢኮኖሚያዊ ጥቃት\n5. የዲጂታል ጥቃት\n0. ተመለስ",
-  "Maaltu ta'e?\n1. Miidhaa qaamaa\n2. Miidhaa saalaa\n3. Miidhaa miiraa\n4. Miidhaa diinagdee\n5. Miidhaa dijitaalaa\n0. Deebi'i",
-  "What happened?\n1. Physical violence\n2. Sexual violence\n3. Emotional abuse\n4. Economic abuse\n5. Digital abuse\n0. Back"
+  "ምን ተፈጠረ?\n1 አካላዊ\n2 ጾታዊ\n3 ስሜታዊ\n4 ኢኮኖሚያዊ\n5 ግርዛት/ያለ ዕድሜ ጋብቻ\n6 ዲጂታል\n7 ሕገወጥ ዝውውር\n8 ሌላ/እርግጠኛ አይደለሁም\n0 ተመለስ",
+  "Maaltu ta'e?\n1 Qaamaa\n2 Saalaa\n3 Miiraa\n4 Diinagdee\n5 Dhaqna qabaa/heeruma ijoollummaa\n6 Dijitaalaa\n7 Daldala namaa\n8 Kan biraa/hin beeku\n0 Deebi'i",
+  "What happened?\n1 Physical\n2 Sexual\n3 Emotional\n4 Economic\n5 FGM/child marriage\n6 Digital\n7 Trafficking\n8 Other/not sure\n0 Back"
  ],
  "when": [
   "መቼ?\n1. ዛሬ\n2. በዚህ ሳምንት\n3. በዚህ ወር\n4. ከዚያ በፊት\n0. ተመለስ",

@@ -55,7 +55,7 @@ export function ShareScreen() {
       const key = await newShareKey();
       const payload: SharePayload = {
         v: 1,
-        story: { types: story.types, when: story.when, area: story.area, words: story.words, voiceSec: story.voice?.sec ?? 0 },
+        story: { types: story.types, when: story.when, place: story.place ?? null, area: story.area, words: story.words, voiceSec: story.voice?.sec ?? 0 },
         proofs: proofs.map(({ value: p }) => ({ kind: p.kind, title: p.title, hash: p.hash, at: p.at })),
       };
       const box = await encryptJson(key, payload);
