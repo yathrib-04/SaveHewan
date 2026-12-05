@@ -22,11 +22,11 @@ export function PeopleScreen() {
   };
 
   return (
-    <div className="col animate-up py-6 flex flex-col gap-3.5">
+    <div className="col-narrow animate-up py-6 flex flex-col gap-3.5">
       <h2 className="m-0 text-[28px] font-bold">{s.myPeople}</h2>
       <p className="m-0 text-[16px] text-muted leading-normal">{s.myPeopleSub}</p>
       {people.contacts.map((c) => (
-        <div key={c.id} className="flex items-center justify-between px-4 py-3.5 rounded-[18px] bg-white border border-line">
+        <div key={c.id} className="flex items-center justify-between px-4 py-3.5 rounded-[18px] glass">
           <div className="flex flex-col gap-0.5"><span className="text-[17px] font-semibold">{c.name}</span><span className="text-[14px] text-muted">{maskPhone(c.phone)}</span></div>
           <button type="button" onClick={() => savePeople({ ...people, contacts: people.contacts.filter((x) => x.id !== c.id) })} className="min-h-11 px-3.5 rounded-full border border-line2 bg-transparent text-[14px]">{s.remove}</button>
         </div>
@@ -40,7 +40,7 @@ export function PeopleScreen() {
         {SUBCITIES.map((v) => <option key={v} value={v}>{v}</option>)}
       </select>
       <div className="text-[14px] text-muted">{s.areaOnly}</div>
-      <label className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-[18px] bg-white border border-line min-h-14">
+      <label className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-[18px] glass min-h-14">
         <span className="flex flex-col gap-0.5"><span className="text-[16px] font-semibold">{s.preciseLoc}</span><span className="text-[13px] text-muted">{s.preciseLocSub}</span></span>
         <input type="checkbox" className="w-6 h-6 accent-[#C2410C]" checked={people.precise} onChange={(e) => savePeople({ ...people, precise: e.target.checked })} />
       </label>

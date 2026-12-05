@@ -117,7 +117,7 @@ export function Hewan() {
 
   const last = msgs[msgs.length - 1]?.id;
   return (
-    <div className="col flex-1 flex flex-col pt-3.5 pb-2 gap-2.5 bg-[#F3F1ED]">
+    <div className="col-narrow flex-1 flex flex-col pt-3.5 pb-2 gap-2.5 bg-[#F3F1ED]">
       <div className="flex items-start gap-2 justify-center">
         <div className="max-w-[320px] text-center text-[12px] text-muted leading-snug px-2.5 py-1.5 bg-[#EAE6E0] rounded-xl">{s.hewanNoteAi}</div>
         <ListenButton id="hewan" text={s.hewanNoteAi} />

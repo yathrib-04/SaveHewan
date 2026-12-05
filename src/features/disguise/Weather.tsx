@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Cloud, CloudRain, Loader2, Search, Sun } from 'lucide-react';
 import { eraseEverything, tryUnlock, type Unlocked } from '../../lib/db.ts';
 import { CITIES, days, hours, type Sky } from './weatherData.ts';
@@ -81,7 +80,6 @@ export function Weather({ onUnlock, onReset }: { onUnlock: (u: Unlocked) => void
 
       <div className="text-[12px] text-slate2 text-center" aria-live="polite">{online ? 'Updated just now' : 'Offline · saved forecast'} · Sample forecast</div>
       <div className="flex justify-center gap-6 text-[13px]">
-        <Link to="/learn" className="text-slate2 underline min-h-11 inline-flex items-center">Learn</Link>
         <button type="button" onClick={() => setSettings(true)} className="text-slate2 underline bg-transparent border-0 min-h-11">Settings</button>
       </div>
       {DEMO && (

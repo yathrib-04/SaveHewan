@@ -8,7 +8,7 @@ Languages: Amharic (default), Afaan Oromoo and English. It is an installable PWA
 - Judges' page with the Do No Harm answers and a "what is stored where" diagram: **`/how-it-protects`**
 - USSD simulator: **`/ussd-demo`**
 - Counsellor (centre) screen: **`/centre`**
-- Public learning game and Dig deeper card decks (incl. Your rights), with no code needed: **`/learn`**
+- Learning game and Dig deeper card decks (incl. Your rights): inside the unlocked app only. `/learn` redirects to the weather disguise.
 - Anonymous insights for partner organisations (counts only, "fewer than 10" rule): **`/insights`**. Local demo login: `partner.demo@example.org` / `demo-partner` (synthetic data).
 
 > The only real numbers in this repo are **991** (police) and **7711** (helpline).
@@ -273,7 +273,7 @@ These numbers come from a small starter set and are **not** a claim about real-w
 - **The client timer cannot fire while the app is locked or closed.** In the demo-speed or local timer, that is a limit. With Supabase configured, `checkin-tick` on pg_cron fires it on the server.
 - **USSD danger option** shows 991 and 7711 but cannot alert trusted people. Basic-phone users have no trusted-people registration yet.
 - **Voice notes stay on the phone.** They are not included in a share; only the duration is sent.
-- **The public `/learn` page names SaveHewan**, as in the prototype. A shared phone could show it in history.
+- `/learn` is no longer public: it redirects to the weather screen, so nothing in the browser history names SaveHewan.
 - **New Amharic and Afaan Oromoo strings** need native-speaker review (see `docs/NEW_COPY_REVIEW.md`).
 - **Audio clips are not recorded yet.** The Listen button uses a phone voice only where one exists for the language (most phones have none for Amharic or Afaan Oromoo), otherwise it says "coming soon". Clip ids: screen names (`home`, `help`, …), card ids (`rights-1`, …), `quiz-<level>-<n>`; add `public/audio/{am,om,en}/<id>.mp3` and rebuild.
 - **Insights counts are thin by design.** In-app stories are counted only if she ticks the opt-in, and only when online; USSD reports add the type but no sub-city. The "fewer than 10" rule plus secondary suppression is a simple, documented rule, not a formal disclosure audit. The one-count-per-device-per-day limit is per Edge Function instance (best effort).

@@ -48,7 +48,7 @@ export function Sos() {
 
   if (none) {
     return (
-      <div className="col animate-up flex-1 flex flex-col justify-center py-6 gap-3.5">
+      <div className="col-narrow animate-up flex-1 flex flex-col justify-center py-6 gap-3.5">
         <div className="text-[20px] font-semibold leading-snug">{s.noPeople}</div>
         <Btn variant="accent" onClick={() => go('people')}>{s.addPerson}</Btn>
       </div>
@@ -63,14 +63,14 @@ export function Sos() {
       </div>
       <a href={smsHref(people.contacts.map((c) => c.phone), s.sosMsg + people.area)} className="min-h-[60px] rounded-[18px] bg-accent text-white text-[18px] font-bold flex items-center justify-center no-underline">{s.smsOpen}</a>
       <div className="grid grid-cols-2 gap-3">
-        <button type="button" onClick={() => openCall('991')} className="min-h-[60px] rounded-[18px] bg-white border border-line text-[16px] font-bold">{s.call991}</button>
-        <button type="button" onClick={() => openCall('7711')} className="min-h-[60px] rounded-[18px] bg-white border border-line text-[16px] font-bold">{s.call7711}</button>
+        <button type="button" onClick={() => openCall('991')} className="min-h-[60px] rounded-[18px] glass text-[16px] font-bold">{s.call991}</button>
+        <button type="button" onClick={() => openCall('7711')} className="min-h-[60px] rounded-[18px] glass text-[16px] font-bold">{s.call7711}</button>
       </div>
     </div>
   );
   if (!online && phase === 'count') {
     return (
-      <div className="col animate-up flex-1 flex flex-col justify-center py-6 gap-3.5">
+      <div className="col-narrow animate-up flex-1 flex flex-col justify-center py-6 gap-3.5">
         <div className="text-[24px] font-bold leading-snug">{s.smsTitle}</div>
         {smsBox}
       </div>
@@ -78,7 +78,7 @@ export function Sos() {
   }
   if (phase === 'count' || phase === 'sending') {
     return (
-      <div className="col animate-up flex-1 flex flex-col justify-center items-center py-6 gap-5">
+      <div className="col-narrow animate-up flex-1 flex flex-col justify-center items-center py-6 gap-5">
         <div className="animate-pulse-ring w-[180px] h-[180px] rounded-full bg-accent text-white flex items-center justify-center text-[80px] font-bold" aria-live="polite">{Math.max(left, 0)}</div>
         <div className="text-[20px] font-semibold text-center">{s.sending}</div>
         {phase === 'count' && <Btn className="w-full min-h-16 text-[18px]" onClick={back}>{s.cancel}</Btn>}
@@ -87,7 +87,7 @@ export function Sos() {
   }
   if (phase === 'error') {
     return (
-      <div className="col animate-up flex-1 flex flex-col justify-center py-6 gap-3.5">
+      <div className="col-narrow animate-up flex-1 flex flex-col justify-center py-6 gap-3.5">
         <div className="text-[20px] font-semibold leading-snug">{s.netError}</div>
         <Btn variant="dark" onClick={() => { sent.current = false; setLeft(0); setPhase('count'); }}>{s.silentAlert}</Btn>
         {smsBox}
@@ -95,11 +95,11 @@ export function Sos() {
     );
   }
   return (
-    <div className="col animate-pop flex-1 flex flex-col justify-center py-6 gap-3.5">
+    <div className="col-narrow animate-pop flex-1 flex flex-col justify-center py-6 gap-3.5">
       <div className="w-[72px] h-[72px] rounded-full bg-ink text-white flex items-center justify-center"><Check size={36} strokeWidth={2.2} aria-hidden /></div>
       <div className="text-[28px] font-bold">{s.sent}</div>
       <div className="text-[16px] text-muted leading-normal">{s.sentSub}</div>
-      <div className="p-4 rounded-[18px] bg-white border border-line text-[16px] leading-normal">{s.sosMsg + people.area}</div>
+      <div className="p-4 rounded-[18px] glass text-[16px] leading-normal">{s.sosMsg + people.area}</div>
       {people.contacts.map((c) => (
         <div key={c.id} className="flex justify-between text-[15px] px-1"><span className="font-semibold">{c.name}</span><span className="text-muted">{maskPhone(c.phone)}</span></div>
       ))}

@@ -52,7 +52,7 @@ export function Muted({ children, className }: { children: ReactNode; className?
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx('rounded-[18px] bg-white border border-line p-4', className)}>{children}</div>;
+  return <div className={cx('rounded-[18px] glass p-4', className)}>{children}</div>;
 }
 
 export function DemoNote({ children }: { children: ReactNode }) {

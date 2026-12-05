@@ -12,7 +12,7 @@ const CONFETTI = Array.from({ length: 26 }, (_, i) => ({
 export function Celebration({ onTopic, onPlayAgain }: { onTopic: (k: TopicKey) => void; onPlayAgain: () => void }) {
   const { s } = useLang();
   return (
-    <div className="col flex-1 relative py-6 flex flex-col gap-4 overflow-hidden">
+    <div className="col-narrow flex-1 relative py-6 flex flex-col gap-4 overflow-hidden">
       <div aria-hidden className="absolute inset-0 pointer-events-none overflow-hidden">
         {CONFETTI.map((c, i) => (
           <span key={i} className="absolute -top-[30px] rounded-sm" style={{ left: c.left, width: c.w, height: c.h, background: c.c, animation: `fall ${c.dur} linear ${c.delay} infinite` }} />

@@ -8,7 +8,8 @@
   --color-line2: #DED9D2;
   --color-soft: #F1EEE9;
   --color-chip: #EFECE7;
-  --color-accent: #C2410C;
+  --color-accent: #C84B11;
+  --color-accent-hover: #D9531E;
   --color-accent-soft: #FBEDE6;
   --color-accent-ink: #9A3412;
   --color-sky: #E9EFF5;
@@ -36,10 +37,16 @@ button { -webkit-tap-highlight-color: transparent; cursor: pointer; }
 button:active { transform: scale(.98); }
 button:disabled { cursor: default; }
 :focus-visible { outline: 3px solid #C2410C; outline-offset: 2px; }
-.col { padding-left: max(18px, calc((100% - 720px) / 2)); padding-right: max(18px, calc((100% - 720px) / 2)); }
+/* Website width: 1120px content on desktop, full width with 18px padding on phones. */
+.col { padding-left: max(18px, calc((100% - 1120px) / 2)); padding-right: max(18px, calc((100% - 1120px) / 2)); }
+/* Reading width for forms, chat and card decks, so inputs and lines never stretch across a wide screen. */
+.col-narrow { padding-left: max(18px, calc((100% - 760px) / 2)); padding-right: max(18px, calc((100% - 760px) / 2)); }
 .no-scrollbar::-webkit-scrollbar { width: 0; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media print {
   .no-print { display: none !important; }
   body { background: #fff; }
 }
+
+/* Frosted glass card (used over the home video and for cards across the app). */
+@utility glass { background-color: rgb(255 255 255 / .75); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgb(255 255 255 / .6); box-shadow: 0 10px 15px -3px rgb(0 0 0 / .08), 0 4px 6px -4px rgb(0 0 0 / .06); }

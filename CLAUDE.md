@@ -37,7 +37,7 @@ Edge Functions cannot import from `src/`, so shared logic lives in `supabase/fun
 
 ## App structure (the parts that span files)
 
-- **Gate** (`src/app/App.tsx`): first setup, then Weather, then the lazy `Unlocked` chunk after unlock. Every in-app screen lives at URL `/`: `AppShell` switches screens with React state (`ScreenName` in `nav.ts`, `go(screen, params)`), so browser history never reveals a screen. Only `/learn` (public game), `/centre`, `/ussd-demo`, `/insights` and `/how-it-protects` are routes. The last four are lazy and listed in `globIgnores` in `vite.config.ts`, so her phone never downloads or precaches them.
+- **Gate** (`src/app/App.tsx`): first setup, then Weather, then the lazy `Unlocked` chunk after unlock. Every in-app screen lives at URL `/`: `AppShell` switches screens with React state (`ScreenName` in `nav.ts`, `go(screen, params)`), so browser history never reveals a screen. `/learn` is locked: it redirects to the weather screen, and Learn is reachable only inside the unlocked app. Only `/centre`, `/ussd-demo`, `/insights` and `/how-it-protects` are routes. The last four are lazy and listed in `globIgnores` in `vite.config.ts`, so her phone never downloads or precaches them.
 - **Lock**: auto-lock after 2 minutes idle or when the tab is hidden. Quick exit bumps an epoch key, which remounts everything, so no decrypted data, chat or form state survives.
 - **Crypto and storage** (`src/lib/crypto.ts`, `src/lib/db.ts`):
   - PBKDF2-SHA256 (150k iterations) derives a stored verifier plus an AES-GCM key that is never stored.
@@ -62,6 +62,11 @@ Edge Functions cannot import from `src/`, so shared logic lives in `supabase/fun
 - **Offline** (`src/lib/offline.ts`): `useOnline()` and `smsHref()`. Offline, the silent alert offers a prepared `sms:` link (with the "stays in sent messages" warning). Share and the safety timer say "Needs internet". Nothing sensitive is queued. Workbox has no `runtimeCaching`: API responses are never cached.
 - **Insights data flow**: `logEvent(event, lang, {subcity, abuse_type})` → a trigger on `events` (migration 3) adds to the monthly `insight_counts` counter and blanks both fields on the event row. Sources: her opt-in story count (`count-story` function) and USSD story reports. Access requires a row in `insight_partners`.
 - **Demo flag**: `DEMO` (`src/lib/demo.ts`) is true only with `?demo=1` in the URL. It shows judge hints, the counsellor link and "mark all levels done". Never show demo hints without it.
+
+## Layout
+
+- `.col` is the website width (1120px). `.col-narrow` (760px) is for forms, chat, card decks and the quiz. Card lists use `grid grid-cols-1 md:grid-cols-2|3 gap-4`. Cards use the `glass` utility (`src/index.css`).
+- The home background video is `public/assets/hero-bg.mp4` (`src/components/HeroVideo.tsx`). It is always muted, is not pre-cached, and falls back to the gradient if the file is missing. Never put it on the weather disguise.
 
 ## i18n rules
 

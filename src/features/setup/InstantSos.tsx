@@ -12,7 +12,7 @@ export function InstantSos() {
   const c = SETUP[tab][L];
   const tabs: [PhoneTab, string][] = [['android', 'Android'], ['iphone', 'iPhone'], ['basic', BASIC[L]]];
   return (
-    <div className="col animate-up py-6 flex flex-col gap-3">
+    <div className="col-narrow animate-up py-6 flex flex-col gap-3">
       <div className="flex items-start justify-between gap-3"><h2 className="m-0 text-[26px] font-bold leading-snug">{s.setupTitle}</h2><ListenButton id={`setup-${tab}`} text={[s.setupTitle, s.setupWhy, s.triggerIs + ': ' + c.trigger, ...c.steps.map((st) => st.t), c.note].join(' ')} /></div>
       <p className="m-0 text-[15px] text-muted leading-normal">{s.setupWhy}</p>
       <div className="grid grid-cols-3 bg-chip rounded-full p-1 gap-1" role="tablist">
@@ -25,7 +25,7 @@ export function InstantSos() {
         <div className="text-[20px] font-bold leading-snug">{c.trigger}</div>
       </div>
       {c.steps.map((st) => (
-        <div key={st.n} className="flex gap-3 px-4 py-3.5 rounded-2xl bg-white border border-line">
+        <div key={st.n} className="flex gap-3 px-4 py-3.5 rounded-2xl glass">
           <span className="shrink-0 w-7 h-7 rounded-full bg-ink text-white text-[13px] font-bold flex items-center justify-center">{st.n}</span>
           <span className="text-[15px] leading-normal">{st.t}</span>
         </div>

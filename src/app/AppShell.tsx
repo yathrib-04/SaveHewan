@@ -19,6 +19,7 @@ import { NavContext, type Nav, type NavParams, type ScreenName } from './nav.ts'
 import { useSession } from './session.tsx';
 import { DEMO } from '../lib/demo.ts';
 import { useOnline } from '../lib/offline.ts';
+import { HeroVideo } from '../components/HeroVideo.tsx';
 
 const IDLE_MS = 2 * 60 * 1000;
 
@@ -101,8 +102,9 @@ export function AppShell({ onExit }: { onExit: () => void }) {
   const showBrand = screen === 'home';
   return (
     <NavContext.Provider value={nav}>
-      <div className="h-full flex flex-col bg-bg">
-        <header className="col flex-none h-[60px] flex items-center justify-between border-b border-[#ECE8E2] bg-bg">
+      <div className="relative h-full flex flex-col bg-bg">
+        {screen === 'home' && <HeroVideo />}
+        <header className="relative z-10 col flex-none h-[60px] flex items-center justify-between border-b border-[#ECE8E2] bg-white/70 backdrop-blur-xl">
           {showBrand ? (
             <div className="flex items-center gap-2.5 pl-1">
               <div className="font-bold text-[18px] tracking-[-0.3px]">SaveHewan<span className="text-accent">.</span></div>
@@ -125,7 +127,7 @@ export function AppShell({ onExit }: { onExit: () => void }) {
             Demo (?demo=1 only): decoy profile open. Silent alert: {session.decoyAlert === 'sent' ? 'sent' : session.decoyAlert === 'none' ? 'no trusted people saved in the real profile' : session.decoyAlert === 'failed' ? 'failed' : 'sending…'}
           </div>
         )}
-        <main ref={scroller} className="flex-1 overflow-y-auto min-h-0 flex flex-col no-scrollbar">
+        <main ref={scroller} className="relative z-10 flex-1 overflow-y-auto min-h-0 flex flex-col no-scrollbar">
           {screen === 'home' && <Home />}
           {screen === 'help' && <Help />}
           {screen === 'sos' && <Sos />}

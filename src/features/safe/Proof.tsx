@@ -45,8 +45,8 @@ export function ProofScreen() {
 
   if (summary) {
     return (
-      <div className="col animate-up py-6 flex flex-col gap-3">
-        <div className="animate-pop bg-white border border-line rounded-md px-[18px] py-[22px] flex flex-col gap-3">
+      <div className="col-narrow animate-up py-6 flex flex-col gap-3">
+        <div className="animate-pop glass rounded-md px-[18px] py-[22px] flex flex-col gap-3">
           <div className="text-[12px] tracking-[1.5px] text-muted">SAVEHEWAN · SYNTHETIC DEMO</div>
           <div className="text-[22px] font-bold">{s.summaryTitle}</div>
           <div className="text-[13px] text-muted">{fmt(Date.now())}</div>
@@ -68,7 +68,7 @@ export function ProofScreen() {
   }
 
   return (
-    <div className="col animate-up py-6 flex flex-col gap-3">
+    <div className="col-narrow animate-up py-6 flex flex-col gap-3">
       <h2 className="m-0 text-[28px] font-bold">{s.proof}</h2>
       <p className="m-0 text-[15px] text-muted leading-normal">{s.proofExplain}</p>
       <label onClick={suspendHideLock} className="min-h-16 rounded-[20px] bg-ink text-white text-[17px] font-bold flex items-center justify-center gap-2.5 cursor-pointer">
@@ -82,7 +82,7 @@ export function ProofScreen() {
       </form>
       {proofs.length === 0 && <div className="p-6 rounded-[18px] border border-dashed border-line2 text-center text-muted text-[15px]">{s.noProof}</div>}
       {proofs.map((p) => (
-        <div key={p.id} className="animate-up flex gap-3 p-3 rounded-[18px] bg-white border border-line">
+        <div key={p.id} className="animate-up flex gap-3 p-3 rounded-[18px] glass">
           {urls.get(p.id)
             ? <img src={urls.get(p.id)} alt="" className="shrink-0 w-16 h-16 rounded-xl object-cover" />
             : <div className="shrink-0 w-16 h-16 rounded-xl bg-soft flex items-center justify-center"><FileText size={24} strokeWidth={1.8} aria-hidden /></div>}

@@ -50,7 +50,7 @@ export function HowItProtects() {
           <li><b>Healing:</b> counselling referrals in Find a safe place and “Talk to a person”.</li>
           <li><b>Justice:</b> Your rights (plain-language legal facts, free legal aid) and share-once with a centre.</li>
           <li><b>Reintegration:</b> Rebuild (work and money support).</li>
-          <li><b>Advocacy:</b> share the game: <code>/learn</code> needs no code and reveals nothing private.</li>
+          <li><b>Advocacy:</b> the Learn game is inside the unlocked app only; visiting <code>/learn</code> while locked returns to the weather screen.</li>
         </ol>
       </section>
       <section className="flex flex-col gap-2">

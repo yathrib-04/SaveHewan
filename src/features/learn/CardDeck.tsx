@@ -22,10 +22,10 @@ const SWIPE_PX = 50;
 export function TopicList({ onTopic, title }: { onTopic: (k: TopicKey) => void; title: string }) {
   const { s } = useLang();
   return (
-    <div className="flex flex-col gap-2.5">
-      <div className="text-[18px] font-bold">{title}</div>
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="text-[18px] font-bold md:col-span-2">{title}</div>
       {DECK_ORDER.map((k) => (
-        <button key={k} type="button" onClick={() => onTopic(k)} className="min-h-[58px] rounded-[18px] border border-line bg-white text-[16px] font-semibold flex items-center justify-between px-[18px] text-left">
+        <button key={k} type="button" onClick={() => onTopic(k)} className="min-h-[58px] rounded-2xl glass text-[16px] font-semibold flex items-center justify-between gap-3 p-4 text-left hover:border-accent">
           {s[TOPIC_LABEL[k]]}<ChevronRight size={18} strokeWidth={2} aria-hidden />
         </button>
       ))}
@@ -61,11 +61,11 @@ export function CardDeck({ topic, onDone }: { topic: TopicKey; onDone: () => voi
   const legal = c.id === LEGAL_AID_CARD ? SAMPLE_SERVICES.filter((x) => x.type === 'legal') : [];
 
   return (
-    <div className="col animate-up flex-1 py-6 flex flex-col gap-4">
+    <div className="col-narrow animate-up flex-1 py-6 flex flex-col gap-4">
       <h2 className="m-0 text-[26px] font-bold">{s[TOPIC_LABEL[topic]]}</h2>
       <div
         key={c.id}
-        className="animate-pop flex-1 min-h-[300px] rounded-[26px] bg-white border border-line p-6 flex flex-col gap-4 select-none touch-pan-y"
+        className="animate-pop flex-1 min-h-[300px] rounded-[26px] glass p-6 flex flex-col gap-4 select-none touch-pan-y"
         onPointerDown={(e) => { start.current = { x: e.clientX, y: e.clientY }; }}
         onPointerUp={(e) => {
           const st = start.current; start.current = null;
