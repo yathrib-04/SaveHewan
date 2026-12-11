@@ -11,3 +11,5 @@ supabase/.branches
 *.tsbuildinfo
 .vercel
 CLAUDE.md
+*.md
+!/README.md
