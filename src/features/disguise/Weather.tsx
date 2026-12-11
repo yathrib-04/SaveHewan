@@ -63,8 +63,8 @@ export function Weather({ onUnlock, onReset }: { onUnlock: (u: Unlocked) => void
             </button>
           </form>
           <div className="md:flex-1 flex justify-end">
-            <button type="button" onClick={() => setSettings(true)} className="h-10 px-3.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-800 text-[14px] font-semibold flex items-center gap-1.5">
-              <SettingsIcon size={16} aria-hidden />Settings
+            <button type="button" onClick={() => setSettings(true)} aria-label="Settings" title="Settings" className="w-10 h-10 rounded-xl border border-slate-200 bg-slate-100 text-slate-800 flex items-center justify-center">
+              <SettingsIcon size={18} aria-hidden />
             </button>
           </div>
         </div>
@@ -142,8 +142,8 @@ export function Weather({ onUnlock, onReset }: { onUnlock: (u: Unlocked) => void
       </main>
 
       {settings && (
-        <div className="fixed inset-0 z-20 bg-[rgba(31,41,51,.45)] flex items-end" role="dialog" aria-modal="true" onClick={() => { setSettings(false); setConfirmReset(false); }}>
-          <div className="w-full max-w-[560px] mx-auto bg-white rounded-t-3xl p-5 flex flex-col gap-3" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-20 bg-[rgba(31,41,51,.45)] flex items-center justify-center p-4" role="dialog" aria-modal="true" onClick={() => { setSettings(false); setConfirmReset(false); }}>
+          <div className="w-full max-w-[560px] bg-white rounded-3xl p-5 flex flex-col gap-3 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <div className="text-[20px] font-semibold">Settings</div>
             <div className="text-[14px] text-slate2">Units: °C · Forecast: sample data</div>
             {!confirmReset ? (
