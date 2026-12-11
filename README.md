@@ -324,7 +324,7 @@ After editing `src/lib/safety/keywords.ts`, run `npm run sync:keywords`. After e
 | Screen | Accessibility | Best practices |
 |---|---|---|
 | Weather page | 100 | 100 |
-| First set-up | 98 | 100 |
+| First set-up | 100 | 100 |
 | Home (unlocked) | 95 | 100 |
 
 Open issues: low contrast on the subtitle of the orange Help now card, and the language and Exit buttons have accessible names that differ from their visible text.
