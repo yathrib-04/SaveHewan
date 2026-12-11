@@ -6,7 +6,7 @@ import { canOpenLevel, hasCertificate } from '../features/learn/progress.ts';
 import { handleUssd } from '../../supabase/functions/_shared/ussd.ts';
 import { parseAlert, parseLocation, parseSender } from '../../supabase/functions/_shared/alertInput.ts';
 import { alertMessage } from '../../supabase/functions/_shared/alertText.ts';
-import { getProvider, maskPhone, textbeeProvider, toInternational } from '../../supabase/functions/_shared/sms.ts';
+import { getProvider, maskPhone, smsGateProvider, textbeeProvider, toInternational } from '../../supabase/functions/_shared/sms.ts';
 
 const deps = { makeCode: () => 'ABC-DEF', makeAppt: () => '1234' };
 
@@ -320,13 +320,34 @@ describe('server SMS (decoy code and safety timer)', () => {
     expect(logs.join(' ')).not.toContain('0900000000');
   });
 
-  it('reports failure instead of pretending, when textbee refuses or is not set up', async () => {
+  it('sends through SMS Gateway for Android with basic auth and never logs the message', async () => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const fakeFetch = (async (url: string, init: RequestInit) => {
+      calls.push({ url, init });
+      return new Response(JSON.stringify({ id: 'x', state: 'Pending' }), { status: 202 });
+    }) as unknown as typeof fetch;
+    const logs: string[] = [];
+    const orig = console.info;
+    console.info = (m: string) => { logs.push(m); };
+    try {
+      expect((await smsGateProvider('user1', 'pass1', undefined, fakeFetch).send('0900000000', 'From Test: I need help.')).ok).toBe(true);
+    } finally { console.info = orig; }
+    expect(calls[0].url).toBe('https://api.sms-gate.app/3rdparty/v1/messages');
+    expect((calls[0].init.headers as Record<string, string>).Authorization).toBe('Basic ' + btoa('user1:pass1'));
+    expect(JSON.parse(calls[0].init.body as string)).toEqual({ textMessage: { text: 'From Test: I need help.' }, phoneNumbers: ['+251900000000'] });
+    expect(logs.join(' ')).not.toContain('I need help');
+    expect(logs.join(' ')).not.toContain('0900000000');
+  });
+
+  it('reports failure instead of pretending, when a gateway refuses or is not set up', async () => {
     const refuse = (async () => new Response('{}', { status: 401 })) as unknown as typeof fetch;
     const orig = console.info;
     console.info = () => {};
     try {
       expect((await textbeeProvider('bad', undefined, refuse).send('0900000000', 'x')).ok).toBe(false);
       expect((await getProvider('textbee', () => undefined).send('0900000000', 'x')).ok).toBe(false);
+      expect((await getProvider('smsgate', () => undefined).send('0900000000', 'x')).ok).toBe(false);
+      expect((await smsGateProvider('u', 'p', undefined, refuse).send('0900000000', 'x')).ok).toBe(false);
     } finally { console.info = orig; }
     expect(getProvider(undefined).name).toBe('mock');
   });

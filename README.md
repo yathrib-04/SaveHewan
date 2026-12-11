@@ -57,7 +57,7 @@ Three barriers keep women silent:
 | **Counsellor screen** | At `/centre`, a centre signs in, enters her code, and reads the story only after her yes. The centre's private key is created in its own browser and cannot be exported. |
 | **Anonymous insights** | At `/insights`, partner organisations see counts by month, sub-city and type of abuse. Any count under 10 shows as "fewer than 10", and a second count is hidden when a total would reveal it. The rule runs on the server. Counts come only from stories she chose to add and from USSD reports. Demo data is labelled SYNTHETIC. |
 
-The decoy alert and the safety timer are sent by the server, because she cannot press Send herself in those moments. With `SMS_PROVIDER=textbee` they arrive as real SMS, sent from an Android phone with an Ethiopian SIM that runs the [textbee](https://textbee.dev) gateway app (see [Real SMS for the decoy code and the safety timer](#real-sms-for-the-decoy-code-and-the-safety-timer)). Because these SMS come from that phone's number, not hers, they start with her name if she gave one ("From [name]: …"). Without a provider the server uses a mock that sends nothing.
+The decoy alert and the safety timer are sent by the server, because she cannot press Send herself in those moments. With `SMS_PROVIDER=smsgate` they arrive as real SMS, sent from an Android phone with an Ethiopian SIM that runs the [SMS Gateway for Android](https://sms-gate.app) app (see [Real SMS for the decoy code and the safety timer](#real-sms-for-the-decoy-code-and-the-safety-timer)). Because these SMS come from that phone's number, not hers, they start with her name if she gave one ("From [name]: …"). Without a provider the server uses a mock that sends nothing.
 
 <!-- TODO: uncomment when the screenshots exist (current UI, synthetic data only).
 <p>
@@ -126,7 +126,7 @@ flowchart TB
   end
 
   gem["Gemini API"]
-  sms["SMS gateway<br/>(textbee phone, or mock)"]
+  sms["SMS gateway<br/>(Android phone, or mock)"]
   centre["Centre browser at /centre<br/>private key never leaves it"]
   basic["Basic phone<br/>USSD aggregator"]
 
@@ -215,7 +215,7 @@ Versions are from `package.json` and the Edge Function imports.
 | Web Crypto API | built into the browser | AES-256-GCM, PBKDF2-SHA256, RSA-OAEP 2048 and SHA-256 with no extra crypto library to ship or trust. |
 | Dexie (IndexedDB) | 4.4 | Simple, reliable on-device storage for encrypted records; works offline. |
 | Supabase | supabase-js 2.120 | Postgres with row-level security, Realtime for the consent prompt, Edge Functions (Deno) for server-only secrets, pg_cron for the safety timer, and anonymous sign-in so she needs no account. |
-| Gemini through an Edge Function | `@google/genai` ^3.7, model set by `GEMINI_MODEL` (`gemini-3.8-flash` in `.env.example`) | Free-text replies in the three languages. The key never reaches the browser, and the model can be changed with one secret. |
+| Gemini through an Edge Function | `@google/genai` ^3.7, model set by `GEMINI_MODEL` (`gemini-3.5-flash` in `.env.example`) | Free-text replies in the three languages. The key never reaches the browser, and the model can be changed with one secret. |
 | Self-hosted fonts | Fontsource Inter and Noto Sans Ethiopic 5.3 | Ge'ez script support with no font CDN. |
 | Vitest, ESLint | Vitest 5.1, ESLint 10.16 | Unit tests and linting. |
 | Vercel (frontend hosting) | `vercel.json` | Static hosting with security headers: CSP, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`. |
@@ -252,11 +252,11 @@ With the Supabase values empty, everything runs inside one browser and nothing l
 | `VITE_SUPABASE_ANON_KEY` | `.env.local` | The project's publishable (anon) key. Public by design; row-level security protects every table. |
 | `VITE_DEMO_SPEED` | `.env.local` | `1` runs the safety timer at demo speed (1 minute = 1 second), on the phone. |
 | `GEMINI_API_KEY` | Edge Function secret | Key for Hewan's free-text replies. Never in a `VITE_` variable. |
-| `GEMINI_MODEL` | Edge Function secret | Required, no default. `.env.example` uses `gemini-3.8-flash`. |
-| `SMS_PROVIDER` | Edge Function secret | `textbee` sends real SMS through the gateway phone; `mock` (the default) logs a masked number and sends nothing. |
-| `TEXTBEE_API_KEY` | Edge Function secret | API key from the textbee dashboard. Needed when `SMS_PROVIDER=textbee`. |
-| `TEXTBEE_DEVICE_ID` | Edge Function secret | Optional: which registered phone sends. Without it, textbee uses the default device. |
-| `SMS_DAILY_LIMIT` | Edge Function secret | Optional, default 40: real SMS per 24 hours across all users, so a public demo cannot drain the SIM. textbee's free plan allows 50 a day and 300 a month. |
+| `GEMINI_MODEL` | Edge Function secret | Required, no default. We use `gemini-3.5-flash`: in our tests on 12 Dec 2026, `gemini-3.8-flash` took 40 to 75 seconds per reply on a free-tier key, longer than Hewan's 15-second limit, while `gemini-3.5-flash` answered in about 4 seconds. |
+| `SMS_PROVIDER` | Edge Function secret | `smsgate` or `textbee` send real SMS through the gateway phone; `mock` (the default) logs a masked number and sends nothing. |
+| `SMSGATE_USERNAME`, `SMSGATE_PASSWORD` | Edge Function secrets | Shown in the SMS Gateway for Android app under Cloud Server. Needed when `SMS_PROVIDER=smsgate`. `SMSGATE_DEVICE_ID` is optional. |
+| `TEXTBEE_API_KEY` | Edge Function secret | API key from the textbee dashboard, when `SMS_PROVIDER=textbee`. `TEXTBEE_DEVICE_ID` is optional. |
+| `SMS_DAILY_LIMIT` | Edge Function secret | Optional, default 40: real SMS per 24 hours across all users, so a public demo cannot drain the SIM. |
 | `USSD_SHARED_SECRET` | Edge Function secret | The USSD aggregator sends it in the `x-ussd-secret` header. Only those calls can trigger an SMS. |
 | `CHECKIN_SECRET` | Edge Function secret | 32 or more random characters. Encrypts what the server timer holds until it ends: trusted-people numbers, and her location and name if she gave them. |
 | `CRON_SECRET` | Edge Function secret and Vault (`cron_secret`) | Lets pg_cron call `checkin-tick`. |
@@ -275,7 +275,7 @@ supabase link --project-ref <project-ref>
 supabase db push                              # schema, RLS policies, database functions, pg_cron jobs
 psql "$DATABASE_URL" -f supabase/seed.sql     # synthetic directory, centres and insight counts
 
-supabase secrets set GEMINI_API_KEY=<your-key> GEMINI_MODEL=gemini-3.8-flash SMS_PROVIDER=mock \
+supabase secrets set GEMINI_API_KEY=<your-key> GEMINI_MODEL=gemini-3.5-flash SMS_PROVIDER=mock \
   CHECKIN_SECRET=<32+-random-chars> USSD_SHARED_SECRET=<secret> CRON_SECRET=<cron-secret>
 
 supabase functions deploy hewan send-alert checkin count-story insights
@@ -284,21 +284,19 @@ supabase functions deploy ussd checkin-tick --no-verify-jwt   # each checks its 
 
 ### Real SMS for the decoy code and the safety timer
 
-The server sends these alerts through an Android phone with an Ethiopian SIM and SMS credit, using the textbee gateway app. No sender name has to be registered, because the SMS go out as ordinary messages from that SIM.
+The server sends these alerts through an Android phone with an Ethiopian SIM and SMS credit, using the free, open-source [SMS Gateway for Android](https://sms-gate.app) app. No sender name has to be registered, because the SMS go out as ordinary messages from that SIM.
 
-1. On the Android phone, install the textbee app from [textbee.dev](https://textbee.dev), sign in, and allow it to send SMS. Keep the phone charged and online.
-2. In the textbee dashboard, check that the phone is listed, then create an API key.
-3. Set the secrets and redeploy the three functions that send SMS:
+1. On the Android phone, install SMS Gateway for Android from [sms-gate.app](https://sms-gate.app). Open it, turn on **Cloud server**, keep the default **Sign Up** tab and confirm (no email or phone number needed), then allow it to send SMS. Keep the phone charged and online.
+2. In the app, open the **Cloud Server** section and note the username and password it shows.
+3. Set the secrets (the provider name and both credentials):
 
 ```bash
-supabase secrets set SMS_PROVIDER=textbee TEXTBEE_API_KEY=<key-from-dashboard> SMS_DAILY_LIMIT=40
-supabase functions deploy send-alert
-supabase functions deploy ussd checkin-tick --no-verify-jwt
+supabase secrets set SMS_PROVIDER=smsgate SMSGATE_USERNAME=<username> SMSGATE_PASSWORD=<password> SMS_DAILY_LIMIT=40
 ```
 
 4. Test: add a phone you have with you as a trusted person, then type the decoy code, or start a 1-minute safety timer and do not check in.
 
-Never commit the API key or the gateway phone's number. To go back to the mock, run `supabase secrets set SMS_PROVIDER=mock`.
+The [textbee](https://textbee.dev) app works the same way: `SMS_PROVIDER=textbee TEXTBEE_API_KEY=<key>`. Never commit the credentials or the gateway phone's number. To go back to the mock, run `supabase secrets set SMS_PROVIDER=mock`.
 
 Then:
 
@@ -373,7 +371,7 @@ docs/           copy waiting for native-speaker review
 
 ## Honest limitations
 
-- **Server SMS runs on one Android phone.** With `SMS_PROVIDER=textbee`, the decoy alert and the safety timer send real SMS, but only while the gateway phone is on, charged and online, and within textbee's free plan (50 a day, 300 a month) and our daily limit. The SMS come from that phone's number, so they rely on her name to say who needs help. This suits a demo and a small pilot, not a national service. An Ethiopian SMS company (for example AfroMessage) is the next step; its API is not public, so it is not connected yet. Without a provider, the server uses a mock that sends nothing.
+- **Server SMS runs on one Android phone.** With `SMS_PROVIDER=smsgate` (or `textbee`), the decoy alert and the safety timer send real SMS, but only while the gateway phone is on, charged and online, and within our daily limit. The gateway's cloud service passes the message text and numbers on to the phone, so it can read them. The SMS come from that phone's number, so they rely on her name to say who needs help. This suits a demo and a small pilot, not a national service. An Ethiopian SMS company (for example AfroMessage) is the next step; its API is not public, so it is not connected yet. Without a provider, the server uses a mock that sends nothing.
 - **The silent alert is not silent on screen.** Her SMS app opens and she presses Send herself, and the message stays in her sent messages until she deletes it. Group SMS links (`sms:` with several numbers) behave differently across Android and iPhone apps; the one-button-per-person list is the fallback. TODO: record the results of the real-phone tests (Android and iPhone).
 - **USSD is not on a live short code.** It runs in the simulator and through the Edge Function. The "I am in danger" option shows 991 and 7711 but cannot alert trusted people, because basic-phone users cannot register them yet; its menu text must change before launch. A one-time code from "save my story" cannot be opened at a centre yet.
 - **"Talk to a person" call-back is simulated.** Calling 7711 is the real route today.

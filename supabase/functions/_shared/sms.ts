@@ -1,7 +1,8 @@
 // Pluggable SMS provider for alerts the server must send by itself (decoy code, safety timer, USSD).
-// "mock" logs a MASKED number and never the message body. "textbee" sends a real SMS through an Android
-// phone with an Ethiopian SIM running the textbee app (https://textbee.dev). An Ethiopian aggregator
-// (for example AfroMessage) can be added here with the same interface once its API is confirmed.
+// "mock" logs a MASKED number and never the message body. "smsgate" and "textbee" send a real SMS through
+// an Android phone with an Ethiopian SIM, running the SMS Gateway for Android app (https://sms-gate.app)
+// or the textbee app (https://textbee.dev). An Ethiopian aggregator (for example AfroMessage) can be added
+// here with the same interface once its API is confirmed.
 // Browser-safe: no Deno here. Edge Functions pass their settings in through `env`.
 export interface SmsProvider { name: string; send(to: string, body: string): Promise<{ ok: boolean }> }
 
@@ -66,6 +67,35 @@ export function textbeeProvider(apiKey: string, deviceId?: string, fetchFn: type
   };
 }
 
+const SMSGATE_URL = 'https://api.sms-gate.app/3rdparty/v1/messages';
+
+/**
+ * SMS Gateway for Android (public cloud server): our server sends with the username and password the app shows
+ * under Cloud Server, and the phone sends a normal SMS from its SIM. Accepted (202) is not yet delivered: the
+ * phone must be on and online. Logs only a masked number and the HTTP status, never the message.
+ */
+export function smsGateProvider(username: string, password: string, deviceId?: string, fetchFn: typeof fetch = fetch): SmsProvider {
+  const auth = 'Basic ' + btoa(`${username}:${password}`);
+  return {
+    name: 'smsgate',
+    async send(to: string, body: string) {
+      try {
+        const r = await fetchFn(SMSGATE_URL, {
+          method: 'POST',
+          headers: { Authorization: auth, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ textMessage: { text: body }, phoneNumbers: [toInternational(to)], ...(deviceId ? { deviceId } : {}) }),
+        });
+        await r.body?.cancel().catch(() => undefined);
+        console.info(`[sms:smsgate] to=${maskPhone(to)} status=${r.status} ok=${r.ok}`);
+        return { ok: r.ok };
+      } catch {
+        console.info(`[sms:smsgate] to=${maskPhone(to)} network error`);
+        return { ok: false };
+      }
+    },
+  };
+}
+
 /** A real provider was asked for but its secret is missing: fail loudly in the logs, never pretend to send. */
 function notConfigured(name: string): SmsProvider {
   return {
@@ -79,6 +109,11 @@ function notConfigured(name: string): SmsProvider {
 
 export function getProvider(name: string | undefined, env: (k: string) => string | undefined = () => undefined): SmsProvider {
   switch (name ?? 'mock') {
+    case 'smsgate': {
+      const user = env('SMSGATE_USERNAME');
+      const pass = env('SMSGATE_PASSWORD');
+      return user && pass ? smsGateProvider(user, pass, env('SMSGATE_DEVICE_ID') || undefined) : notConfigured('smsgate');
+    }
     case 'textbee': {
       const key = env('TEXTBEE_API_KEY');
       return key ? textbeeProvider(key, env('TEXTBEE_DEVICE_ID') || undefined) : notConfigured('textbee');
