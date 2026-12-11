@@ -109,7 +109,7 @@ export function Weather({ onUnlock, onReset }: { onUnlock: (u: Unlocked) => void
             </section>
 
             <section className={`${card} p-4`}>
-              <h2 className="m-0 mb-3 text-[13px] font-bold">Hourly Outlook</h2>
+              <h2 className="m-0 mb-3 text-[13px] font-bold">Hourly Forecast</h2>
               <div className="grid grid-cols-5 gap-2">
                 {hours(city).map((h) => (
                   <div key={h.t} className="rounded-xl bg-slate-50 py-2.5 flex flex-col items-center gap-1.5 text-[12px] text-slate-600">
@@ -150,7 +150,7 @@ export function Weather({ onUnlock, onReset }: { onUnlock: (u: Unlocked) => void
               <button type="button" onClick={() => setConfirmReset(true)} className="min-h-[52px] rounded-2xl border border-[#CBD5E1] bg-white text-slate text-[16px] font-semibold">Reset app</button>
             ) : (
               <>
-                <div className="text-[15px] leading-normal">This erases everything this app stored on this phone and starts fresh. <b>It cannot be recovered.</b></div>
+                <div className="text-[15px] leading-normal">This deletes all data this app has stored on this phone. <b>This can't be undone.</b></div>
                 <button type="button" onClick={async () => { await eraseEverything(); setSettings(false); onReset(); }} className="min-h-[56px] rounded-2xl border-0 bg-slate text-white text-[16px] font-bold">Erase everything</button>
               </>
             )}

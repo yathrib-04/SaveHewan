@@ -8,17 +8,17 @@ export const EXTRA = {
     'ሚስጥራዊ ኮድ ምረጪ። ከዚህ በኋላ መተግበሪያው የአየር ሁኔታ ገጽ ይመስላል። SaveHewanን ለመክፈት ኮድሽን በከተማ መፈለጊያው ውስጥ ጻፊ።',
     "Koodii iccitii filadhu. Kana booda appiin marsariitii haala qilleensaa fakkaata. SaveHewan banuuf, koodii kee barbaacha magaalaa keessatti barreessi.",
   ],
-  suCode: ['Secret code (4 to 8 numbers)', 'ሚስጥራዊ ኮድ (ከ4 እስከ 8 ቁጥሮች)', 'Koodii iccitii (lakkoofsa 4 hanga 8)'],
-  suRepeat: ['Type it again', 'እንደገና ጻፊው', 'Irra deebi\'ii barreessi'],
-  suPinWarn: ['Use a different code from your phone PIN.', 'ከስልክሽ መክፈቻ ኮድ (PIN) የተለየ ኮድ ተጠቀሚ።', 'Koodii PIN bilbila keetii irraa adda ta\'e fayyadami.'],
+  suCode: ["Secret code (4–8 digits)", 'ሚስጥራዊ ኮድ (ከ4 እስከ 8 ቁጥሮች)', 'Koodii iccitii (lakkoofsa 4 hanga 8)'],
+  suRepeat: ['Confirm', 'እንደገና ጻፊው', 'Irra deebi\'ii barreessi'],
+  suPinWarn: ["Don't use your phone's PIN.", 'ከስልክሽ መክፈቻ ኮድ (PIN) የተለየ ኮድ ተጠቀሚ።', 'Koodii PIN bilbila keetii irraa adda ta\'e fayyadami.'],
   suDecoy: ['Decoy code (optional)', 'የማታለያ ኮድ (አማራጭ)', 'Koodii gowwoomsaa (filannoo)'],
   suDecoyHelp: [
     'If someone forces you to open the app, type this code. It opens an empty page and quietly alerts your trusted people.',
     'አንድ ሰው መተግበሪያውን እንድትከፍቺ ቢያስገድድሽ ይህን ኮድ ጻፊ። ባዶ ገጽ ይከፍታል፤ የምታምኛቸውን ሰዎች በዝምታ ያሳውቃል።',
     'Namni tokko akka appii bantu yoo si dirqisiise, koodii kana barreessi. Fuula duwwaa bana, namoota amanamoo kees callisaan beeksisa.',
   ],
-  suMismatch: ['The two codes are not the same.', 'ሁለቱ ኮዶች አንድ አይደሉም።', 'Koodiiwwan lamaan tokko miti.'],
-  suBadLen: ['Use 4 to 8 numbers.', 'ከ4 እስከ 8 ቁጥሮች ተጠቀሚ።', 'Lakkoofsa 4 hanga 8 fayyadami.'],
+  suMismatch: ["Codes don't match.", 'ሁለቱ ኮዶች አንድ አይደሉም።', 'Koodiiwwan lamaan tokko miti.'],
+  suBadLen: ["Use 4–8 digits.", 'ከ4 እስከ 8 ቁጥሮች ተጠቀሚ።', 'Lakkoofsa 4 hanga 8 fayyadami.'],
   suSame: ['The decoy code must be different from your secret code.', 'የማታለያ ኮዱ ከሚስጥራዊ ኮድሽ የተለየ መሆን አለበት።', 'Koodiin gowwoomsaa koodii iccitii kee irraa adda ta\'uu qaba.'],
   suStart: ['Save and start', 'አስቀምጪና ጀምሪ', 'Kuusii jalqabi'],
   showCode: ['Show code', 'ኮዱን አሳዪ', 'Koodii agarsiisi'],
@@ -64,7 +64,7 @@ export const EXTRA = {
     'ይህ ስለደረሰብሽ አዝናለሁ። ያንቺ ጥፋት አይደለም። ከቻልሽ በተቻለ ፍጥነት ወደ አንድ ማዕከል (One-Stop Centre) ሂጂ፤ አንዳንድ ህክምናዎችና የማስረጃ አሰባሰብ ቶሎ ሲደረጉ የተሻለ ይሰራሉ። ቀጥሎ የሚሆነውን አንቺ ትወስኛለሽ። ህክምና ማግኘት ሪፖርት ማድረግ አለብሽ ማለት አይደለም። (የህክምና ባለሙያችን ይህን መልስ ያረጋግጣል።)',
     "Kun waan si qunnameef nan gadda. Dogoggora kee miti. Yoo dandeesse, battalumatti Giddugala Tajaajila Tokkoo (One-Stop Centre) dhaqi: yaaliiwwan tokko tokkoo fi walitti qabiinsi ragaa yeroo dhiyootti yoo ta'e caalaatti hojjetu. Itti aansee maal akka ta'u ati murteessita. Yaalii argachuun gabaasuu qabda jechuu miti. (Hogganaan fayyaa keenya deebii kana ni mirkaneessa.)",
   ],
-  suSaving: ['Locking…', 'እየተቆለፈ ነው…', 'Cufamaa jira…'],
+  suSaving: ["Saving…", 'እየተቆለፈ ነው…', 'Cufamaa jira…'],
   // REVIEW: native speaker
   audioSoon: ['Audio for this language is coming soon.', 'ለዚህ ቋንቋ ድምፅ በቅርቡ ይመጣል።', 'Sagaleen afaan kanaatiif dhiheenyatti ni dhufa.'],
   // REVIEW: native speaker
@@ -74,7 +74,7 @@ export const EXTRA = {
   netError: ['Could not connect. Try again, or call 991 or 7711.', 'መገናኘት አልተቻለም። እንደገና ሞክሪ፣ ወይም 991 ወይም 7711 ደውዪ።', 'Walqunnamuun hin danda\'amne. Irra deebi\'ii yaali, ykn 991 ykn 7711 bilbili.'],
   preciseLoc: ['Send my exact location with alerts', 'ከማንቂያዎች ጋር ትክክለኛ ቦታዬን ላክ', 'Akeekkachiisa wajjin bakka koo sirrii ergi'],
   preciseLocSub: ['Off: only your sub-city is sent.', 'ጠፍቷል፦ የሚላከው ክፍለ ከተማሽ ብቻ ነው።', 'Cufaa: kan ergamu kutaa magaalaa kee qofa.'],
-  waitingCentre: ['Waiting for the centre to type the code…', 'ማዕከሉ ኮዱን እስኪጽፍ በመጠበቅ ላይ…', 'Hanga giddugalli koodii barreessutti eegaa jira…'],
+  waitingCentre: ["Waiting for the centre to enter the code…", 'ማዕከሉ ኮዱን እስኪጽፍ በመጠበቅ ላይ…', 'Hanga giddugalli koodii barreessutti eegaa jira…'],
   play: ['Play', 'አጫውቺ', 'Taphachiisi'],
   centreSignIn: ['Sign in', 'ግቢ', 'Seeni'],
   centrePick: ['Choose your centre', 'ማዕከልሽን ምረጪ', 'Giddugala kee filadhu'],
@@ -128,7 +128,7 @@ export const EXTRA = {
   // REVIEW: native speaker + legal lead
   rightsFooter: ['Simple summary, not legal advice. Reviewed by: [legal lead name]', 'ቀላል ማጠቃለያ ነው፤ የሕግ ምክር አይደለም። የገመገመው፦ [የሕግ ባለሙያ ስም]', 'Cuunfaa salphaa dha, gorsa seeraa miti. Kan sakatta\'e: [maqaa ogeessa seeraa]'],
   // REVIEW: native speaker
-  findLegalAid: ['Find free legal aid near me', 'በአቅራቢያዬ ነፃ የሕግ ድጋፍ ፈልጊ', 'Deeggarsa seeraa bilisaa naannoo koo barbaadi'],
+  findLegalAid: ["Find free legal aid nearby", 'በአቅራቢያዬ ነፃ የሕግ ድጋፍ ፈልጊ', 'Deeggarsa seeraa bilisaa naannoo koo barbaadi'],
   // ---- Rebuild: long-term work and money support (Prompt 2) ----
   // REVIEW: native speaker
   work: ['Work and money support', 'የሥራና የገንዘብ ድጋፍ', 'Deeggarsa hojii fi maallaqaa'],
@@ -224,7 +224,7 @@ export const EXTRA = {
   // REVIEW: native speaker
   smsPreview: ['Your message', 'መልእክትሽ', 'Ergaa kee'],
   // REVIEW: native speaker
-  smsToAll: ['Open the SMS to all {n}', 'ኤስኤምኤሱን ለሁሉም ({n}) ክፈቺ', 'SMS hunda isaaniif ({n}) bani'],
+  smsToAll: ["Message all {n}", 'ኤስኤምኤሱን ለሁሉም ({n}) ክፈቺ', 'SMS hunda isaaniif ({n}) bani'],
   // REVIEW: native speaker
   smsEach: ['If it does not reach everyone, send to one person at a time:', 'ለሁሉም ካልደረሰ፣ ለእያንዳንዱ ሰው ለየብቻ ላኪ፦', 'Yoo hunda isaanii hin geenye, nama tokko tokkoof ergi:'],
   // REVIEW: native speaker
@@ -232,9 +232,9 @@ export const EXTRA = {
   // REVIEW: native speaker
   smsWarn: ['This SMS will stay in your sent messages. Delete it afterwards.', 'ይህ ኤስኤምኤስ በተላኩ መልእክቶችሽ ውስጥ ይቀራል። ከዚያ በኋላ አጥፊው።', "SMS kun ergaawwan erganne keessatti hafa. Booda haqi."],
   // REVIEW: native speaker
-  smsOpen: ['Open the SMS', 'ኤስኤምኤሱን ክፈቺ', 'SMS bani'],
+  smsOpen: ["Open SMS app", 'ኤስኤምኤሱን ክፈቺ', 'SMS bani'],
   // REVIEW: native speaker
-  needsNet: ['Needs internet. Connect and try again. Nothing is saved to send later.', 'ኢንተርኔት ያስፈልጋል። ተገናኚና እንደገና ሞክሪ። በኋላ ለመላክ ምንም አይቀመጥም።', "Interneetii barbaada. Walqunnamiitii irra deebi'ii yaali. Booda erguuf homtuu hin kuufamu."],
+  needsNet: ["No internet connection. Connect and try again. Nothing is saved to send later.", 'ኢንተርኔት ያስፈልጋል። ተገናኚና እንደገና ሞክሪ። በኋላ ለመላክ ምንም አይቀመጥም።', "Interneetii barbaada. Walqunnamiitii irra deebi'ii yaali. Booda erguuf homtuu hin kuufamu."],
   // ---- Custom safety timer ----
   // REVIEW: native speaker
   ciCustom: ['Custom time', 'የራስሽ ጊዜ', 'Yeroo mataa kee'],
@@ -244,4 +244,59 @@ export const EXTRA = {
   ciMinutes: ['Minutes', 'ደቂቃ', 'Daqiiqaa'],
   // REVIEW: native speaker
   ciRange: ['Choose from 1 minute to 4 hours.', 'ከ1 ደቂቃ እስከ 4 ሰዓት ምረጪ።', "Daqiiqaa 1 hanga sa'aatii 4 filadhu."],
+  // ---- English wording pass (Dec 2026): English only; am/om copied unchanged from am.ts/om.ts ----
+  // REVIEW: native speaker
+  helpNowSub: ["Silent alert, emergency calls, safe places", "ዝምተኛ ማንቂያ፣ ጥሪ፣ ቅርብ ቦታዎች", "Akeekkachiisa callisaa, bilbila, bakka dhihoo"],
+  // REVIEW: native speaker
+  findPlace: ["Find safe places nearby", "በአቅራቢያዬ አስተማማኝ ቦታ ፈልግ", "Bakka nagaa dhihoo koo barbaadi"],
+  // REVIEW: native speaker
+  typeHere: ["Message Hewan…", "ለሄዋን ጻፊ…", "Hewaniif barreessi…"],
+  // REVIEW: native speaker
+  s1: ["What happened? Select all that apply.", "ምን ተፈጠረ? የሚስማሙትን ሁሉ ምረጪ።", "Maaltu ta'e? Kan sitti mijatu hunda filadhu."],
+  // REVIEW: native speaker
+  lockStory: ["Save and lock", "ታሪኬን ቆልፊ", "Seenaa koo cufi"],
+  // REVIEW: native speaker
+  edit: ["Edit story", "ታሪኬን ቀይሪ", "Seenaa koo jijjiiri"],
+  // REVIEW: native speaker
+  stamp: ["Add", "አትሚ", "Chaappessi"],
+  // REVIEW: native speaker
+  summary: ["Create evidence summary", "የማስረጃ ማጠቃለያ አዘጋጂ", "Cuunfaa ragaa qopheessi"],
+  // REVIEW: native speaker
+  needStory: ["Save your story first, then you can share it.", "መጀመሪያ ታሪክሽን አስቀምጪ። ከዚያ ማጋራት ትችያለሽ።", "Dursa seenaa kee kuusi. Achiin booda qooduu dandeessa."],
+  // REVIEW: native speaker
+  codeSub: ["Valid once, for 24 hours. No one can read your story until you allow it on your phone.", "አንድ ጊዜ፣ ለ24 ሰዓት ይሰራል። በስልክሽ አዎ እስክትዪ ድረስ ማንም ታሪክሽን ማንበብ አይችልም።", "Al tokko, sa'aatii 24f hojjeta. Hanga bilbila kee irratti eeyyee jettutti namni seenaa kee dubbisuu hin danda'u."],
+  // REVIEW: native speaker
+  consentTitle: ["{c} wants to read your story", "{c} ታሪክሽን ማንበብ ይፈልጋል። ትፈቅጃለሽ?", "{c} seenaa kee dubbisuu barbaada. Ni heyyamtaa?"],
+  // REVIEW: native speaker
+  allow: ["Allow", "አዎ፣ ፍቀጂ", "Eeyyee, heyyami"],
+  // REVIEW: native speaker
+  deny: ["Don't allow", "አይ", "Lakki"],
+  // REVIEW: native speaker
+  accessLog: ["Access history", "ማን ከፈተው", "Eenyutu bane"],
+  // REVIEW: native speaker
+  stopShare: ["Stop sharing", "አሁኑኑ ማጋራት አቁሚ", "Amma qooduu dhaabi"],
+  // REVIEW: native speaker
+  denied: ["You declined. Nothing was shared.", "አይ ብለሻል። ምንም አልተጋራም።", "Lakki jette. Homtuu hin qoodamne."],
+  // REVIEW: native speaker
+  newCode: ["Create a new code", "አዲስ ኮድ ፍጠሪ", "Koodii haaraa uumi"],
+  // REVIEW: native speaker
+  enterCode: ["Enter share code", "ኮዷን አስገቢ", "Koodii ishee galchi"],
+  // REVIEW: native speaker
+  requestAccess: ["Request access", "ፈቃዷን ጠይቂ", "Hayyama ishee gaafadhu"],
+  // REVIEW: native speaker
+  codeHint: ["Enter the code shown on her phone. Nothing opens until she allows it.", "በስልኳ ላይ ያለውን ኮድ ጻፊ። ምንም ከመከፈቱ በፊት እሷ አዎ ማለት አለባት።", "Koodii bilbila ishee irratti mul'atu barreessi. Homtuu osoo hin banamin ishee eeyyee jechuu qabdi."],
+  // REVIEW: native speaker
+  badCode: ["This code is invalid or has expired.", "ይህ ኮድ አይሰራም።", "Koodiin kun hin hojjetu."],
+  // REVIEW: native speaker
+  centreReads: ["Shared story (read-only)", "ታሪኳ (ለንባብ ብቻ)", "Seenaa ishee (dubbisuuf qofa)"],
+  // REVIEW: native speaker
+  centreStopped: ["Access closed. She stopped sharing or declined.", "ማጋራቱን አቁማለች ወይም አልፈቀደችም። መዳረሻው ተዘግቷል።", "Qooduu dhaabde ykn hin heyyamne. Seensi cufameera."],
+  // REVIEW: native speaker
+  ciSafe: ["Timer stopped. No one was alerted.", "ጥሩ። ሰዓቱ ቆሟል፤ ማንም አልተነገረውም።", "Gaarii. Sa'aatiin dhaabbateera; namni hin beeksifamne."],
+  // REVIEW: native speaker
+  lgSub: ["5 levels. Learn the facts and earn your certificate.", "5 ደረጃዎች። እውነቱን ተማሪ፣ የምስክር ወረቀትሽን አሸንፊ።", "Sadarkaa 5. Dhugaa baradhuu waraqaa ragaa kee mo'adhu."],
+  // REVIEW: native speaker
+  seeCert: ["View certificate", "የምስክር ወረቀትሽን እዪ", "Waraqaa ragaa kee ilaali"],
+  // REVIEW: native speaker
+  digTitle: ["Keep learning", "የበለጠ ማወቅ ትፈልጊያለሽ? ጠለቅ ብለሽ ተማሪ፦", "Dabalataan beekuu barbaadda? Gadi fageessii baradhu:"],
 } as const satisfies Record<string, readonly [string, string, string]>;

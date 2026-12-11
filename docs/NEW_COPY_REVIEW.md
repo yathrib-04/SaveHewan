@@ -11,16 +11,16 @@ Source: `src/lib/i18n/extra.ts`. Triples are `[en, am, om]`. Fix the text there 
 |---|---|---|---|---|---|
 | `suWelcome` | Welcome to SaveHewan | እንኳን ወደ SaveHewan በደህና መጣሽ | Baga gara SaveHewan dhufte | ☐ | ☐ |
 | `suIntro` | Choose a secret code. After this, the app looks like a weather site. To open SaveHewan, type your code in the city search. | ሚስጥራዊ ኮድ ምረጪ። ከዚህ በኋላ መተግበሪያው የአየር ሁኔታ ገጽ ይመስላል። SaveHewanን ለመክፈት ኮድሽን በከተማ መፈለጊያው ውስጥ ጻፊ። | Koodii iccitii filadhu. Kana booda appiin marsariitii haala qilleensaa fakkaata. SaveHewan banuuf, koodii kee barbaacha magaalaa keessatti barreessi. | ☐ | ☐ |
-| `suCode` | Secret code (4 to 8 numbers) | ሚስጥራዊ ኮድ (ከ4 እስከ 8 ቁጥሮች) | Koodii iccitii (lakkoofsa 4 hanga 8) | ☐ | ☐ |
-| `suRepeat` | Type it again | እንደገና ጻፊው | Irra deebi'ii barreessi | ☐ | ☐ |
-| `suPinWarn` | Use a different code from your phone PIN. | ከስልክሽ መክፈቻ ኮድ (PIN) የተለየ ኮድ ተጠቀሚ። | Koodii PIN bilbila keetii irraa adda ta'e fayyadami. | ☐ | ☐ |
+| `suCode` | Secret code (4–8 digits) | ሚስጥራዊ ኮድ (ከ4 እስከ 8 ቁጥሮች) | Koodii iccitii (lakkoofsa 4 hanga 8) | ☐ | ☐ |
+| `suRepeat` | Confirm | እንደገና ጻፊው | Irra deebi'ii barreessi | ☐ | ☐ |
+| `suPinWarn` | Don't use your phone's PIN. | ከስልክሽ መክፈቻ ኮድ (PIN) የተለየ ኮድ ተጠቀሚ። | Koodii PIN bilbila keetii irraa adda ta'e fayyadami. | ☐ | ☐ |
 | `suDecoy` | Decoy code (optional) | የማታለያ ኮድ (አማራጭ) | Koodii gowwoomsaa (filannoo) | ☐ | ☐ |
 | `suDecoyHelp` | If someone forces you to open the app, type this code. It opens an empty page and quietly alerts your trusted people. | አንድ ሰው መተግበሪያውን እንድትከፍቺ ቢያስገድድሽ ይህን ኮድ ጻፊ። ባዶ ገጽ ይከፍታል፤ የምታምኛቸውን ሰዎች በዝምታ ያሳውቃል። | Namni tokko akka appii bantu yoo si dirqisiise, koodii kana barreessi. Fuula duwwaa bana, namoota amanamoo kees callisaan beeksisa. | ☐ | ☐ |
-| `suMismatch` | The two codes are not the same. | ሁለቱ ኮዶች አንድ አይደሉም። | Koodiiwwan lamaan tokko miti. | ☐ | ☐ |
-| `suBadLen` | Use 4 to 8 numbers. | ከ4 እስከ 8 ቁጥሮች ተጠቀሚ። | Lakkoofsa 4 hanga 8 fayyadami. | ☐ | ☐ |
+| `suMismatch` | Codes don't match. | ሁለቱ ኮዶች አንድ አይደሉም። | Koodiiwwan lamaan tokko miti. | ☐ | ☐ |
+| `suBadLen` | Use 4–8 digits. | ከ4 እስከ 8 ቁጥሮች ተጠቀሚ። | Lakkoofsa 4 hanga 8 fayyadami. | ☐ | ☐ |
 | `suSame` | The decoy code must be different from your secret code. | የማታለያ ኮዱ ከሚስጥራዊ ኮድሽ የተለየ መሆን አለበት። | Koodiin gowwoomsaa koodii iccitii kee irraa adda ta'uu qaba. | ☐ | ☐ |
 | `suStart` | Save and start | አስቀምጪና ጀምሪ | Kuusii jalqabi | ☐ | ☐ |
-| `suSaving` | Locking… | እየተቆለፈ ነው… | Cufamaa jira… | ☐ | ☐ |
+| `suSaving` | Saving… | እየተቆለፈ ነው… | Cufamaa jira… | ☐ | ☐ |
 | `showCode` | Show code | ኮዱን አሳዪ | Koodii agarsiisi | ☐ | ☐ |
 | `hideCode` | Hide code | ኮዱን ደብቂ | Koodii dhoksi | ☐ | ☐ |
 | `hewanNoteAi` | Hewan is an AI and can make mistakes. It never makes legal or medical decisions. Danger checks run on your phone first. This chat is deleted when you leave. | ሄዋን AI ናት፤ ልትሳሳት ትችላለች። የሕግ ወይም የሕክምና ውሳኔ አትሰጥም። የአደጋ ፍተሻ መጀመሪያ በስልክሽ ላይ ይካሄዳል። ስትወጪ ውይይቱ ይጠፋል። | Hewan AI dha, dogoggora hojjechuu dandeessi. Murtee seeraa ykn fayyaa hin kennitu. Sakatta'iinsi balaa dura bilbila kee irratti hojjeta. Yeroo baatu haasaan ni haqama. | ☐ | ☐ |
@@ -36,7 +36,7 @@ Source: `src/lib/i18n/extra.ts`. Triples are `[en, am, om]`. Fix the text there 
 | `netError` | Could not connect. Try again, or call 991 or 7711. | መገናኘት አልተቻለም። እንደገና ሞክሪ፣ ወይም 991 ወይም 7711 ደውዪ። | Walqunnamuun hin danda'amne. Irra deebi'ii yaali, ykn 991 ykn 7711 bilbili. | ☐ | ☐ |
 | `preciseLoc` | Send my exact location with alerts | ከማንቂያዎች ጋር ትክክለኛ ቦታዬን ላክ | Akeekkachiisa wajjin bakka koo sirrii ergi | ☐ | ☐ |
 | `preciseLocSub` | Off: only your sub-city is sent. | ጠፍቷል፦ የሚላከው ክፍለ ከተማሽ ብቻ ነው። | Cufaa: kan ergamu kutaa magaalaa kee qofa. | ☐ | ☐ |
-| `waitingCentre` | Waiting for the centre to type the code… | ማዕከሉ ኮዱን እስኪጽፍ በመጠበቅ ላይ… | Hanga giddugalli koodii barreessutti eegaa jira… | ☐ | ☐ |
+| `waitingCentre` | Waiting for the centre to enter the code… | ማዕከሉ ኮዱን እስኪጽፍ በመጠበቅ ላይ… | Hanga giddugalli koodii barreessutti eegaa jira… | ☐ | ☐ |
 | `play` | Play | አጫውቺ | Taphachiisi | ☐ | ☐ |
 | `centreSignIn` | Sign in | ግቢ | Seeni | ☐ | ☐ |
 | `centrePick` | Choose your centre | ማዕከልሽን ምረጪ | Giddugala kee filadhu | ☐ | ☐ |
@@ -109,9 +109,46 @@ The silent alert now opens her own SMS app with a ready message (no server). New
 | `smsLocNo` | Your location is not available. Allow location for this site, or send with your area only. | ቦታሽ አልተገኘም። ለዚህ ገጽ ቦታ መጠቀምን ፍቀጂ፣ ወይም በአካባቢሽ ብቻ ላኪ። | Bakki kee hin argamne. Marsariitii kanaaf bakka hayyami, ykn naannoo kee qofaan ergi. | ☐ | ☐ |
 | `smsLocRetry` | Try again | እንደገና ሞክሪ | Irra deebi'ii yaali | ☐ | ☐ |
 | `smsPreview` | Your message | መልእክትሽ | Ergaa kee | ☐ | ☐ |
-| `smsToAll` | Open the SMS to all {n} | ኤስኤምኤሱን ለሁሉም ({n}) ክፈቺ | SMS hunda isaaniif ({n}) bani | ☐ | ☐ |
+| `smsToAll` | Message all {n} | ኤስኤምኤሱን ለሁሉም ({n}) ክፈቺ | SMS hunda isaaniif ({n}) bani | ☐ | ☐ |
 | `smsEach` | If it does not reach everyone, send to one person at a time: | ለሁሉም ካልደረሰ፣ ለእያንዳንዱ ሰው ለየብቻ ላኪ፦ | Yoo hunda isaanii hin geenye, nama tokko tokkoof ergi: | ☐ | ☐ |
 | `smsOpened` | Opened | ተከፍቷል | Banameera | ☐ | ☐ |
+
+## English wording pass (December 2026)
+
+Shorter, standard app wording for buttons, labels and short messages. Only the English changed: the Amharic and Afaan Oromoo text is copied unchanged from the prototype, so a native speaker only needs to check that it still matches the new English. Overrides live in `src/lib/i18n/extra.ts`. Keys already in `extra.ts` (`suCode`, `suPinWarn`, `suMismatch`, `suBadLen`, `suSaving`, `waitingCentre`, `findLegalAid`, `smsToAll`, `smsOpen`, `needsNet`) were changed in place; the first seven are updated in their tables above, the last three are in this table.
+
+| Key | Before | After |
+|---|---|---|
+| `helpNowSub` | Silent alert, call, places near you | Silent alert, emergency calls, safe places |
+| `findPlace` | Find a safe place near me | Find safe places nearby |
+| `typeHere` | Write to Hewan… | Message Hewan… |
+| `s1` | What happened? Choose all that fit. | What happened? Select all that apply. |
+| `lockStory` | Lock my story | Save and lock |
+| `edit` | Change my story | Edit story |
+| `stamp` | Stamp | Add |
+| `summary` | Make evidence summary | Create evidence summary |
+| `needStory` | First save your story. Then you can share it. | Save your story first, then you can share it. |
+| `codeSub` | It works once, for 24 hours. Nobody can read your story until you say yes on your phone. | Valid once, for 24 hours. No one can read your story until you allow it on your phone. |
+| `consentTitle` | {c} wants to read your story. Allow? | {c} wants to read your story |
+| `allow` | Yes, allow | Allow |
+| `deny` | No | Don't allow |
+| `accessLog` | Who opened it | Access history |
+| `stopShare` | Stop sharing now | Stop sharing |
+| `denied` | You said no. Nothing was shared. | You declined. Nothing was shared. |
+| `newCode` | Make a new code | Create a new code |
+| `enterCode` | Enter her code | Enter share code |
+| `requestAccess` | Ask her permission | Request access |
+| `codeHint` | Type the code shown on her phone. She must say yes before anything opens. | Enter the code shown on her phone. Nothing opens until she allows it. |
+| `badCode` | This code does not work. | This code is invalid or has expired. |
+| `centreReads` | Her story (read only) | Shared story (read-only) |
+| `centreStopped` | She stopped sharing or said no. Access is closed. | Access closed. She stopped sharing or declined. |
+| `ciSafe` | Good. The timer stopped and nobody was alerted. | Timer stopped. No one was alerted. |
+| `lgSub` | 5 levels. Learn the truth and win your certificate. | 5 levels. Learn the facts and earn your certificate. |
+| `seeCert` | See your certificate | View certificate |
+| `digTitle` | Want to know more? Dig deeper: | Keep learning |
+| `findLegalAid` | Find free legal aid near me | Find free legal aid nearby |
+| `smsOpen` | Open the SMS | Open SMS app |
+| `needsNet` | Needs internet. Connect and try again. Nothing is saved to send later. | No internet connection. Connect and try again. Nothing is saved to send later. |
 
 ## Prompt 4 (custom safety timer)
 
