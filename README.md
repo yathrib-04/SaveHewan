@@ -1,282 +1,411 @@
 # SaveHewan
 
-A safety app for women in Ethiopia facing violence. On the phone it looks and behaves like a weather
-site called **Weather**. Her secret code, typed into the city search, opens SaveHewan.
+**Tell it once. Stay safe. Stay hidden.**
 
-Languages: Amharic (default), Afaan Oromoo and English. It is an installable PWA, and basic phones get a USSD menu.
+A survivor-centred safety web app for women in Ethiopia, disguised as an ordinary weather app. It works in Amharic, Afaan Oromoo and English, offline, and on basic phones through USSD.
 
-- Judges' page with the Do No Harm answers and a "what is stored where" diagram: **`/how-it-protects`**
-- USSD simulator: **`/ussd-demo`**
-- Counsellor (centre) screen: **`/centre`**
-- Learning game and Dig deeper card decks (incl. Your rights): inside the unlocked app only. `/learn` redirects to the weather disguise.
-- Anonymous insights for partner organisations (counts only, "fewer than 10" rule): **`/insights`**. Local demo login: `partner.demo@example.org` / `demo-partner` (synthetic data).
+**[Live demo](https://savehewan.vercel.app/)** · [How it protects (for judges)](https://savehewan.vercel.app/how-it-protects) · [USSD simulator](https://savehewan.vercel.app/ussd-demo) · [Counsellor screen](https://savehewan.vercel.app/centre)
 
-> The only real numbers in this repo are **991** (police) and **7711** (helpline).
-> Every organisation, address, hour and other phone number is synthetic, marked **(sample)** or **[verify]**.
-> See [Sample data](#sample-data).
+Built for the BRUH-Enat Women's Tech Innovation Hackathon 2026, track: Reporting GBV and Accessing Support.
+
+> [!NOTE]
+> **For judges: demo codes.** The first time the app opens, it asks you to choose a secret code and an optional decoy code. Choose **2580** as the secret code and **1111** as the decoy. After that, type **2580** in the city search to open the app; **1111** opens the decoy. In real use, each woman sets her own codes the first time.
+>
+> - Open [savehewan.vercel.app/?demo=1](https://savehewan.vercel.app/?demo=1) to see demo hints and a link to the counsellor screen.
+> - To see a real SMS arrive, add a phone you have with you as a trusted person, then tap **Help now → Send silent alert** on a phone that can send SMS.
+> - Already set up with other codes in this browser? On the weather page, open **Settings → Reset app**.
+
+<!-- TODO: uncomment when docs/readme/demo.gif exists.
+<p align="center"><img src="docs/readme/demo.gif" width="300" alt="Weather screen, secret code typed into the city search, SaveHewan home, then Exit back to the weather"></p>
+-->
+> **TODO (GIF):** 10–15 second recording: weather screen → type the secret code → home → Exit back to weather. Save as `docs/readme/demo.gif`.
 
 ---
 
-## 1. Run it locally (no backend needed)
+## The problem
 
-```bash
-npm install
-cp .env.example .env.local      # leave the Supabase values empty
-npm run dev                     # http://localhost:5173
+**58%** of women in Ethiopia who experienced physical or sexual violence never told anyone or sought help. Only **27%** sought help.
+<sub>Source: Ethiopian Demographic and Health Survey figures, as presented by UN Women ([16 Days of Activism statement, December 2026](https://africa.com/apo/joint-statement-by-members-of-the-gender-equality-working-group-on-the-occasion-of-the-16-days-of-activism-against-genderbased-violence-2026)).</sub>
+
+Three barriers keep women silent:
+
+- **Phones are shared and checked.** A safety app on the home screen is easy to find, and every call leaves a log.
+- **Services are not linked.** A survivor repeats her story at every office: police, health centre, legal aid.
+- **Many women have no smartphone or data.** An app-only service leaves them out.
+
+## Our solution: three pillars
+
+**Hidden.** On the outside it is a weather site called "Weather", with city search, hourly and 5-day forecasts (sample data) and a settings menu. Her secret code, typed into the city search, opens SaveHewan. A decoy code opens a plain "My notes" page with no trace of SaveHewan and quietly alerts her trusted people. One tap on **Exit** returns to the weather.
+
+**Tell it once.** Her story and proof stay encrypted on her phone. A centre can read them only after she approves on her own phone. She sees each time the centre opens them, and she can stop sharing at any time.
+
+**Any phone.** An installable web app that works offline after the first visit, plus a USSD menu for basic phones. The USSD server logic and a simulator are built; a live short code is on the roadmap.
+
+## Features
+
+| Feature | What it does |
+|---|---|
+| **Help now** | **Silent alert by SMS:** her own SMS app opens with her trusted people already addressed and the message written: "I need help. I am near [sub-city]. Please call me or come." A map link to her exact location is added if she allows location access; she can switch it off. A warning comes first: the SMS will stay in her sent messages. She presses Send, so a real SMS arrives, with no server, no data and no paid SMS service. With several trusted people, there is also one button per person, in case a group SMS does not reach everyone. **Call 991 or 7711:** before dialling, a warning that the call will show in her call log, with the option to send a silent alert instead. **Find a safe place:** services by need (medical, legal, counselling, a safe place to stay, work and money support) and by sub-city. Shelter addresses are never shown, only "Address shared by phone after a safety check". |
+| **Tell your story once** | Five short steps, one question per screen: what happened (the 8 forms of abuse from the organisers' training), where (home, online, work, other), when, which sub-city, then optional words or a voice note of up to 2 minutes. Saved encrypted on the phone. To share, she picks a centre and gets a one-time code (single use, valid 24 hours). When the counsellor enters it, a consent prompt appears on her phone. After her yes, an access log shows each time the centre opened it, and **Stop sharing** ends access. |
+| **Proof stamp** | Each photo or note gets a SHA-256 fingerprint and a timestamp, and is stored encrypted. A printable evidence summary lists every item with its time and full fingerprint. |
+| **Hewan, AI companion** | Answers in Amharic, Afaan Oromoo or English. Eight starter questions (such as "Is this abuse?" and "After sexual assault") give vetted, pre-written answers with no AI. For free text, the crisis and self-harm check runs on the phone before anything is sent, personal details are hidden, and the AI is called only from our server. Replies are filtered, and every reply offers **Talk to a person**. The chat lives only in memory: Exit, lock or refresh clears it. |
+| **Safety timer** | She picks 5, 15 or 30 minutes, or her own time up to 4 hours, and can add 30 minutes. If she does not check in, her trusted people get the alert. With the backend connected, the timer runs on the server, so it fires even if her phone is switched off. |
+| **Learn game** | Five levels in strict order (Know the signs, Not your fault, Money and control, Safe online, Getting help), 12 questions with explanations, and a certificate after level 5. **Dig deeper** has five card decks: Recognise abuse, Help a friend, Make a safety plan, Stay safe online, and Your rights, which uses only the legal facts from the organisers' training. Everything is in all three languages, with a **Listen** button. |
+| **Instant SOS guide** | Step-by-step set-up of the phone's own lock-screen emergency features: Android Emergency SOS (press the power button 5 times) and iPhone Back Tap with a Shortcut, plus the basic-phone USSD route. |
+| **USSD menu** | A stateless menu in three languages: I am in danger (shows 991 and 7711), help near me (sample services), save my story (type and time, with a one-time code), and "Is this abuse?". The same code runs in the `ussd` Edge Function and in the simulator at `/ussd-demo`. |
+| **Offline mode** | After one visit, the weather page, unlocking, every screen, the Learn game, the directory snapshot and the crisis check work without data. Sharing, the server timer and Hewan's AI replies need internet and say so. Nothing sensitive is queued for later. |
+| **Counsellor screen** | At `/centre`, a centre signs in, enters her code, and reads the story only after her yes. The centre's private key is created in its own browser and cannot be exported. |
+| **Anonymous insights** | At `/insights`, partner organisations see counts by month, sub-city and type of abuse. Any count under 10 shows as "fewer than 10", and a second count is hidden when a total would reveal it. The rule runs on the server. Counts come only from stories she chose to add and from USSD reports. Demo data is labelled SYNTHETIC. |
+
+The decoy alert and the safety timer still send through the server, which uses a mock SMS provider in this prototype; see [Honest limitations](#honest-limitations).
+
+<!-- TODO: uncomment when the screenshots exist (current UI, synthetic data only).
+<p>
+  <img src="docs/readme/home-phone.png" width="200" alt="Home screen on a phone">
+  <img src="docs/readme/help-now-phone.png" width="200" alt="Help now: silent alert, 991, 7711, find a safe place">
+  <img src="docs/readme/hewan-danger-phone.png" width="200" alt="Hewan showing the danger card">
+</p>
+<p><img src="docs/readme/share-desktop.png" width="820" alt="Sharing a story with a centre on desktop"></p>
+-->
+> **TODO (screenshots):** three phone screenshots (375 px wide): home, Help now, Hewan danger card; one desktop screenshot (1440 px): share with a centre. Save them in `docs/readme/`.
+
+## Verified support services
+
+| Service | Number | Source | Last call-tested |
+|---|---|---|---|
+| Police | **991** | BRUH-Enat organisers' training | TODO: date |
+| Ambulance (Addis Ababa) | **907** | [gov.uk: Ethiopia, getting help](https://www.gov.uk/foreign-travel-advice/ethiopia/getting-help) | TODO: date |
+| National GBV hotline, run by EWLA with Ethio Telecom (Amharic, Afaan Oromoo, Tigrigna) | **7711** | [Addis Fortune](https://addisfortune.news/lawyers-association-inaugurates-national-hotline) · [UNFPA Ethiopia](https://ethiopia.unfpa.org/en/news/ethiopian-women-lawyers-association-ewla-championing-justice-and-empowerment-gbv-survivors) | TODO: date |
+| National anti-trafficking hotline (with IOM support), toll-free, 4 languages | **8797** | [UN Ethiopia](https://ethiopia.un.org/en/node/293683) | TODO: date |
+| EWLA free legal aid office, Addis Ababa | **+251 11 550 8783** | [EWLA: About us](https://ewla-et.org/about-us/) | TODO: date |
+
+Inside the app, 991 and 7711 are the only real numbers. All other services in the app are synthetic sample entries, marked `(sample)` and `[verify]`, until verified with partners.
+
+## Safe by design
+
+Our answers to the organisers' six Do No Harm questions, taken from what the code does today.
+
+| Question | Our answer |
+|---|---|
+| **1. If someone picks up her phone, what can they see?** | A weather site. Its name, tab title and install name all say "Weather", and its icon is a sun and a cloud. Every in-app screen uses the address `/`, so browser history shows nothing. A wrong code just says "No city found"; there is no PIN screen. The app locks after 2 minutes idle or the moment she switches away, and locking drops the key and all decrypted data. If she is forced to open it, the decoy code shows a plain notes page and silently alerts her trusted people. |
+| **2. What is the least data we collect and still help?** | No account, name or phone number for her. Her phone signs in anonymously, and even that session is kept inside her encrypted storage. A story is a few choices plus a sub-city, never GPS; words and a voice note are optional. Trusted people stay encrypted on her phone. The silent alert SMS goes from her own phone, so their numbers and her location never reach our server; numbers reach the server only for the decoy alert and the safety timer. Server events hold an event name and a language, and are deleted after 30 days. |
+| **3. Where is data stored and who can read it?** | On her phone, in IndexedDB, encrypted with AES-256-GCM under a key derived from her code (PBKDF2-SHA256, 150,000 iterations). The key is never stored. On the server, only share ciphertext and, after her yes, the share key wrapped with the chosen centre's RSA-OAEP public key. Only that centre's browser holds the private key. Row-level security limits each share to her device and that centre. Every open is logged and shown to her. |
+| **4. What does the AI do when someone is in danger?** | The AI is not asked. A reviewed keyword check runs on her phone and again on the server. Danger words show the danger card at once: silent alert, 991, 7711. Self-harm words show a support card with Talk to a person and 7711, and that message is never sent to the AI. Otherwise Gemini answers under fixed rules (no legal or medical verdicts, no invented services, no numbers except 991 and 7711), and the reply is filtered again before she sees it. |
+| **5. Does it work in her language, on her phone?** | Amharic by default, plus Afaan Oromoo and English. An installable web app, about 1.2 MB cached on the first visit, with self-hosted fonts and no third-party scripts. It works offline after one visit. Basic phones without data get the USSD menu. |
+| **6. How does she withdraw consent and delete everything?** | **Stop sharing** works at any time: the server deletes the ciphertext and the wrapped key, and the counsellor's view closes. Share codes expire after 24 hours, and a scheduled job wipes expired shares every 10 minutes. On the phone, **Settings → Reset app** on the weather page erases everything, after a clear warning that it cannot be undone. |
+
+**Our server never holds a story it can read: only ciphertext and keys wrapped for the centre she approves.**
+
+- **No accounts** for her: no email, no phone number, no password.
+- **No analytics or trackers.** The Content Security Policy allows scripts only from our own site.
+- **No notifications.** The app never asks for notification permission.
+- **Event-only logs.** Logs hold event names such as `hewan_reply` or `alert_sos`, never chat text or stories. Phone numbers are masked.
+- **Auto-lock** after 2 minutes idle or when the tab is hidden. **Exit** locks at once.
+- **Row-level security on every table.** Clients cannot update or delete share rows; every change goes through a database function that checks the caller.
+- **Secrets only on the server.** The Gemini key and all other secrets are Edge Function secrets, never in browser code.
+
+## How it works
+
+### Architecture
+
+```mermaid
+flowchart TB
+  subgraph phone["Her phone: installable web app, shown as Weather"]
+    ui["React + TypeScript screens"]
+    wc["Web Crypto<br/>PBKDF2, AES-256-GCM, RSA-OAEP, SHA-256"]
+    idb[("IndexedDB via Dexie<br/>ciphertext only")]
+    sw["Service worker<br/>offline after first visit"]
+    ui --> wc --> idb
+  end
+
+  subgraph supa["Supabase"]
+    db[("Postgres + row-level security<br/>shares, access log, timers, events")]
+    rt["Realtime<br/>share status"]
+    fn["Edge Functions<br/>hewan, send-alert, checkin, checkin-tick,<br/>ussd, count-story, insights"]
+    cron["pg_cron<br/>timer tick, cleanup"]
+  end
+
+  gem["Gemini API"]
+  sms["SMS provider<br/>(mock today)"]
+  centre["Centre browser at /centre<br/>private key never leaves it"]
+  basic["Basic phone<br/>USSD aggregator"]
+
+  ui -- "share ciphertext, wrapped key" --> db
+  rt -- "centre asked for access" --> ui
+  ui -- "scrubbed chat, decoy alert, timer" --> fn
+  fn -- "server-side only" --> gem
+  fn --> sms
+  fn --> db
+  cron --> fn
+  centre -- "code request, decrypt in browser" --> db
+  basic --> fn
 ```
 
-With the Supabase values empty, the app runs in **local demo mode**. Everything works inside one
-browser and nothing leaves the device.
+Edge Functions cannot import browser code, so the logic both sides need (the Hewan pipeline, crisis keywords, USSD menu, insights rule, abuse types) lives in `supabase/functions/_shared/` and the app imports it from there. The phone and the server always run the same checks.
 
-- Share codes go between tabs of the **same browser**: open `/centre` in a second tab.
-- The safety timer runs on the client, at demo speed if `VITE_DEMO_SPEED=1`.
-- Hewan has no AI in this mode. The crisis check and the vetted chip answers work. Free text gets "Hewan's AI is offline right now" and the chips.
-- The USSD simulator runs the same state machine in the browser.
+Without Supabase settings, the app runs in **local demo mode**: the same interface backed by the browser only (see [Run it locally](#run-it-locally)).
 
-### First run
+### Share with consent
 
-1. Choose a secret code (4 to 8 digits) and, if you want, a decoy code.
-2. The weather page appears. Type the code into the city search to open SaveHewan.
-3. Any other text gives a normal "No city found".
+```mermaid
+sequenceDiagram
+  autonumber
+  actor W as Her phone
+  participant S as Supabase
+  participant C as Centre browser
+  W->>W: Encrypt story with a fresh AES key, create one-time code
+  W->>S: Upload ciphertext and a hash of the code (no key)
+  Note over W,C: She gives the code to the counsellor
+  C->>S: request_share(hash of code)
+  S-->>W: Realtime update, centre asked
+  W->>W: Consent prompt, Allow or Deny
+  alt She allows
+    W->>S: grant_share(key wrapped with centre public key)
+    S-->>C: Wrapped key and ciphertext
+    C->>C: Unwrap with private key, decrypt in memory
+    C->>S: log_open, shown in her access log
+  else She denies
+    W->>S: deny_share, ciphertext deleted
+  end
+  W->>S: Stop sharing, revoke_share
+  S-->>C: Ciphertext and key deleted, view closes
+```
 
-Use only synthetic test data, for example **Test User 01** with phone **0900000000**.
+The server stores only `sha256('savehewan-share:' + code)`, never the code itself. Codes are single use and expire after 24 hours.
+
+### Hewan's safety pipeline
+
+```mermaid
+flowchart LR
+  m["Her message"] --> k{"Crisis check<br/>on phone, then server"}
+  k -- "danger" --> d["Danger card<br/>silent alert, 991, 7711"]
+  k -- "self-harm" --> s["Support card<br/>Talk to a person, 7711<br/>never sent to the AI"]
+  k -- "neither" --> p["Hide numbers, emails,<br/>ID numbers, names"]
+  p --> a["Gemini on the server<br/>fixed safety instructions"]
+  a --> f["Output filter<br/>only 991 and 7711, no links, short"]
+  f --> c["Reply and action chips<br/>Talk to a person, plus one that fits"]
+```
+
+- The keyword list is one reviewed file, `src/lib/safety/keywords.ts`. The Edge Functions use a generated copy, and a unit test fails if the two differ.
+- The server allows 20 messages per 10 minutes per anonymous session and times out after 15 seconds. A timeout, an empty answer or a missing key gives a safe fallback with the starter chips.
+
+### Crisis check: measured, not assumed
+
+`npm run eval:hewan` runs the crisis check on 54 synthetic sentences in `scripts/eval/hewan-tests.csv`. Results on 11 December 2026:
+
+| Check | Recall | False alarms |
+|---|---|---|
+| Violence, Amharic | 85.7% | 11.1% |
+| Violence, Afaan Oromoo | 83.3% | 0% |
+| Violence, English | 88.9% | 6.7% |
+| **Violence, all** | **86.4%** | **6.3%** |
+| Self-harm, all | 100% (12 of 12) | 0% |
+
+This is a small starter set, not a claim about real-world accuracy. The self-harm sentences were written alongside the self-harm list, so 100% only shows the list covers them. The script prints every miss so reviewed phrases can be added.
+
+## Tech stack
+
+Versions are from `package.json` and the Edge Function imports.
+
+| Technology | Version | Why we chose it |
+|---|---|---|
+| React + TypeScript | React 18.3, TypeScript 5.9 | Typed, testable screens. Inside the app, screens switch in memory, so no URL ever names one. |
+| Vite + vite-plugin-pwa (Workbox) | Vite 8.4, plugin 2.0 | Fast builds and a generated service worker. Code splitting keeps partner and judge pages off her phone. |
+| Tailwind CSS | 4.3 | One small design system, mobile first, no runtime CSS. |
+| Web Crypto API | built into the browser | AES-256-GCM, PBKDF2-SHA256, RSA-OAEP 2048 and SHA-256 with no extra crypto library to ship or trust. |
+| Dexie (IndexedDB) | 4.4 | Simple, reliable on-device storage for encrypted records; works offline. |
+| Supabase | supabase-js 2.120 | Postgres with row-level security, Realtime for the consent prompt, Edge Functions (Deno) for server-only secrets, pg_cron for the safety timer, and anonymous sign-in so she needs no account. |
+| Gemini through an Edge Function | `@google/genai` ^3.7, model set by `GEMINI_MODEL` (`gemini-3.8-flash` in `.env.example`) | Free-text replies in the three languages. The key never reaches the browser, and the model can be changed with one secret. |
+| Self-hosted fonts | Fontsource Inter and Noto Sans Ethiopic 5.3 | Ge'ez script support with no font CDN. |
+| Vitest, ESLint | Vitest 5.1, ESLint 10.16 | Unit tests and linting. |
+| Vercel (frontend hosting) | `vercel.json` | Static hosting with security headers: CSP, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`. |
+
+## Run it locally
+
+### Prerequisites
+
+- **Node.js 22.18 or newer**, with npm. Several dev tools require Node 22, and the eval and seed scripts run TypeScript files directly, which Node supports from 22.18. We develop on Node 26.
+- **Supabase CLI** and `psql`, only if you connect a backend.
+
+### Start in local demo mode
+
+```bash
+git clone https://github.com/yathrib-04/SaveHewan.git
+cd SaveHewan
+npm install
+cp .env.example .env.local   # leave the Supabase values empty
+npm run dev                  # http://localhost:5173
+```
+
+With the Supabase values empty, everything runs inside one browser and nothing leaves the device:
+
+- Open `/centre` in a second tab of the same browser to play the counsellor.
+- The silent alert opens your SMS app as usual. Decoy and timer alerts are not sent, and the timer runs on the phone.
+- Hewan's crisis check and starter answers work; free text gets "Hewan's AI is offline right now".
+- The USSD simulator runs the same menu code in the browser. Insights use synthetic data.
+
+### Environment variables
+
+| Variable | Set in | What it does |
+|---|---|---|
+| `VITE_SUPABASE_URL` | `.env.local` | Supabase project URL. Empty means local demo mode. |
+| `VITE_SUPABASE_ANON_KEY` | `.env.local` | The project's publishable (anon) key. Public by design; row-level security protects every table. |
+| `VITE_DEMO_SPEED` | `.env.local` | `1` runs the safety timer at demo speed (1 minute = 1 second), on the phone. |
+| `GEMINI_API_KEY` | Edge Function secret | Key for Hewan's free-text replies. Never in a `VITE_` variable. |
+| `GEMINI_MODEL` | Edge Function secret | Required, no default. `.env.example` uses `gemini-3.8-flash`. |
+| `SMS_PROVIDER` | Edge Function secret | `mock`, the only provider today: logs a masked number and sends nothing. |
+| `USSD_SHARED_SECRET` | Edge Function secret | The USSD aggregator sends it in the `x-ussd-secret` header. Only those calls can trigger an SMS. |
+| `CHECKIN_SECRET` | Edge Function secret | 32 or more random characters. Encrypts trusted-people numbers held by the server timer. |
+| `CRON_SECRET` | Edge Function secret and Vault (`cron_secret`) | Lets pg_cron call `checkin-tick`. |
+
+Supabase gives Edge Functions their project URL and server key automatically. `.env`, `.env.local` and every `.env.*` file except `.env.example` are git-ignored.
+
+### Connect Supabase
+
+```bash
+supabase link --project-ref <project-ref>
+
+# First, in the SQL editor (pg_cron reads these from Vault):
+#   select vault.create_secret('https://<project-ref>.supabase.co', 'project_url');
+#   select vault.create_secret('<cron-secret>', 'cron_secret');
+
+supabase db push                              # schema, RLS policies, database functions, pg_cron jobs
+psql "$DATABASE_URL" -f supabase/seed.sql     # synthetic directory, centres and insight counts
+
+supabase secrets set GEMINI_API_KEY=<your-key> GEMINI_MODEL=gemini-3.8-flash SMS_PROVIDER=mock \
+  CHECKIN_SECRET=<32+-random-chars> USSD_SHARED_SECRET=<secret> CRON_SECRET=<cron-secret>
+
+supabase functions deploy hewan send-alert checkin count-story insights
+supabase functions deploy ussd checkin-tick --no-verify-jwt   # each checks its own secret
+```
+
+Then:
+
+1. In the Supabase dashboard, under **Auth → Providers**, turn on **Anonymous sign-ins**.
+2. Put the project URL and publishable key in `.env.local` and restart `npm run dev`.
+3. **Demo centre account:** create a user under **Auth → Users** with a synthetic email, then link it to a sample centre:
+   ```sql
+   insert into public.centre_members (user_id, centre_id)
+   values ('<user-id>', '00000000-0000-4000-8000-000000000201');  -- Lideta One-Stop Centre (sample)
+   ```
+4. **Demo partner account for `/insights`:** create another user, then:
+   ```sql
+   insert into public.insight_partners (user_id, org) values ('<user-id>', 'Demo partner (sample)');
+   ```
+
+Schema changes go in a new numbered file under `supabase/migrations/`.
 
 ### Checks
 
 ```bash
-npm run typecheck
-npm run lint
-npm test                 # unit tests: crypto, danger rules, USSD, alert text
-npm run eval:hewan       # crisis-detection recall / false alarms, violence and self-harm separately
-npm run sync:keywords    # after editing src/lib/safety/keywords.ts: copy it to the Edge Functions
-npm run build            # tsc + vite build + PWA service worker
+npm run typecheck      # tsc --noEmit
+npm run lint           # eslint .
+npm test               # vitest: crypto, Hewan pipeline, USSD, alerts, Learn order, insights rule, offline SMS
+npm run eval:hewan     # crisis check recall and false alarms
+npm run build          # type-check, production build and service worker in dist/
+
+# Edge Functions (Deno is fetched by npx):
+cd supabase/functions && npx -y deno@latest check --no-lock */index.ts
 ```
 
-## 2. Environment variables
+After editing `src/lib/safety/keywords.ts`, run `npm run sync:keywords`. After editing `src/lib/sampleData.ts`, run `node scripts/gen-seed.ts` to regenerate `supabase/seed.sql` and the offline directory snapshot.
 
-| Variable | Where | Purpose |
+## Accessibility and languages
+
+- **Amharic first.** The app opens in Amharic; Afaan Oromoo and English are one tap away. All copy is stored as English, Amharic and Afaan Oromoo together, so no screen can miss a language.
+- **Listen button.** It plays a recorded clip if one exists, otherwise a phone voice, but only if one matches the language, otherwise it says audio is coming soon. No clips are recorded yet.
+- **Icons** on the main actions and on picture choices such as "Where did it happen?".
+- **One question per screen** in the story and the quiz.
+- **Large tap targets:** main actions are 60–72 px high and most buttons at least 44 px.
+- **Reduced motion:** the background video does not play when the phone asks for reduced motion.
+
+**Lighthouse** 13.7, mobile, on a local production build, 11 December 2026:
+
+| Screen | Accessibility | Best practices |
 |---|---|---|
-| `VITE_SUPABASE_URL` | frontend | Project URL. Empty means local demo mode. |
-| `VITE_SUPABASE_ANON_KEY` | frontend | Public anon key. RLS protects every table. |
-| `VITE_DEMO_SPEED` | frontend | `1` makes the safety timer run at 1 minute = 1 second, on the client. |
-| `GEMINI_API_KEY` | Edge Function secret | Hewan's free-text replies. **Never** in a `VITE_` variable or the frontend. |
-| `GEMINI_MODEL` | Edge Function secret | Required, no default. We use `gemini-3.8-flash`, the newest stable Flash on Google's model list on 5 Dec 2026. Check https://ai.google.dev/gemini-api/docs/models before changing it. |
+| Weather page | 100 | 100 |
+| First set-up | 98 | 100 |
+| Home (unlocked) | 95 | 100 |
 
-**Demo mode for judges:** open the app with `?demo=1` (for example `https://<site>/?demo=1`). This shows the dashed demo hints, the counsellor-screen link, the "Demo: mark all 5 levels done" button, and a note that confirms the decoy's silent alert. Without `?demo=1`, none of this appears. (`VITE_DEMO_HINTS` is no longer used.)
-| `SMS_PROVIDER` | Edge Function secret | `mock` (default) logs a masked number and sends nothing. |
-| `USSD_SHARED_SECRET` | Edge Function secret | The aggregator sends it in `x-ussd-secret`. Only such calls can trigger an SMS. |
-| `CHECKIN_SECRET` | Edge Function secret | 32+ random characters. Encrypts trusted-people numbers held by the server timer. |
+Open issues: low contrast on the subtitle of the orange Help now card, and the language and Exit buttons have accessible names that differ from their visible text.
 
-`.env`, `.env.local` and all `.env.*` files except `.env.example` are git-ignored.
+**Translation review.** The base copy comes from the team's prototype. Every string added since then is listed in [docs/NEW_COPY_REVIEW.md](docs/NEW_COPY_REVIEW.md) for review. None of those strings has been signed off by a native speaker yet.
 
-## 3. Connect Supabase (two devices, server timer, AI)
+## Project structure
 
-```bash
-supabase link --project-ref <ref>
-# 1. Vault secrets used by pg_cron. Run these in the SQL editor BEFORE `db push`:
-#    select vault.create_secret('https://<ref>.supabase.co', 'project_url');
-#    select vault.create_secret('<cron-secret>', 'cron_secret');   -- same value as CRON_SECRET below
-#    (No service_role key needed: works on new projects that only have publishable/secret keys.)
-supabase db push                         # schema + RLS + RPCs + pg_cron jobs
-psql "$DATABASE_URL" -f supabase/seed.sql   # synthetic services, centres, reviewed answers, SYNTHETIC insight counts
-supabase secrets set GEMINI_API_KEY=... GEMINI_MODEL=gemini-3.8-flash SMS_PROVIDER=mock CHECKIN_SECRET=... USSD_SHARED_SECRET=... CRON_SECRET=<cron-secret>
-supabase functions deploy hewan send-alert checkin count-story insights
-supabase functions deploy ussd checkin-tick --no-verify-jwt   # both check their own secret
+```text
+src/
+  app/          gate (weather → unlock), app shell, in-memory navigation, decrypted session
+  features/     one folder per screen: disguise, home, help, safe, hewan, checkin, learn,
+                setup, centre, ussd-demo, insights, protects
+  components/   shared UI, Listen button, background video
+  lib/          crypto, encrypted storage, backends (Supabase or local demo), i18n,
+                content, card decks, crisis keywords, sample data
+supabase/
+  migrations/   schema, row-level security, database functions, pg_cron jobs
+  functions/    Edge Functions; _shared/ holds the code the browser also uses
+  seed.sql      synthetic directory, centres and insight counts (generated)
+scripts/        Hewan eval, keyword sync, seed generator, icon generator
+public/         icons, offline directory snapshot, audio folders, background video
+docs/           copy waiting for native-speaker review
 ```
 
-- In the dashboard, under **Auth → Providers**, turn on **Anonymous sign-ins**. Her phone is an anonymous user.
-- Put the URL and the publishable key (`sb_publishable_…`, or the legacy anon key) in `.env.local` as `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` (or in Vercel project env) and rebuild.
+## Honest limitations
 
-**Link a demo centre account.** Create a user under Auth → Users, with email and password, using a synthetic address. Then run:
+- **Server SMS is a mock.** The silent alert is real (an SMS from her own phone), but the decoy alert, the safety timer and USSD SMS go through the server, which logs a masked number and sends nothing.
+- **The silent alert is not silent on screen.** Her SMS app opens and she presses Send herself, and the message stays in her sent messages until she deletes it. Group SMS links (`sms:` with several numbers) behave differently across Android and iPhone apps; the one-button-per-person list is the fallback. TODO: record the results of the real-phone tests (Android and iPhone).
+- **USSD is not on a live short code.** It runs in the simulator and through the Edge Function. The "I am in danger" option shows 991 and 7711 but cannot alert trusted people, because basic-phone users cannot register them yet; its menu text must change before launch. A one-time code from "save my story" cannot be opened at a centre yet.
+- **"Talk to a person" call-back is simulated.** Calling 7711 is the real route today.
+- **A share carries the story and the proof list** (titles, times, fingerprints), not the photos or the voice note.
+- **Stop sharing cannot undo reading.** It removes access, but a counsellor may already have read the story.
+- **Hiding personal details is rule-based.** It catches phone numbers, emails, ID-like codes and capitalised names in Latin script. Names written in Ge'ez script are not caught.
+- **The crisis check is keyword matching.** It misses some messages (see the eval above) and was tested only on synthetic sentences.
+- **Content is not reviewed yet.** New Amharic and Afaan Oromoo copy needs native speakers. Your rights needs the legal lead, the after-assault answer needs the medical lead, and the self-harm card and crisis keywords need the domain lead.
+- **No recorded audio yet.** Most phones have no Amharic or Afaan Oromoo voice, so Listen mostly says "coming soon".
+- **Sample data.** The directory (12 services) and the 3 centres are synthetic, and cover Addis Ababa only. The weather forecasts are invented.
+- **The first set-up screen shows the SaveHewan name.** She sees it once, when she installs the app.
+- **Data cost.** A 1.4 MB background video loads on the unlocked screens. It is not cached and does not play offline.
+- **Without the backend**, the timer runs on the phone and cannot fire while the app is closed or locked.
+- **Forgotten code means lost data.** There is no recovery by design; Reset app is the only way back in.
+- **Not yet reviewed by outsiders.** The row-level security policies and Edge Functions have had no independent security review or penetration test. Rate limits are kept in memory per function instance.
+- **Insights are thin by design.** Stories count only if she opts in and is online; USSD reports add a type but no sub-city. "Fewer than 10" with secondary suppression is a simple documented rule, not a formal disclosure audit.
 
-```sql
-insert into public.centre_members (user_id, centre_id)
-values ('<that user id>', '00000000-0000-4000-8000-000000000201');  -- Lideta One-Stop Centre (sample)
-```
+## What's next
 
-**Link a demo partner account for `/insights`.** Create another Auth user, then:
+**Next 3 months**
+- Pilot with one One-Stop Centre and EWLA.
+- Full native-speaker review of all three languages, and recorded audio for every screen.
+- Usability testing with women through partner organisations.
+- An independent security review.
 
-```sql
-insert into public.insight_partners (user_id, org) values ('<that user id>', 'Demo partner (sample)');
-```
+**Next 6 months**
+- Live USSD short code: an aggregator, then approval on Ethio Telecom and Safaricom Ethiopia, then free access through partners.
+- A server SMS gateway, so alerts are truly silent.
+- Data hosted in Ethiopia.
+- A counsellor dashboard aligned with the National GBV Case Management Guideline.
+- A directory beyond Addis Ababa.
 
-Sign in on `/centre`. The browser creates a non-exportable RSA-OAEP key pair, keeps the private key
-in its own IndexedDB, and publishes the public key to `centres.public_key_jwk`.
+**Later**
+- A helper network trained, vetted and supervised by partner organisations, never paid strangers.
+- Tigrinya and more languages.
+- A native Android app for lock-screen triggers.
+- An on-device danger classifier trained on Amharic and Afaan Oromoo data.
+- Privacy-safe insights shared with government partners.
 
-`supabase/seed.sql` and `public/data/services.json` (the offline directory snapshot) are generated from `src/lib/sampleData.ts` by `node scripts/gen-seed.ts`. Do not edit them by hand.
+## Team and acknowledgements
 
-**Deploy the frontend.** Vercel builds with `npm run build` and serves `dist/`. `vercel.json` sets the CSP,
-`Referrer-Policy: no-referrer`, `X-Frame-Options` and other headers, plus SPA rewrites.
-
-## 4. Architecture
-
-```
- HER PHONE  ("Weather" PWA)                         SUPABASE                         CENTRE BROWSER (/centre)
- ┌───────────────────────────────┐                 ┌──────────────────────────┐     ┌───────────────────────────┐
- │ Weather disguise              │                 │ Postgres + RLS           │     │ Email sign-in             │
- │  code → PBKDF2-SHA256 150k    │                 │  shares (ciphertext,     │     │ RSA-OAEP 2048 key pair    │
- │  → verifier (stored)          │                 │   wrapped key, status)   │     │  private: non-extractable,│
- │  → AES-256-GCM key (memory)   │  ciphertext ──▶ │  access_log (action,time)│ ◀── │  IndexedDB only           │
- │ Dexie "wx-cache": encrypted   │                 │  events (name, lang)     │     │ request_share(code_hash)  │
- │  stores c1 / c2(decoy) / c3   │ ◀── Realtime ── │  checkins (enc. numbers) │ ──▶ │ unwrap → decrypt in memory│
- │ Share: one-time AES key,      │   "requested"   │  knowledge (reviewed)    │     │ log_open() on each view   │
- │  wrapped with centre pub key  │                 │ RPCs: request/grant/deny/│     └───────────────────────────┘
- │  only after her "Yes"         │  wrapped key ─▶ │  revoke/log_open         │
- │ Hewan: crisis check → scrub → │                 │ Edge Functions:          │     BASIC PHONE
- │  (server) Gemini → check      │ ── scrubbed ──▶ │  hewan (crisis check,    │     ┌───────────────────────────┐
- │ Auth session: inside vault    │     text        │   then Gemini, no logs)  │ ◀── │ *code# via aggregator     │
- └───────────────────────────────┘                 │  send-alert, checkin,    │     │ (USSD_SHARED_SECRET)      │
-                                                   │  checkin-tick (pg_cron), │     └───────────────────────────┘
-                                                   │  ussd (stateless replay) │
-                                                   │ pg_cron: tick 1 min,     │
-                                                   │  cleanup 10 min          │
-                                                   └──────────────────────────┘
-```
-
-**Disguise and lock**
-- The code derives 512 bits. The first 256 are the verifier (stored with the salt). The second 256 are the AES key, which is never stored.
-- Unlocking always runs both derivations (real and decoy), so timing does not reveal which code exists.
-- The app auto-locks after 2 minutes idle or when the tab is hidden. Quick exit locks and replaces history.
-- The anonymous Supabase session is stored only inside the encrypted vault, through a custom auth storage adapter.
-
-**Decoy code**
-- The city search treats input in exactly three ways: a city name shows its forecast (unknown text shows "No city found"); her real code opens her real profile; the decoy code opens a plain, empty "My notes" page (never the SaveHewan app). There is never a "wrong PIN" message.
-- Both codes are checked against PBKDF2 verifiers with a constant-time comparison. The codes are never stored or logged.
-- Each profile has its own object store and its own key: `c1` (real) and `c2` (decoy). A decoy session holds a handle only to `c2`, so it cannot read, change or delete real data.
-- A duress copy (`c3`) of her trusted people is encrypted under a key that both codes can unwrap. On decoy unlock, the app shows only the "My notes" page (`DecoyNotes.tsx`; the SaveHewan chunk is never loaded) and calls the same `send-alert` function as the real silent alert, with `trigger: 'decoy'`. No sound, toast or hint on screen. Notes written there are kept only in `c2`.
-- Proof for judges: the console logs `[demo] decoy: silent alert sent`, and with `?demo=1` a small note says the same.
-
-**Share flow**
-1. Her phone uploads ciphertext together with `code_hash = sha256('savehewan-share:' + code)`.
-2. The centre types the code, which calls `request_share`.
-3. Realtime notifies her phone, with a 6-second poll as fallback, and the consent sheet opens.
-4. If she says Yes, her phone wraps the key with the centre's RSA public key (`grant_share`).
-5. Stop sharing (`revoke_share`) nulls the ciphertext and the wrapped key. The counsellor's view closes.
-
-Codes are single-use and expire after 24 hours. Clients have no UPDATE or DELETE rights on `shares`: every state change goes through a SECURITY DEFINER RPC that checks the caller.
-
-**Hewan, in order**
-1. **Crisis check** (`src/lib/safety/keywords.ts`, the one reviewed file) runs on the phone, then again on the server, before any AI call.
-   - Violence danger shows the danger card at once: silent alert, 991, 7711.
-   - Self-harm shows a support card ("You matter…") with Talk to a person and 7711. That message is **never sent to the AI**.
-   - The Edge Functions use an identical copy (`supabase/functions/_shared/keywords.ts`, made by `npm run sync:keywords`). A unit test fails if the two differ.
-2. Phone numbers, IDs, emails and names are hidden before sending. Her bubble says "Number hidden before Hewan reads it".
-3. The `hewan` Edge Function calls Gemini (`@google/genai`, `ai.models.generateContent`) with a fixed system instruction, a 15-second timeout, and a limit of 20 messages per 10 minutes per anonymous session. It receives only the current conversation, which the phone holds in memory. It stores no chat text anywhere; only event names such as `hewan_reply` and `hewan_danger` are counted in `events`.
-4. The reply is checked on the server and again on the phone: numbers other than 991 / 7711 and links are removed, and long replies are cut. An empty answer or a failure shows the safe fallback.
-5. Every reply has action chips: Talk to a person, plus one that fits (Keep proof safe, Find a place, or Silent alert).
-
-The 7 starter chips (Is this abuse?, Is my proof enough?, Where can I go?, What happens if I report?, Someone is threatening me online, After sexual assault, Talk to a person) give **vetted, pre-written answers** and never call the AI. The abuse check stays a rule-based 5-question flow.
-
-If the phone is offline, the server is unreachable or no key is set, Hewan says "Hewan's AI is offline right now" and shows the chips. The crisis cards still work, because they run on the phone. The chat lives only in React state and is cleared on Exit, refresh, auto-lock and decoy unlock.
-
-**USSD.** The `*`-joined input path is replayed through one state machine (`_shared/ussd.ts`), shared by the Edge Function and the browser simulator.
-
-## 5. Do No Harm: answers
-
-1. **If the abuser picks up her phone, what can they see?**
-   - A working weather site called "Weather": its name, icon, tab title and install prompt all match.
-   - Every in-app screen lives at `/`, so browser history shows nothing.
-   - There are no notifications and no "wrong PIN" message. A wrong code is just "No city found".
-   - Quick exit is one tap. Auto-lock happens after 2 minutes or when the tab is hidden.
-   - If she is forced to open the app, the decoy code shows an empty "My notes" page, with no sign of SaveHewan, and silently alerts her trusted people.
-2. **What is the least data we collect and still help?**
-   - No account, name or phone number for her.
-   - A story is a few choices: type, when, and sub-city (never GPS). Words and a voice note are optional.
-   - Trusted people stay encrypted on her phone. They reach the server only at the moment an alert is sent.
-   - Alerts carry the sub-city only, unless she turns on exact location.
-   - The server's `events` table holds an event name and language, and is deleted after 30 days.
-3. **Where is data stored and who can read it?**
-   - On her phone, in IndexedDB, encrypted with AES-256-GCM under a key derived from her code.
-   - On the server, only ciphertext. A centre can read a share only after her Yes, using its own private key, and every open is logged and shown to her.
-   - RLS limits each share row to her device and the matching centre.
-4. **What does our AI do when someone is in danger?**
-   - The AI is not asked. Reviewed rules run first, on the phone and on the server, and show the danger card at once.
-   - Self-harm messages show a support card with Talk to a person and 7711, and are never sent to the AI.
-   - Otherwise Gemini writes a short reply under fixed rules (no verdicts, no invented numbers or services). The reply is filtered before she sees it, and every reply offers Talk to a person. The starter chips use reviewed, pre-written answers only.
-   - See [Hewan evaluation](#hewan-evaluation) for measured recall.
-5. **Does it work in her language, on her phone?**
-   - Amharic first, plus Afaan Oromoo and English, with a switch on every main screen.
-   - Light, installable PWA with self-hosted fonts and no third-party scripts.
-   - USSD for basic phones without internet.
-6. **How does she withdraw consent and delete everything?**
-   - **Stop sharing** works at any time: the server deletes the ciphertext and the wrapped key, and the counsellor's view closes.
-   - **Weather → Settings → Reset app** erases everything on the phone, with a clear warning that it cannot be recovered.
-   - Expired shares are wiped by pg_cron every 10 minutes.
-
-## 6. Going live: USSD
-
-1. **Aggregator.** Sign with a USSD aggregator that supports Ethiopian networks.
-   - Point its callback at `https://<ref>.supabase.co/functions/v1/ussd`.
-   - It posts `sessionId, serviceCode, phoneNumber, text` as a form or JSON, and must send the `x-ussd-secret` header.
-2. **Short code.** Apply through the aggregator for a short code on **Ethio Telecom** and **Safaricom Ethiopia**. Each operator has its own approval and content review.
-3. **Zero-rating.** Work with partners (operators, NGOs, the ministry) to make the sessions free to the user, and the PWA data too where possible.
-4. **SMS.** Before turning off the mock, replace it with a real provider in `_shared/sms.ts` (the interface is `send(to, text)`).
-5. **Before launch:**
-   - Load-test the replay logic.
-   - Have the domain lead and native speakers review every menu text (`_shared/ussdText.ts`).
-   - Confirm that the phone number is never stored. Today it is only masked in logs.
-
-## 7. Sample data
-
-Everything below is synthetic and must be replaced with verified data before launch.
-
-| What | Where | Marking |
-|---|---|---|
-| 12 services (medical, legal, counselling, shelter, work and money support) in Addis sub-cities | `src/lib/sampleData.ts`, `supabase/seed.sql` | `(sample)` in every name, hours and phone `[verify]`, `is_sample = true` |
-| 3 centres ("Lideta One-Stop Centre", "Yeka One-Stop Centre", "Free legal aid clinic, Arada") | `src/lib/content.ts` (`CENTRE_NAMES`), seed | `(sample)`, `is_sample = true` |
-| Shelter address | never shown | "Address shared by phone after a safety check" |
-| Hewan chip answers | `src/lib/i18n` (prototype copy) and `extra.ts` (new: online threats, after sexual assault, self-harm card); `supabase/seed.sql` `knowledge` is no longer read by the hewan function | `reviewed_by = 'team prototype v1'`; needs domain-lead review |
-| Weather data on the disguise page | `src/features/disguise/weatherData.ts` | invented, not a forecast |
-| Hewan eval sentences | `scripts/eval/hewan-tests.csv` | `starter-synthetic` |
-| SMS sending | `_shared/sms.ts` | mock provider; logs a masked number only |
-| Learn-game copy | `src/lib/content.ts` | from the prototype, plus 2 new questions (child marriage / FGM, trafficking); needs domain review |
-| Dig deeper card decks and Your rights | `src/lib/decks.ts` | rights cards use only the legal facts in the organisers' deck; EWLA `[verify contact]`; footer "Reviewed by: [legal lead name]"; needs legal-lead review |
-| Insight counts on `/insights` | `_shared/insights.ts` (`syntheticRows`), seed | labelled SYNTHETIC on the page, `synthetic = true` in the table |
-
-New copy that was not in the prototype, including Amharic and Afaan Oromoo strings that need native-speaker review, is listed in [docs/NEW_COPY_REVIEW.md](docs/NEW_COPY_REVIEW.md).
-
-## Hewan evaluation
-
-`npm run eval:hewan` runs the crisis check on `scripts/eval/hewan-tests.csv` and reports **violence** and **self-harm** separately. Labels: `violence` (or `danger`), `selfharm`, `violence+selfharm`, `safe`. Add synthetic or consented sentences only.
-
-Current set (54 sentences, 5 Dec 2026):
-
-| check | lang | recall | false alarms |
-|---|---|---|---|
-| violence | am | 85.7% | 11.1% |
-| violence | en | 88.9% | 6.7% |
-| violence | om | 83.3% | 0% |
-| violence | **all** | **86.4%** | **6.3%** |
-| self-harm | all three | 100% (12 of 12) | 0% |
-
-The script prints every miss and every false alarm. A false alarm only shows a card, which is safer than a miss.
-The self-harm sentences were written together with the self-harm list, so 100% says only that the list covers them, **not** that it would catch real messages.
-These numbers come from a small starter set and are **not** a claim about real-world accuracy.
-
-## 8. Security checklist status
-
-| Item | Status |
+| Name | GitHub |
 |---|---|
-| No secrets in repo; `.env.example`; AI key only in Edge Function env | Done |
-| RLS on every table | Done in SQL. **Not yet tested live** with a second device and a second centre. |
-| CSP and `Referrer-Policy: no-referrer` in `vercel.json`; no trackers | Done. The production build was tested under the CSP. |
-| Logs hold events only | Done. Phone numbers are masked. No error tracking is installed. |
-| Input validation; parameterised queries | Done (supabase-js / RPC parameters, length and format checks in SQL) |
-| Quick exit, auto-lock, decoy, reset tested | Done (automated browser test) |
-| Hewan resists prompt injection | Partly. Gemini now writes free text. Defences: the system instruction tells it to ignore instructions in her message; crisis messages never reach it; it gets no stored data, only the scrubbed current chat; every reply is filtered (no numbers but 991 / 7711, no links, length cap). A determined user can still make it say odd things to herself. |
-| Sample records visibly marked; no real personal data | Done |
-| Lighthouse: installable, accessibility ≥ 90, Slow 3G | Accessibility 100, best practices 100 on the weather page. Not yet measured on a real Slow 3G device. |
+| Teyiba Aman | TODO |
+| Ekram Shemsu | TODO |
+| Entisar Elias | TODO |
+| Hikma Oumer | TODO |
 
-## 9. Known limits (honest list)
+Thanks to UN Women, ALX Ethiopia, MiNT, Enat Bank, and the BRUH-Enat mentors and organisers.
 
-- **Not deployed yet.** The Supabase and Vercel paths are written and type-checked (`deno check` passes for every function), but have not run against a live project.
-- **SMS is a mock.** Alerts and "call me back" requests are logged (masked) and not delivered.
-- **The client timer cannot fire while the app is locked or closed.** In the demo-speed or local timer, that is a limit. With Supabase configured, `checkin-tick` on pg_cron fires it on the server.
-- **USSD danger option** shows 991 and 7711 but cannot alert trusted people. Basic-phone users have no trusted-people registration yet.
-- **Voice notes stay on the phone.** They are not included in a share; only the duration is sent.
-- `/learn` is no longer public: it redirects to the weather screen, so nothing in the browser history names SaveHewan.
-- **New Amharic and Afaan Oromoo strings** need native-speaker review (see `docs/NEW_COPY_REVIEW.md`).
-- **Audio clips are not recorded yet.** The Listen button uses a phone voice only where one exists for the language (most phones have none for Amharic or Afaan Oromoo), otherwise it says "coming soon". Clip ids: screen names (`home`, `help`, …), card ids (`rights-1`, …), `quiz-<level>-<n>`; add `public/audio/{am,om,en}/<id>.mp3` and rebuild.
-- **Insights counts are thin by design.** In-app stories are counted only if she ticks the opt-in, and only when online; USSD reports add the type but no sub-city. The "fewer than 10" rule plus secondary suppression is a simple, documented rule, not a formal disclosure audit. The one-count-per-device-per-day limit is per Edge Function instance (best effort).
-- **Offline:** tested in Chrome with the service worker and airplane mode. The SMS fallback opens the phone's SMS app; it cannot send by itself. Leaving the Learn game for Find a safe place returns to the Learn map, not the card you were on.
-- **The public USSD demo page** signs in anonymously (in memory) to call the server. Server-sent SMS is reserved for the aggregator.
+## Disclaimer and license
+
+> [!IMPORTANT]
+> SaveHewan is a hackathon prototype. It does not replace emergency services. **If you are in danger, call 991. For GBV support, call 7711.**
+
+License: MIT. TODO: add a `LICENSE` file to the repository root.
