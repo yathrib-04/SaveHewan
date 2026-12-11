@@ -93,6 +93,26 @@ Every new string is marked `// REVIEW: native speaker` in the code. Where:
 
 Legal lead: the Amharic and Afaan Oromoo proclamation numbers are written in the Gregorian form from the deck (1156/2019, 1064/2017). Change them to the form people know if that is clearer.
 
+## Silent alert by SMS (December 2026)
+
+The silent alert now opens her own SMS app with a ready message (no server). New or changed strings in `src/lib/i18n/extra.ts`, marked `// REVIEW: native speaker`. The am/om message uses the plural "you", because it may go to several people.
+
+| Key | English | Amharic | Afaan Oromoo | AM ok | OM ok |
+|---|---|---|---|---|---|
+| `smsAlertMsg` | I need help. I am near {area}. Please call me or come. | እርዳታ እፈልጋለሁ። {area} አካባቢ ነኝ። እባካችሁ ደውሉልኝ ወይም ኑ። | Gargaarsa nan barbaada. Naannoo {area} nan jira. Maaloo naaf bilbilaa ykn kottaa. | ☐ | ☐ |
+| `silentAlertSub` (overrides prototype) | A ready SMS to your trusted people with your area and location. No call, no sound. | ለምታምኛቸው ሰዎች አካባቢሽንና ቦታሽን የያዘ የተዘጋጀ ኤስኤምኤስ። ጥሪ የለም፣ ድምፅ የለም። | SMS qophaa'e kan naannoo fi bakka kee qabu, namoota amanamoo keetiif. Bilbila hin qabu, sagalee hin qabu. | ☐ | ☐ |
+| `smsTitle` (changed) | Send an SMS to your trusted people | ለምታምኛቸው ሰዎች ኤስኤምኤስ ላኪ | Namoota amanamoo keetiif SMS ergi | ☐ | ☐ |
+| `smsSub` (changed) | Your SMS app opens with the message ready. Press Send there. It uses the normal phone network, not data. | የኤስኤምኤስ መተግበሪያሽ መልእክቱ ተዘጋጅቶ ይከፈታል። እዚያ «ላክ»ን ተጫኚ። የሚጠቀመው መደበኛውን የስልክ መስመር ነው እንጂ ዳታ አይደለም። | Appiin SMS kee ergaa qophaa'een bana. Achitti 'Ergi' tuqi. Kun sarara bilbilaa idilee fayyadama, daataa miti. | ☐ | ☐ |
+| `smsLoc` | Add my exact location | ትክክለኛ ቦታዬን ጨምሪ | Bakka koo sirrii dabali | ☐ | ☐ |
+| `smsLocWait` | Finding your location… | ቦታሽ እየተፈለገ ነው… | Bakki kee barbaadamaa jira… | ☐ | ☐ |
+| `smsLocOk` | Your exact location is added as a map link. It goes only into this SMS. | ትክክለኛ ቦታሽ እንደ ካርታ ሊንክ ተጨምሯል። የሚገባው በዚህ ኤስኤምኤስ ውስጥ ብቻ ነው። | Bakki kee sirriin akka liinkii kaartaatti dabalameera. Kan galu SMS kana qofa keessa. | ☐ | ☐ |
+| `smsLocNo` | Your location is not available. Allow location for this site, or send with your area only. | ቦታሽ አልተገኘም። ለዚህ ገጽ ቦታ መጠቀምን ፍቀጂ፣ ወይም በአካባቢሽ ብቻ ላኪ። | Bakki kee hin argamne. Marsariitii kanaaf bakka hayyami, ykn naannoo kee qofaan ergi. | ☐ | ☐ |
+| `smsLocRetry` | Try again | እንደገና ሞክሪ | Irra deebi'ii yaali | ☐ | ☐ |
+| `smsPreview` | Your message | መልእክትሽ | Ergaa kee | ☐ | ☐ |
+| `smsToAll` | Open the SMS to all {n} | ኤስኤምኤሱን ለሁሉም ({n}) ክፈቺ | SMS hunda isaaniif ({n}) bani | ☐ | ☐ |
+| `smsEach` | If it does not reach everyone, send to one person at a time: | ለሁሉም ካልደረሰ፣ ለእያንዳንዱ ሰው ለየብቻ ላኪ፦ | Yoo hunda isaanii hin geenye, nama tokko tokkoof ergi: | ☐ | ☐ |
+| `smsOpened` | Opened | ተከፍቷል | Banameera | ☐ | ☐ |
+
 ## Prompt 4 (custom safety timer)
 
 New strings in `src/lib/i18n/extra.ts`, marked `// REVIEW: native speaker`:

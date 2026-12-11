@@ -1,52 +1,50 @@
-import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Check } from 'lucide-react';
-import { Btn, DemoNote } from '../../components/ui.tsx';
+import { useEffect, useState } from 'react';
+import { AlertTriangle, Check, MapPin, MessageSquareText } from 'lucide-react';
+import { Btn, cx } from '../../components/ui.tsx';
 import { useNav } from '../../app/nav.ts';
 import { useSession } from '../../app/session.tsx';
 import type { GeoPoint } from '../../lib/backend/index.ts';
-import { useLang } from '../../lib/i18n/index.ts';
-import { smsHref, useOnline } from '../../lib/offline.ts';
+import { fill, useLang } from '../../lib/i18n/index.ts';
+import { alertSmsText, smsHref } from '../../lib/offline.ts';
 
 export const maskPhone = (p: string) => { const d = p.replace(/\D/g, ''); return d.length < 4 ? '••••' : d.slice(0, 2) + '•• ••• •' + d.slice(-2); };
 
+/** Her real position from the phone (GPS where available). The browser asks her permission first. */
 function getLocation(): Promise<GeoPoint | null> {
   return new Promise((res) => {
     if (!navigator.geolocation) return res(null);
-    navigator.geolocation.getCurrentPosition((p) => res({ lat: p.coords.latitude, lng: p.coords.longitude }), () => res(null), { timeout: 8000, maximumAge: 60000 });
+    navigator.geolocation.getCurrentPosition(
+      (p) => res({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      () => res(null),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 },
+    );
   });
 }
 
-/** Silent alert: 5-second countdown she can cancel, then the server sends an SMS to her trusted people. */
+/**
+ * Silent alert by SMS. Her own SMS app opens with her trusted people and a ready message: her
+ * sub-city, plus a map link to her exact location if she allows it. She presses Send there.
+ * No server, no data and no paid SMS service, so it works offline and nothing is simulated.
+ * The location goes only into this SMS, never to our server.
+ */
 export function Sos() {
-  const { s, lang } = useLang();
-  const { go, back, home, openCall } = useNav();
-  const online = useOnline();
-  const { people, api } = useSession();
-  const [left, setLeft] = useState(5);
-  const [phase, setPhase] = useState<'count' | 'sending' | 'done' | 'error'>('count');
-  const [simulated, setSimulated] = useState(false);
-  const sent = useRef(false);
-  const none = people.contacts.length === 0;
+  const { s } = useLang();
+  const { go, home, openCall, suspendHideLock } = useNav();
+  const { people } = useSession();
+  const contacts = people.contacts;
+  const [useLoc, setUseLoc] = useState(true);
+  /** undefined = still looking, null = not available (denied, no GPS, timeout). */
+  const [fix, setFix] = useState<GeoPoint | null | undefined>(undefined);
+  const [opened, setOpened] = useState<number[]>([]);
 
   useEffect(() => {
-    if (none || phase !== 'count' || !online) return; // offline: nothing is sent or queued; she gets the SMS option
-    if (left <= 0) {
-      if (sent.current) return;
-      sent.current = true;
-      setPhase('sending');
-      (async () => {
-        const location = people.precise ? await getLocation() : null;
-        const r = await api.sendAlert({ contacts: people.contacts, subcity: people.area, lang, trigger: 'sos', location });
-        setSimulated(r.simulated);
-        setPhase(r.ok ? 'done' : 'error');
-      })().catch(() => setPhase('error'));
-      return;
-    }
-    const t = setTimeout(() => setLeft((l) => l - 1), 1000);
-    return () => clearTimeout(t);
-  }, [left, phase, none, people, api, lang, online]);
+    if (!useLoc || fix !== undefined || !contacts.length) return;
+    let dead = false;
+    void getLocation().then((p) => { if (!dead) setFix(p); });
+    return () => { dead = true; };
+  }, [useLoc, fix, contacts.length]);
 
-  if (none) {
+  if (!contacts.length) {
     return (
       <div className="col-narrow animate-up flex-1 flex flex-col justify-center py-6 gap-3.5">
         <div className="text-[20px] font-semibold leading-snug">{s.noPeople}</div>
@@ -54,61 +52,75 @@ export function Sos() {
       </div>
     );
   }
-  // No internet: offer a prepared SMS over the normal phone network, with the sent-messages warning first.
-  const smsBox = (
-    <div className="flex flex-col gap-3">
-      <div className="text-[15px] text-muted leading-normal">{s.smsSub}</div>
+
+  const msg = alertSmsText(s.smsAlertMsg, people.area, useLoc ? fix : null);
+  const several = contacts.length > 1;
+  // With several people she may need to come back and send one by one, so opening the SMS app
+  // must not lock the app. With one person the normal lock applies: she comes back to the weather.
+  const onOpen = (id?: number) => {
+    if (several) suspendHideLock();
+    if (id !== undefined) setOpened((o) => (o.includes(id) ? o : [...o, id]));
+  };
+  const locText = !useLoc ? s.preciseLocSub : fix === undefined ? s.smsLocWait : fix ? s.smsLocOk : s.smsLocNo;
+
+  return (
+    <div className="col-narrow animate-up flex-1 flex flex-col py-6 gap-3.5">
+      <h2 className="m-0 text-[24px] font-bold leading-snug">{s.smsTitle}</h2>
       <div role="note" className="flex gap-2.5 items-start p-3.5 rounded-[16px] bg-accent-soft text-accent-ink text-[15px] font-semibold leading-snug">
         <AlertTriangle size={20} className="shrink-0 mt-px" aria-hidden />{s.smsWarn}
       </div>
-      <a href={smsHref(people.contacts.map((c) => c.phone), s.sosMsg + people.area)} className="min-h-[60px] rounded-[18px] bg-accent text-white text-[18px] font-bold flex items-center justify-center no-underline">{s.smsOpen}</a>
-      <div className="grid grid-cols-2 gap-3">
+
+      <label className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-[18px] glass min-h-14 cursor-pointer">
+        <span className="flex items-start gap-2.5">
+          <MapPin size={20} className="shrink-0 mt-0.5 text-accent" aria-hidden />
+          <span className="flex flex-col gap-0.5">
+            <span className="text-[16px] font-semibold">{s.smsLoc}</span>
+            <span className="text-[13px] text-muted leading-snug" aria-live="polite">{locText}</span>
+          </span>
+        </span>
+        <input type="checkbox" className="w-6 h-6 shrink-0 accent-[#C2410C]" checked={useLoc} onChange={(e) => setUseLoc(e.target.checked)} />
+      </label>
+      {useLoc && fix === null && (
+        <button type="button" onClick={() => setFix(undefined)} className="self-start min-h-11 px-4 rounded-full border border-line2 bg-white text-[14px] font-semibold">{s.smsLocRetry}</button>
+      )}
+
+      <div className="flex flex-col gap-1">
+        <span className="text-[13px] text-muted">{s.smsPreview}</span>
+        <div className="p-4 rounded-[18px] glass text-[16px] leading-normal break-words">{msg}</div>
+      </div>
+
+      <a href={smsHref(contacts.map((c) => c.phone), msg)} onClick={() => onOpen()}
+        className="min-h-[60px] rounded-[18px] bg-accent text-white text-[18px] font-bold flex items-center justify-center gap-2.5 px-4 text-center no-underline">
+        <MessageSquareText size={22} aria-hidden />{several ? fill(s.smsToAll, { n: contacts.length }) : s.smsOpen}
+      </a>
+      <div className="text-[14px] text-muted leading-normal -mt-1">{s.smsSub}</div>
+
+      {several && (
+        <div className="flex flex-col gap-2">
+          <div className="text-[14px] text-muted leading-snug">{s.smsEach}</div>
+          {contacts.map((c) => {
+            const done = opened.includes(c.id);
+            return (
+              <a key={c.id} href={smsHref([c.phone], msg)} onClick={() => onOpen(c.id)}
+                className={cx('min-h-14 px-4 rounded-[16px] border flex items-center justify-between gap-3 no-underline text-ink', done ? 'border-accent bg-accent-soft' : 'border-line2 bg-white')}>
+                <span className="flex flex-col">
+                  <span className="text-[16px] font-semibold">{c.name}</span>
+                  <span className="text-[13px] text-muted">{maskPhone(c.phone)}</span>
+                </span>
+                {done
+                  ? <span className="flex items-center gap-1 text-[13px] font-semibold text-accent-ink"><Check size={16} aria-hidden />{s.smsOpened}</span>
+                  : <MessageSquareText size={20} className="text-accent" aria-hidden />}
+              </a>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 gap-3 mt-1">
         <button type="button" onClick={() => openCall('991')} className="min-h-[60px] rounded-[18px] glass text-[16px] font-bold">{s.call991}</button>
         <button type="button" onClick={() => openCall('7711')} className="min-h-[60px] rounded-[18px] glass text-[16px] font-bold">{s.call7711}</button>
       </div>
-    </div>
-  );
-  if (!online && phase === 'count') {
-    return (
-      <div className="col-narrow animate-up flex-1 flex flex-col justify-center py-6 gap-3.5">
-        <div className="text-[24px] font-bold leading-snug">{s.smsTitle}</div>
-        {smsBox}
-      </div>
-    );
-  }
-  if (phase === 'count' || phase === 'sending') {
-    return (
-      <div className="col-narrow animate-up flex-1 flex flex-col justify-center items-center py-6 gap-5">
-        <div className="animate-pulse-ring w-[180px] h-[180px] rounded-full bg-accent text-white flex items-center justify-center text-[80px] font-bold" aria-live="polite">{Math.max(left, 0)}</div>
-        <div className="text-[20px] font-semibold text-center">{s.sending}</div>
-        {phase === 'count' && <Btn className="w-full min-h-16 text-[18px]" onClick={back}>{s.cancel}</Btn>}
-      </div>
-    );
-  }
-  if (phase === 'error') {
-    return (
-      <div className="col-narrow animate-up flex-1 flex flex-col justify-center py-6 gap-3.5">
-        <div className="text-[20px] font-semibold leading-snug">{s.netError}</div>
-        <Btn variant="dark" onClick={() => { sent.current = false; setLeft(0); setPhase('count'); }}>{s.silentAlert}</Btn>
-        {smsBox}
-      </div>
-    );
-  }
-  return (
-    <div className="col-narrow animate-pop flex-1 flex flex-col justify-center py-6 gap-3.5">
-      <div className="w-[72px] h-[72px] rounded-full bg-ink text-white flex items-center justify-center"><Check size={36} strokeWidth={2.2} aria-hidden /></div>
-      <div className="text-[28px] font-bold">{s.sent}</div>
-      <div className="text-[16px] text-muted leading-normal">{s.sentSub}</div>
-      <div className="p-4 rounded-[18px] glass text-[16px] leading-normal">{s.sosMsg + people.area}</div>
-      {people.contacts.map((c) => (
-        <div key={c.id} className="flex justify-between text-[15px] px-1"><span className="font-semibold">{c.name}</span><span className="text-muted">{maskPhone(c.phone)}</span></div>
-      ))}
-      <Btn variant="dark" className="mt-1.5" onClick={home}>{s.done}</Btn>
-      {simulated && (
-        <DemoNote>{api.mode === 'local'
-          ? 'Local demo mode: nothing was sent. With Supabase configured, the server sends the SMS.'
-          : 'Demo: the SMS provider is "mock". The server logged a masked number and sent nothing.'}</DemoNote>
-      )}
+      <Btn variant="dark" onClick={home}>{s.done}</Btn>
     </div>
   );
 }

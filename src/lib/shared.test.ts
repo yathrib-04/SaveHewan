@@ -254,4 +254,23 @@ describe('offline silent alert (SMS)', () => {
     expect(android).toBe('sms:+251911112222,0922333444?body=I%20need%20help.%20My%20area%3A%20Bole');
     expect(smsHref(['0911112222'], 'hi', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)')).toBe('sms:0911112222&body=hi');
   });
+
+  it('fills in her sub-city and adds her exact location only when there is one', async () => {
+    const { alertSmsText } = await import('./offline.ts');
+    const t = strings('en').smsAlertMsg;
+    expect(alertSmsText(t, 'Bole')).toBe('I need help. I am near Bole. Please call me or come.');
+    expect(alertSmsText(t, 'Bole', { lat: 9.0123456, lng: 38.7612345 }))
+      .toBe('I need help. I am near Bole. Please call me or come. https://maps.google.com/?q=9.01235,38.76123');
+    expect(alertSmsText(t, 'Bole', null)).not.toContain('maps');
+    expect(alertSmsText(t, 'Bole', { lat: NaN, lng: 38.7 })).not.toContain('maps');
+    expect(alertSmsText(t, '')).toContain('Addis Ababa');
+  });
+
+  it('has the alert message, with a place for the sub-city, in all three languages', () => {
+    for (const lang of ['en', 'am', 'om'] as const) {
+      const msg = strings(lang).smsAlertMsg;
+      expect(msg).toContain('{area}');
+      expect(msg).not.toMatch(/\d/); // no phone numbers in the message itself
+    }
+  });
 });

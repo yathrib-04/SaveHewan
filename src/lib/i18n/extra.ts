@@ -202,10 +202,33 @@ export const EXTRA = {
   // ---- Offline mode (Prompt 2) ----
   // REVIEW: native speaker
   offline: ['Offline', 'ከመስመር ውጭ', 'Toora ala'],
+  // ---- Silent alert by SMS (Help now): her own SMS app, no server ----
+  // REVIEW: native speaker (overrides the prototype text "No sound, nothing on screen": her SMS app now opens)
+  silentAlertSub: ['A ready SMS to your trusted people with your area and location. No call, no sound.', 'ለምታምኛቸው ሰዎች አካባቢሽንና ቦታሽን የያዘ የተዘጋጀ ኤስኤምኤስ። ጥሪ የለም፣ ድምፅ የለም።', "SMS qophaa'e kan naannoo fi bakka kee qabu, namoota amanamoo keetiif. Bilbila hin qabu, sagalee hin qabu."],
   // REVIEW: native speaker
-  smsTitle: ['No internet. Send an SMS instead', 'ኢንተርኔት የለም። በምትኩ ኤስኤምኤስ ላኪ', 'Interneetiin hin jiru. Bakka isaa SMS ergi'],
+  smsTitle: ['Send an SMS to your trusted people', 'ለምታምኛቸው ሰዎች ኤስኤምኤስ ላኪ', 'Namoota amanamoo keetiif SMS ergi'],
   // REVIEW: native speaker
-  smsSub: ['Your phone opens a ready message to your trusted people. It uses the normal phone network, not data.', 'ስልክሽ ለምታምኛቸው ሰዎች የተዘጋጀ መልእክት ይከፍታል። የሚጠቀመው መደበኛውን የስልክ መስመር ነው እንጂ ዳታ አይደለም።', "Bilbilli kee namoota amanattuuf ergaa qophaa'e bana. Kun sarara bilbilaa idilee fayyadama, daataa miti."],
+  smsSub: ['Your SMS app opens with the message ready. Press Send there. It uses the normal phone network, not data.', 'የኤስኤምኤስ መተግበሪያሽ መልእክቱ ተዘጋጅቶ ይከፈታል። እዚያ «ላክ»ን ተጫኚ። የሚጠቀመው መደበኛውን የስልክ መስመር ነው እንጂ ዳታ አይደለም።', "Appiin SMS kee ergaa qophaa'een bana. Achitti 'Ergi' tuqi. Kun sarara bilbilaa idilee fayyadama, daataa miti."],
+  // REVIEW: native speaker. The SMS she sends; {area} is her sub-city. Plural "you" in am/om: it may go to several people.
+  smsAlertMsg: ['I need help. I am near {area}. Please call me or come.', 'እርዳታ እፈልጋለሁ። {area} አካባቢ ነኝ። እባካችሁ ደውሉልኝ ወይም ኑ።', 'Gargaarsa nan barbaada. Naannoo {area} nan jira. Maaloo naaf bilbilaa ykn kottaa.'],
+  // REVIEW: native speaker
+  smsLoc: ['Add my exact location', 'ትክክለኛ ቦታዬን ጨምሪ', 'Bakka koo sirrii dabali'],
+  // REVIEW: native speaker
+  smsLocWait: ['Finding your location…', 'ቦታሽ እየተፈለገ ነው…', 'Bakki kee barbaadamaa jira…'],
+  // REVIEW: native speaker
+  smsLocOk: ['Your exact location is added as a map link. It goes only into this SMS.', 'ትክክለኛ ቦታሽ እንደ ካርታ ሊንክ ተጨምሯል። የሚገባው በዚህ ኤስኤምኤስ ውስጥ ብቻ ነው።', "Bakki kee sirriin akka liinkii kaartaatti dabalameera. Kan galu SMS kana qofa keessa."],
+  // REVIEW: native speaker
+  smsLocNo: ['Your location is not available. Allow location for this site, or send with your area only.', 'ቦታሽ አልተገኘም። ለዚህ ገጽ ቦታ መጠቀምን ፍቀጂ፣ ወይም በአካባቢሽ ብቻ ላኪ።', 'Bakki kee hin argamne. Marsariitii kanaaf bakka hayyami, ykn naannoo kee qofaan ergi.'],
+  // REVIEW: native speaker
+  smsLocRetry: ['Try again', 'እንደገና ሞክሪ', "Irra deebi'ii yaali"],
+  // REVIEW: native speaker
+  smsPreview: ['Your message', 'መልእክትሽ', 'Ergaa kee'],
+  // REVIEW: native speaker
+  smsToAll: ['Open the SMS to all {n}', 'ኤስኤምኤሱን ለሁሉም ({n}) ክፈቺ', 'SMS hunda isaaniif ({n}) bani'],
+  // REVIEW: native speaker
+  smsEach: ['If it does not reach everyone, send to one person at a time:', 'ለሁሉም ካልደረሰ፣ ለእያንዳንዱ ሰው ለየብቻ ላኪ፦', 'Yoo hunda isaanii hin geenye, nama tokko tokkoof ergi:'],
+  // REVIEW: native speaker
+  smsOpened: ['Opened', 'ተከፍቷል', 'Banameera'],
   // REVIEW: native speaker
   smsWarn: ['This SMS will stay in your sent messages. Delete it afterwards.', 'ይህ ኤስኤምኤስ በተላኩ መልእክቶችሽ ውስጥ ይቀራል። ከዚያ በኋላ አጥፊው።', "SMS kun ergaawwan erganne keessatti hafa. Booda haqi."],
   // REVIEW: native speaker
