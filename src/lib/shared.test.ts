@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { chipsFor, cleanReply, detectCrisis, filterOutput, parseTurns, scrub } from '../../supabase/functions/_shared/hewanCore.ts';
 import { canOpenLevel, hasCertificate } from '../features/learn/progress.ts';
 import { handleUssd } from '../../supabase/functions/_shared/ussd.ts';
-import { parseAlert } from '../../supabase/functions/_shared/alertInput.ts';
+import { parseAlert, parseLocation } from '../../supabase/functions/_shared/alertInput.ts';
 import { alertMessage } from '../../supabase/functions/_shared/alertText.ts';
 import { maskPhone } from '../../supabase/functions/_shared/sms.ts';
 
@@ -255,22 +255,37 @@ describe('offline silent alert (SMS)', () => {
     expect(smsHref(['0911112222'], 'hi', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)')).toBe('sms:0911112222&body=hi');
   });
 
-  it('fills in her sub-city and adds her exact location only when there is one', async () => {
+  it('uses her current location when the phone found it, otherwise an honest sub-city', async () => {
     const { alertSmsText } = await import('./offline.ts');
-    const t = strings('en').smsAlertMsg;
-    expect(alertSmsText(t, 'Bole')).toBe('I need help. I am near Bole. Please call me or come.');
+    const s = strings('en');
+    const t = { located: s.smsAlertLoc, near: s.smsAlertMsg, usual: s.smsAlertUsual };
+    // Position found: the map link says where she is, so no sub-city that may be out of date.
     expect(alertSmsText(t, 'Bole', { lat: 9.0123456, lng: 38.7612345 }))
-      .toBe('I need help. I am near Bole. Please call me or come. https://maps.google.com/?q=9.01235,38.76123');
+      .toBe('I need help. Please call me or come. My location: https://maps.google.com/?q=9.01235,38.76123');
+    // No position: her usual area from setup, said as such...
+    expect(alertSmsText(t, 'Bole')).toBe('I need help. My usual area is Bole. Please call me or come.');
     expect(alertSmsText(t, 'Bole', null)).not.toContain('maps');
     expect(alertSmsText(t, 'Bole', { lat: NaN, lng: 38.7 })).not.toContain('maps');
+    // ...or the sub-city she picked on the alert screen just now.
+    expect(alertSmsText(t, 'Lideta', null, true)).toBe('I need help. I am near Lideta. Please call me or come.');
     expect(alertSmsText(t, '')).toContain('Addis Ababa');
   });
 
-  it('has the alert message, with a place for the sub-city, in all three languages', () => {
+  it('has the alert messages, with a place for the sub-city where needed, in all three languages', () => {
     for (const lang of ['en', 'am', 'om'] as const) {
-      const msg = strings(lang).smsAlertMsg;
-      expect(msg).toContain('{area}');
-      expect(msg).not.toMatch(/\d/); // no phone numbers in the message itself
+      const s = strings(lang);
+      for (const msg of [s.smsAlertMsg, s.smsAlertUsual]) expect(msg).toContain('{area}');
+      expect(s.smsAlertLoc).not.toContain('{area}');
+      for (const msg of [s.smsAlertMsg, s.smsAlertUsual, s.smsAlertLoc]) expect(msg).not.toMatch(/\d/); // no phone numbers in the message itself
     }
+  });
+
+  it('accepts only real coordinates for alerts and the safety timer', () => {
+    expect(parseLocation({ lat: 9.01, lng: 38.76 })).toEqual({ lat: 9.01, lng: 38.76 });
+    for (const bad of [null, undefined, {}, { lat: '9', lng: 38 }, { lat: 91, lng: 0 }, { lat: 0, lng: 181 }, { lat: NaN, lng: 0 }, { lat: 0, lng: Infinity }]) {
+      expect(parseLocation(bad)).toBeNull();
+    }
+    const a = parseAlert({ lang: 'en', trigger: 'timer', subcity: 'Bole', contacts: [{ name: 'Test User 01', phone: '0900000000' }], location: { lat: 9.01, lng: 38.76 } });
+    expect(alertMessage('en', a!.subcity, a!.location)).toBe('I need help. This is an automatic message. My area: Bole https://maps.google.com/?q=9.01000,38.76000');
   });
 });

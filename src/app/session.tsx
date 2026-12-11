@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { importPublicJwk, importRawKey, wrapForCentre } from '../lib/crypto.ts';
-import { makeSurvivorApi, type Contact, type ShareStatus, type SurvivorApi } from '../lib/backend/index.ts';
+import { makeSurvivorApi, type Contact, type GeoPoint, type ShareStatus, type SurvivorApi } from '../lib/backend/index.ts';
 import type { Unlocked } from '../lib/db.ts';
 import { Vault } from '../lib/db.ts';
 import { useLang } from '../lib/i18n/index.ts';
+import { metresBetween, watchLocation } from '../lib/location.ts';
 import { vaultAuthStorage, type DuressCopy } from '../lib/vaultAuth.ts';
 
 export interface People { contacts: Contact[]; area: string; precise: boolean }
@@ -14,7 +15,8 @@ export interface Story { types: string[]; when: string | null; place?: string | 
 export interface ProofItem { kind: 'photo' | 'note'; title: string; hash: string; at: number; mime?: string; data?: string }
 /** names = centre name as [en, am, om] */
 export interface ShareRecord { id: string; code: string; centreId: string; names: [string, string, string]; key: string; expiresAt: string; status: ShareStatus }
-export interface CheckinRecord { id: string | null; dueAt: number; demo: boolean; startedAt: number }
+/** area: where she said she is going. shareLoc: she chose to send her exact location with this timer. Both optional: older records lack them. */
+export interface CheckinRecord { id: string | null; dueAt: number; demo: boolean; startedAt: number; area?: string; shareLoc?: boolean }
 
 const EMPTY_PEOPLE: People = { contacts: [], area: 'Lideta', precise: false };
 
@@ -83,7 +85,7 @@ export function SessionProvider({ unlocked, children }: { unlocked: Unlocked; ch
   const savePeople = useCallback(async (p: People) => {
     setPeople(p);
     await vault.setOne('people', p);
-    await vault.setDuressCopy({ contacts: p.contacts, area: p.area, lang } satisfies DuressCopy);
+    await vault.setDuressCopy({ contacts: p.contacts, area: p.area, lang, precise: p.precise } satisfies DuressCopy);
   }, [vault, lang]);
 
   const saveStory = useCallback(async (s: Story) => { setStory(s); await vault.setOne('story', s); }, [vault]);
@@ -96,6 +98,25 @@ export function SessionProvider({ unlocked, children }: { unlocked: Unlocked; ch
     setCheckin(c);
     if (c) await vault.setOne('checkin', c); else await vault.clear('checkin');
   }, [vault]);
+
+  // Server safety timer with her exact location (her choice): while the app is open, on any screen, keep the
+  // server's copy at her latest position. At most once a minute, and only when she has moved. The server
+  // deletes it when she taps "I am OK" or once the alert is sent.
+  const ciId = checkin?.id ?? null;
+  const ciShare = !!checkin?.shareLoc;
+  const ciDue = checkin?.dueAt ?? 0;
+  useEffect(() => {
+    if (!api || !ciId || !ciShare) return;
+    let last: GeoPoint | null = null;
+    let lastAt = 0;
+    return watchLocation((p) => {
+      const now = Date.now();
+      if (now >= ciDue) return;
+      if (last && (now - lastAt < 60_000 || metresBetween(last, p) < 30)) return;
+      last = p; lastAt = now;
+      void api.checkinLocation(ciId, p).catch(() => undefined);
+    });
+  }, [api, ciId, ciShare, ciDue]);
 
   // Watch open shares so the consent sheet appears on any screen.
   const openIds = shares.filter((s) => s.status === 'waiting' || s.status === 'requested' || s.status === 'granted').map((s) => s.id).join(',');

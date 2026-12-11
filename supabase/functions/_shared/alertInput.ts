@@ -5,6 +5,13 @@ import { validPhone } from './sms.ts';
 export interface AlertContact { name: string; phone: string }
 export interface ValidAlert { contacts: AlertContact[]; subcity: string; lang: 'am' | 'om' | 'en'; trigger: 'sos' | 'decoy' | 'timer'; location: { lat: number; lng: number } | null }
 
+/** A real latitude/longitude, or null. */
+export function parseLocation(v: unknown): { lat: number; lng: number } | null {
+  const loc = v as { lat?: unknown; lng?: unknown } | null | undefined;
+  return loc && typeof loc.lat === 'number' && typeof loc.lng === 'number' && Number.isFinite(loc.lat) && Number.isFinite(loc.lng)
+    && Math.abs(loc.lat) <= 90 && Math.abs(loc.lng) <= 180 ? { lat: loc.lat, lng: loc.lng } : null;
+}
+
 export function parseAlert(b: unknown): ValidAlert | null {
   if (!b || typeof b !== 'object') return null;
   const o = b as Record<string, unknown>;
@@ -18,7 +25,5 @@ export function parseAlert(b: unknown): ValidAlert | null {
     .slice(0, 5)
     .map((c) => ({ name: String(c.name ?? '').slice(0, 40), phone: c.phone.trim() }));
   if (!contacts.length) return null;
-  const loc = o.location as { lat?: unknown; lng?: unknown } | null | undefined;
-  const location = loc && typeof loc.lat === 'number' && typeof loc.lng === 'number' && Math.abs(loc.lat) <= 90 && Math.abs(loc.lng) <= 180 ? { lat: loc.lat, lng: loc.lng } : null;
-  return { contacts, subcity, lang, trigger, location };
+  return { contacts, subcity, lang, trigger, location: parseLocation(o.location) };
 }

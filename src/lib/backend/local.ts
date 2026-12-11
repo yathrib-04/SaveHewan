@@ -69,7 +69,7 @@ export function localSurvivor(): SurvivorApi {
   return {
     ...publicApi,
     async sendAlert(input) {
-      console.info(`[local demo] alert NOT sent: trigger=${input.trigger} contacts=${input.contacts.length}`);
+      console.info(`[local demo] alert NOT sent: trigger=${input.trigger} contacts=${input.contacts.length} subcity=${input.subcity} location=${input.location ? 'yes' : 'no'}`);
       await delay(300);
       return { ok: true, simulated: true };
     },
@@ -92,6 +92,7 @@ export function localSurvivor(): SurvivorApi {
     async startCheckin() { return null; }, // local mode: the timer runs on the phone only
     async checkinOk() {},
     async checkinExtend() { return null; },
+    async checkinLocation() {}, // local mode: the timer and its location stay on the phone
     async countStory(c) {
       console.info(`[local demo] story count NOT sent: ${c.types.length} type(s), sub-city only`);
       return false;

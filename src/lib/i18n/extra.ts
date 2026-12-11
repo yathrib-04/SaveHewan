@@ -211,6 +211,12 @@ export const EXTRA = {
   smsSub: ['Your SMS app opens with the message ready. Press Send there. It uses the normal phone network, not data.', 'የኤስኤምኤስ መተግበሪያሽ መልእክቱ ተዘጋጅቶ ይከፈታል። እዚያ «ላክ»ን ተጫኚ። የሚጠቀመው መደበኛውን የስልክ መስመር ነው እንጂ ዳታ አይደለም።', "Appiin SMS kee ergaa qophaa'een bana. Achitti 'Ergi' tuqi. Kun sarara bilbilaa idilee fayyadama, daataa miti."],
   // REVIEW: native speaker. The SMS she sends; {area} is her sub-city. Plural "you" in am/om: it may go to several people.
   smsAlertMsg: ['I need help. I am near {area}. Please call me or come.', 'እርዳታ እፈልጋለሁ። {area} አካባቢ ነኝ። እባካችሁ ደውሉልኝ ወይም ኑ።', 'Gargaarsa nan barbaada. Naannoo {area} nan jira. Maaloo naaf bilbilaa ykn kottaa.'],
+  // REVIEW: native speaker. Sent when only her usual area (from setup) is known; {area} is that sub-city.
+  smsAlertUsual: ['I need help. My usual area is {area}. Please call me or come.', 'እርዳታ እፈልጋለሁ። ብዙ ጊዜ የምገኘው {area} አካባቢ ነው። እባካችሁ ደውሉልኝ ወይም ኑ።', "Gargaarsa nan barbaada. Naannoon ani yeroo baay'ee itti argamu {area} dha. Maaloo naaf bilbilaa ykn kottaa."],
+  // REVIEW: native speaker. Sent when her phone found where she is; a map link follows the colon.
+  smsAlertLoc: ['I need help. Please call me or come. My location:', 'እርዳታ እፈልጋለሁ። እባካችሁ ደውሉልኝ ወይም ኑ። ያለሁበት ቦታ፦', 'Gargaarsa nan barbaada. Maaloo naaf bilbilaa ykn kottaa. Bakki ani jiru:'],
+  // REVIEW: native speaker
+  smsAreaNow: ['Where are you now?', 'አሁን የት ነሽ?', 'Amma eessa jirta?'],
   // REVIEW: native speaker
   smsLoc: ['Add my exact location', 'ትክክለኛ ቦታዬን ጨምሪ', 'Bakka koo sirrii dabali'],
   // REVIEW: native speaker
@@ -218,7 +224,7 @@ export const EXTRA = {
   // REVIEW: native speaker
   smsLocOk: ['Your exact location is added as a map link. It goes only into this SMS.', 'ትክክለኛ ቦታሽ እንደ ካርታ ሊንክ ተጨምሯል። የሚገባው በዚህ ኤስኤምኤስ ውስጥ ብቻ ነው።', "Bakki kee sirriin akka liinkii kaartaatti dabalameera. Kan galu SMS kana qofa keessa."],
   // REVIEW: native speaker
-  smsLocNo: ['Your location is not available. Allow location for this site, or send with your area only.', 'ቦታሽ አልተገኘም። ለዚህ ገጽ ቦታ መጠቀምን ፍቀጂ፣ ወይም በአካባቢሽ ብቻ ላኪ።', 'Bakki kee hin argamne. Marsariitii kanaaf bakka hayyami, ykn naannoo kee qofaan ergi.'],
+  smsLocNo: ['Your location was not found.', 'ቦታሽ አልተገኘም።', 'Bakki kee hin argamne.'],
   // REVIEW: native speaker
   smsLocRetry: ['Try again', 'እንደገና ሞክሪ', "Irra deebi'ii yaali"],
   // REVIEW: native speaker
@@ -299,4 +305,29 @@ export const EXTRA = {
   seeCert: ["View certificate", "የምስክር ወረቀትሽን እዪ", "Waraqaa ragaa kee ilaali"],
   // REVIEW: native speaker
   digTitle: ["Keep learning", "የበለጠ ማወቅ ትፈልጊያለሽ? ጠለቅ ብለሽ ተማሪ፦", "Dabalataan beekuu barbaadda? Gadi fageessii baradhu:"],
+  // ---- Location: usual area and live location (Dec 2026) ----
+  // REVIEW: native speaker
+  usualArea: ['Your usual area', 'ብዙ ጊዜ የምትገኚበት አካባቢ', "Naannoo kee isa yeroo baay'ee"],
+  // REVIEW: native speaker
+  usualAreaSub: ['Used in an alert only when your phone cannot find where you are.', 'ስልክሽ ያለሽበትን ቦታ ማግኘት ካልቻለ ብቻ በማንቂያ ውስጥ ይገባል።', 'Yoo bilbilli kee bakka ati jirtu argachuu baate qofa akeekkachiisa keessa galcha.'],
+  // REVIEW: native speaker
+  locTitle: ['Location for alerts', 'ለማንቂያዎች ቦታ', 'Bakka akeekkachiisaaf'],
+  // REVIEW: native speaker
+  locWhy: ['Allow location now, on a calm day. Then an alert can add where you are without asking you in an emergency.', 'አሁን በተረጋጋ ጊዜ ቦታ መጠቀምን ፍቀጂ። ከዚያ በአደጋ ጊዜ ሳይጠይቅሽ ማንቂያው ያለሽበትን ቦታ ሊጨምር ይችላል።', "Amma yeroo tasgabbii bakka fayyadamuu heyyami. Achiin booda yeroo balaa osoo si hin gaafatin akeekkachiisni bakka ati jirtu dabaluu danda'a."],
+  // REVIEW: native speaker
+  locCheck: ['Check my location', 'ቦታዬን አረጋግጪ', 'Bakka koo mirkaneessi'],
+  // REVIEW: native speaker
+  locWorks: ['Location works on this phone.', 'ቦታ በዚህ ስልክ ላይ ይሰራል።', 'Bakki bilbila kana irratti ni hojjeta.'],
+  // REVIEW: native speaker
+  locBlocked: ['Location is blocked for this site. Allow it in your browser settings.', 'ለዚህ ገጽ ቦታ ታግዷል። በአሳሽሽ ቅንብሮች ውስጥ ፍቀጂው።', "Bakki marsariitii kanaaf dhorkameera. Qindaa'ina browser kee keessatti heyyami."],
+  // REVIEW: native speaker
+  locFail: ['Your location could not be found right now. Try again later.', 'ቦታሽ አሁን ሊገኝ አልቻለም። ቆይተሽ እንደገና ሞክሪ።', "Bakki kee amma argamuu hin dandeenye. Booda irra deebi'ii yaali."],
+  // REVIEW: native speaker
+  autoLocSub: ['For the decoy code and the safety timer. Off: only a sub-city is sent.', 'ለማታለያ ኮዱና ለደህንነት ሰዓቱ። ጠፍቶ ከሆነ፦ የሚላከው ክፍለ ከተማ ብቻ ነው።', "Koodii gowwoomsaa fi sa'aatii nageenyaatiif. Yoo cufame: kan ergamu kutaa magaalaa qofa."],
+  // REVIEW: native speaker
+  ciWhere: ['Where are you going?', 'ወዴት ነው የምትሄጂው?', 'Eessa deemaa jirta?'],
+  // REVIEW: native speaker
+  ciLoc: ['Also share my exact location', 'ትክክለኛ ቦታዬንም አጋሪ', 'Bakka koo sirrii illee qoodi'],
+  // REVIEW: native speaker
+  ciLocSub: ['Your latest location goes with the alert only if you do not check in. It is deleted when you tap "I am OK" or once the alert is sent.', 'ካልተመለስሽ ብቻ የቅርብ ጊዜ ቦታሽ ከማንቂያው ጋር ይላካል። «ደህና ነኝ»ን ስትጫኚ ወይም ማንቂያው እንደተላከ ይጠፋል።', "Yoo mirkaneessuu baatte qofa bakki kee isa dhumaa akeekkachiisa wajjin ergama. Yeroo \"Nagaa dha\" tuqxu ykn akeekkachiisni akkuma ergameen ni haqama."],
 } as const satisfies Record<string, readonly [string, string, string]>;

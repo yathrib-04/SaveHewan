@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { validPoint } from './location.ts';
 
 /** True when the browser says it has a network. Offline features must also cope with a "true" that lies. */
 export function useOnline(): boolean {
@@ -14,14 +15,23 @@ export function mapLink(p: { lat: number; lng: number }): string {
   return `https://maps.google.com/?q=${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;
 }
 
+/** The three silent alert messages, in her language. */
+export interface AlertTexts {
+  /** Her phone found where she is: the map link says it, so no sub-city that could be out of date. */
+  located: string;
+  /** She chose the sub-city on the alert screen just now: "I am near {area}". */
+  near: string;
+  /** Only her usual area from setup is known: the message says so honestly. */
+  usual: string;
+}
+
 /**
- * The silent alert SMS text: her template with {area} filled in, plus a map link to her exact location
- * when she allowed it. The location only ever goes into this SMS, never to our server.
+ * The silent alert SMS text. Her current position (a map link) when the phone found it; otherwise
+ * the sub-city, worded as where she is only if she picked it just now. Goes only into her own SMS.
  */
-export function alertSmsText(template: string, area: string, loc?: { lat: number; lng: number } | null): string {
-  const msg = template.replace('{area}', area.trim() || 'Addis Ababa');
-  const ok = loc && Number.isFinite(loc.lat) && Number.isFinite(loc.lng) && Math.abs(loc.lat) <= 90 && Math.abs(loc.lng) <= 180;
-  return ok ? `${msg} ${mapLink(loc)}` : msg;
+export function alertSmsText(t: AlertTexts, area: string, loc?: { lat: number; lng: number } | null, areaPicked = false): string {
+  if (validPoint(loc)) return `${t.located} ${mapLink(loc)}`;
+  return (areaPicked ? t.near : t.usual).replace('{area}', area.trim() || 'Addis Ababa');
 }
 
 /**

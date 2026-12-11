@@ -3,6 +3,7 @@ import { ChevronLeft, Plus, StickyNote } from 'lucide-react';
 import { makeSurvivorApi } from '../../lib/backend/index.ts';
 import { Vault, type Unlocked } from '../../lib/db.ts';
 import { DEMO } from '../../lib/demo.ts';
+import { getLocationSilently } from '../../lib/location.ts';
 import { vaultAuthStorage, type DuressCopy } from '../../lib/vaultAuth.ts';
 
 const IDLE_MS = 2 * 60 * 1000;
@@ -14,6 +15,8 @@ interface Note { text: string; at: number }
  * Nothing here belongs to SaveHewan (no name, menu or safety screens), and the SaveHewan
  * chunk is never loaded. On open it silently alerts her trusted people (the duress copy, c3)
  * with no sound, toast or change on screen. Notes are kept only in the decoy store (c2).
+ * Her exact location is added only if she turned it on and had already allowed it: a location prompt
+ * here would show the person forcing her that something is going on.
  */
 export function DecoyNotes({ unlocked, onExit }: { unlocked: Unlocked; onExit: () => void }) {
   const vault = useMemo(() => new Vault(unlocked), [unlocked]);
@@ -36,7 +39,8 @@ export function DecoyNotes({ unlocked, onExit }: { unlocked: Unlocked; onExit: (
       const auth = (await vault.getOne<Record<string, string>>('auth')) ?? {};
       const api = makeSurvivorApi(vaultAuthStorage(vault, auth));
       close = () => api.close();
-      const r = await api.sendAlert({ contacts: copy.contacts, subcity: copy.area, lang: copy.lang, trigger: 'decoy' }).catch(() => null);
+      const location = copy.precise ? await getLocationSilently() : null;
+      const r = await api.sendAlert({ contacts: copy.contacts, subcity: copy.area, lang: copy.lang, trigger: 'decoy', location }).catch(() => null);
       console.info(r?.ok ? `[demo] decoy: silent alert sent${r.simulated ? ' (simulated: no SMS provider)' : ''}` : '[demo] decoy: silent alert failed');
       if (!dead) setAlert(r?.ok ? 'sent' : 'failed');
     })().catch(() => { if (!dead) setAlert('failed'); });

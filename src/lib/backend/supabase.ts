@@ -100,6 +100,7 @@ export function supabaseSurvivor(storage: SupportedStorage): SurvivorApi {
     async startCheckin(c) { await ensure(); return invokeFn(sb, 'checkin', { action: 'start', ...c }); },
     async checkinOk(id) { await ensure(); await invokeFn(sb, 'checkin', { action: 'ok', id }); },
     async checkinExtend(id, minutes) { await ensure(); return invokeFn(sb, 'checkin', { action: 'extend', id, minutes }); },
+    async checkinLocation(id, location) { await ensure(); await invokeFn(sb, 'checkin', { action: 'location', id, location }); },
     async countStory(c) { await ensure(); const r = await invokeFn<{ counted?: boolean }>(sb, 'count-story', c); return !!r.counted; },
     close() { void sb.auth.stopAutoRefresh(); void sb.removeAllChannels(); },
   };

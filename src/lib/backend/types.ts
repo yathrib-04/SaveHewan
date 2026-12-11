@@ -18,7 +18,8 @@ export interface ShareRow {
 export interface AccessEntry { action: string; at: string }
 export interface NewShare { code_hash: string; centre_id: string; ciphertext: string; iv: string; expires_at: string }
 
-export interface CheckinStart { minutes: number; subcity: string; lang: Lang; contacts: Contact[] }
+/** subcity: where she is going. location: only if she chose to share her exact location with this timer. */
+export interface CheckinStart { minutes: number; subcity: string; lang: Lang; contacts: Contact[]; location?: GeoPoint | null }
 
 export interface UssdRequest { sessionId: string; serviceCode: string; phoneNumber: string; text: string }
 
@@ -45,6 +46,8 @@ export interface SurvivorApi extends PublicApi {
   startCheckin(c: CheckinStart): Promise<{ id: string; due_at: string } | null>;
   checkinOk(id: string): Promise<void>;
   checkinExtend(id: string, minutes: number): Promise<{ due_at: string } | null>;
+  /** Her latest position for a running timer she shares her location with. Deleted with the timer. */
+  checkinLocation(id: string, location: GeoPoint): Promise<void>;
   /** Opt-in anonymous count of her story: sub-city + types only. Returns false if nothing was sent. */
   countStory(c: { subcity: string; types: string[] }): Promise<boolean>;
   close(): void;

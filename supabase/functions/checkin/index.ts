@@ -1,5 +1,7 @@
-// Safety timer on the server: start / ok / extend. The scheduled `checkin-tick` fires overdue timers.
-import { parseAlert } from '../_shared/alertInput.ts';
+// Safety timer on the server: start / ok / extend / location. The scheduled `checkin-tick` fires overdue timers.
+// subcity = where she said she is going. Her exact location is held only if she chose to share it, sealed,
+// and deleted with the row (on "I am OK", or by checkin-tick once the alert is sent).
+import { parseAlert, parseLocation } from '../_shared/alertInput.ts';
 import { seal } from '../_shared/sealed.ts';
 import { json, makeLimiter, preflight } from '../_shared/server.ts';
 import { adminClient, callerId, logEvent } from '../_shared/supa.ts';
@@ -27,6 +29,7 @@ Deno.serve(async (req) => {
     const { data, error } = await db.from('checkins').insert({
       device_id: uid, due_at: due, subcity: a.subcity, lang: a.lang,
       contacts_encrypted_for_send: await seal(SECRET, a.contacts),
+      location_sealed: a.location ? await seal(SECRET, a.location) : null,
     }).select('id, due_at').single();
     if (error) return json({ error: 'db' }, 500);
     await logEvent('timer_started', a.lang);
@@ -37,6 +40,14 @@ Deno.serve(async (req) => {
     await db.from('checkins').delete().eq('id', id).eq('device_id', uid).eq('status', 'running');
     await logEvent('timer_ok');
     return json({ ok: true });
+  }
+  if (b?.action === 'location') {
+    // Her latest position, while the app is open. Only for her own running timer.
+    const loc = parseLocation(b.location);
+    if (!loc) return json({ error: 'invalid' }, 400);
+    const { data } = await db.from('checkins').update({ location_sealed: await seal(SECRET, loc) })
+      .eq('id', id).eq('device_id', uid).eq('status', 'running').select('id');
+    return data?.length ? json({ ok: true }) : json({ error: 'not found' }, 404);
   }
   if (b?.action === 'extend') {
     const { data: row } = await db.from('checkins').select('due_at, created_at').eq('id', id).eq('device_id', uid).eq('status', 'running').maybeSingle();

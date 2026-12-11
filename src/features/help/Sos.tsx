@@ -5,25 +5,16 @@ import { useNav } from '../../app/nav.ts';
 import { useSession } from '../../app/session.tsx';
 import type { GeoPoint } from '../../lib/backend/index.ts';
 import { fill, useLang } from '../../lib/i18n/index.ts';
+import { getLocation } from '../../lib/location.ts';
 import { alertSmsText, smsHref } from '../../lib/offline.ts';
+import { SUBCITIES } from '../../lib/sampleData.ts';
 
 export const maskPhone = (p: string) => { const d = p.replace(/\D/g, ''); return d.length < 4 ? '••••' : d.slice(0, 2) + '•• ••• •' + d.slice(-2); };
 
-/** Her real position from the phone (GPS where available). The browser asks her permission first. */
-function getLocation(): Promise<GeoPoint | null> {
-  return new Promise((res) => {
-    if (!navigator.geolocation) return res(null);
-    navigator.geolocation.getCurrentPosition(
-      (p) => res({ lat: p.coords.latitude, lng: p.coords.longitude }),
-      () => res(null),
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 },
-    );
-  });
-}
-
 /**
- * Silent alert by SMS. Her own SMS app opens with her trusted people and a ready message: her
- * sub-city, plus a map link to her exact location if she allows it. She presses Send there.
+ * Silent alert by SMS. Her own SMS app opens with her trusted people and a ready message. She presses Send there.
+ * Where she is comes from the phone at this moment (a map link), not from setup: she may be far from her usual area.
+ * Without a position the message names a sub-city: "my usual area is…", or "I am near…" once she picks where she is now.
  * No server, no data and no paid SMS service, so it works offline and nothing is simulated.
  * The location goes only into this SMS, never to our server.
  */
@@ -36,6 +27,8 @@ export function Sos() {
   /** undefined = still looking, null = not available (denied, no GPS, timeout). */
   const [fix, setFix] = useState<GeoPoint | null | undefined>(undefined);
   const [opened, setOpened] = useState<number[]>([]);
+  /** The sub-city she picked on this screen; null = her usual area from setup. */
+  const [here, setHere] = useState<string | null>(null);
 
   useEffect(() => {
     if (!useLoc || fix !== undefined || !contacts.length) return;
@@ -53,7 +46,10 @@ export function Sos() {
     );
   }
 
-  const msg = alertSmsText(s.smsAlertMsg, people.area, useLoc ? fix : null);
+  // Ask where she is only when no position will come (switched off or not found), not while it is still loading,
+  // so the screen does not jump under her finger.
+  const askArea = !useLoc || fix === null;
+  const msg = alertSmsText({ located: s.smsAlertLoc, near: s.smsAlertMsg, usual: s.smsAlertUsual }, here ?? people.area, useLoc ? fix : null, here !== null);
   const several = contacts.length > 1;
   // With several people she may need to come back and send one by one, so opening the SMS app
   // must not lock the app. With one person the normal lock applies: she comes back to the weather.
@@ -70,19 +66,33 @@ export function Sos() {
         <AlertTriangle size={20} className="shrink-0 mt-px" aria-hidden />{s.smsWarn}
       </div>
 
-      <label className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-[18px] glass min-h-14 cursor-pointer">
-        <span className="flex items-start gap-2.5">
-          <MapPin size={20} className="shrink-0 mt-0.5 text-accent" aria-hidden />
-          <span className="flex flex-col gap-0.5">
-            <span className="text-[16px] font-semibold">{s.smsLoc}</span>
-            <span className="text-[13px] text-muted leading-snug" aria-live="polite">{locText}</span>
+      {/* Where she is: her phone's position, or (only when none will come) the sub-city she is in now. */}
+      <div className="flex flex-col gap-2.5 px-4 py-3.5 rounded-[18px] glass">
+        <label className="flex items-center justify-between gap-3 min-h-8 cursor-pointer">
+          <span className="flex items-start gap-2.5">
+            <MapPin size={20} className="shrink-0 mt-0.5 text-accent" aria-hidden />
+            <span className="flex flex-col gap-0.5">
+              <span className="text-[16px] font-semibold">{s.smsLoc}</span>
+              <span className="text-[13px] text-muted leading-snug" aria-live="polite">
+                {locText}
+                {/* A button inside the label: preventDefault so tapping it never flips the switch. */}
+                {useLoc && fix === null && (
+                  <> <button type="button" onClick={(e) => { e.preventDefault(); setFix(undefined); }} className="inline p-0 bg-transparent border-0 text-[13px] font-semibold text-ink underline">{s.smsLocRetry}</button></>
+                )}
+              </span>
+            </span>
           </span>
-        </span>
-        <input type="checkbox" className="w-6 h-6 shrink-0 accent-[#C2410C]" checked={useLoc} onChange={(e) => setUseLoc(e.target.checked)} />
-      </label>
-      {useLoc && fix === null && (
-        <button type="button" onClick={() => setFix(undefined)} className="self-start min-h-11 px-4 rounded-full border border-line2 bg-white text-[14px] font-semibold">{s.smsLocRetry}</button>
-      )}
+          <input type="checkbox" className="w-6 h-6 shrink-0 accent-[#C2410C]" checked={useLoc} onChange={(e) => setUseLoc(e.target.checked)} />
+        </label>
+        {askArea && (
+          <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-line">
+            <label htmlFor="sos-area" className="text-[15px] font-semibold">{s.smsAreaNow}</label>
+            <select id="sos-area" value={here ?? people.area} onChange={(e) => setHere(e.target.value)} className="h-12 w-[52%] max-w-[220px] px-3 rounded-xl border border-line2 bg-white text-[16px]">
+              {SUBCITIES.map((v) => <option key={v} value={v}>{v}</option>)}
+            </select>
+          </div>
+        )}
+      </div>
 
       <div className="flex flex-col gap-1">
         <span className="text-[13px] text-muted">{s.smsPreview}</span>

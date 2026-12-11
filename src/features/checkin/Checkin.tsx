@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
+import { MapPin } from 'lucide-react';
 import { Btn, DemoNote, ListenButton, Option } from '../../components/ui.tsx';
 import { useNav } from '../../app/nav.ts';
 import { useSession } from '../../app/session.tsx';
 import { useLang } from '../../lib/i18n/index.ts';
 import { peopleLabel } from '../help/Help.tsx';
 import { useOnline } from '../../lib/offline.ts';
+import { getLocation, getLocationSilently } from '../../lib/location.ts';
+import { SUBCITIES } from '../../lib/sampleData.ts';
 
 const DEMO = import.meta.env.VITE_DEMO_SPEED === '1';
 const PRESETS = [5, 15, 30];
@@ -14,6 +17,8 @@ const MAX_MIN = 240;
 /**
  * Safety timer. With Supabase the timer lives on the server (checkins table + a job every minute),
  * so the alert goes out even if her phone dies. Demo speed (1 minute = 1 second) runs on the phone.
+ * The alert names where she said she is going. Her exact location goes with it only if she switches it on:
+ * the session then keeps the server's copy at her latest position while the app is open (see session.tsx).
  */
 export function CheckinScreen() {
   const { s, lang } = useLang();
@@ -29,6 +34,9 @@ export function CheckinScreen() {
   const [now, setNow] = useState(Date.now());
   const [end, setEnd] = useState<'ok' | 'alert' | null>(null);
   const [err, setErr] = useState(false);
+  const [dest, setDest] = useState(people.area);
+  const [shareLoc, setShareLoc] = useState(people.precise);
+  const [starting, setStarting] = useState(false);
   const fired = useRef(false);
   const clientSide = DEMO || api.mode === 'local';
   const online = useOnline();
@@ -48,7 +56,10 @@ export function CheckinScreen() {
     if (!checkin || now < checkin.dueAt || fired.current) return;
     fired.current = true;
     (async () => {
-      if (!checkin.id) await api.sendAlert({ contacts: people.contacts, subcity: people.area, lang, trigger: 'timer' }).catch(() => undefined);
+      if (!checkin.id) {
+        const location = checkin.shareLoc ? await getLocationSilently() : null;
+        await api.sendAlert({ contacts: people.contacts, subcity: checkin.area ?? people.area, lang, trigger: 'timer', location }).catch(() => undefined);
+      }
       await saveCheckin(null);
       setEnd('alert');
     })();
@@ -57,14 +68,16 @@ export function CheckinScreen() {
   const start = async () => {
     if (!people.contacts.length) return go('people');
     if (!validMins) return;
-    setErr(false); fired.current = false; setEnd(null);
-    const startedAt = Date.now();
-    if (clientSide) return saveCheckin({ id: null, dueAt: startedAt + mins * (DEMO ? 1000 : 60_000), demo: DEMO, startedAt });
+    setErr(false); fired.current = false; setEnd(null); setStarting(true);
     try {
-      const r = await api.startCheckin({ minutes: mins, subcity: people.area, lang, contacts: people.contacts });
+      // If she shares her location, ask for it now (she is still calm), waiting a few seconds at most.
+      const location = shareLoc ? await getLocation(6000) : null;
+      const startedAt = Date.now();
+      if (clientSide) return await saveCheckin({ id: null, dueAt: startedAt + mins * (DEMO ? 1000 : 60_000), demo: DEMO, startedAt, area: dest, shareLoc });
+      const r = await api.startCheckin({ minutes: mins, subcity: dest, lang, contacts: people.contacts, location });
       if (!r) throw new Error('no checkin');
-      await saveCheckin({ id: r.id, dueAt: new Date(r.due_at).getTime(), demo: false, startedAt });
-    } catch { setErr(true); }
+      await saveCheckin({ id: r.id, dueAt: new Date(r.due_at).getTime(), demo: false, startedAt, area: dest, shareLoc });
+    } catch { setErr(true); } finally { setStarting(false); }
   };
   const ok = async () => {
     if (!checkin) return;
@@ -132,13 +145,24 @@ export function CheckinScreen() {
             <div className={validMins ? 'text-[14px] text-muted' : 'text-[14px] text-accent-ink font-semibold'} aria-live="polite">{validMins ? `= ${mins} ${s.min}` : s.ciRange}</div>
           </div>
         )}
+        <label htmlFor="ci-dest" className="text-[16px] font-semibold mt-1.5">{s.ciWhere}</label>
+        <select id="ci-dest" value={dest} onChange={(e) => setDest(e.target.value)} className="h-[54px] px-3.5 rounded-2xl border border-line2 bg-white text-[16px]">
+          {SUBCITIES.map((v) => <option key={v} value={v}>{v}</option>)}
+        </select>
+        <label className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-[18px] glass min-h-14 cursor-pointer">
+          <span className="flex items-start gap-2.5">
+            <MapPin size={20} className="shrink-0 mt-0.5 text-accent" aria-hidden />
+            <span className="flex flex-col gap-0.5"><span className="text-[16px] font-semibold">{s.ciLoc}</span><span className="text-[13px] text-muted leading-snug">{s.ciLocSub}</span></span>
+          </span>
+          <input type="checkbox" className="w-6 h-6 shrink-0 accent-[#C2410C]" checked={shareLoc} onChange={(e) => setShareLoc(e.target.checked)} />
+        </label>
         <div className="text-[14px] text-muted">{peopleLabel(s, people.contacts.map((c) => c.name))}</div>
         {clientSide && !DEMO && <DemoNote>Local demo mode: this timer runs on the phone only. With Supabase it runs on the server.</DemoNote>}
       </div>
       <div className="flex flex-col gap-2.5">
         {needsNet && <div role="status" className="p-3.5 rounded-[16px] bg-chip text-[15px] font-semibold leading-snug">{s.needsNet}</div>}
         {err && <div role="alert" className="text-[15px] text-accent-ink">{s.netError}</div>}
-        <Btn variant="accent" className="min-h-16 text-[18px] rounded-[20px]" disabled={needsNet || !validMins} onClick={start}>{s.ciStart}</Btn>
+        <Btn variant="accent" className="min-h-16 text-[18px] rounded-[20px]" disabled={needsNet || !validMins || starting} onClick={start}>{starting && shareLoc ? s.smsLocWait : s.ciStart}</Btn>
       </div>
     </div>
   );
