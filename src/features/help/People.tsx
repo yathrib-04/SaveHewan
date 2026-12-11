@@ -18,6 +18,8 @@ export function PeopleScreen() {
   const [phone, setPhone] = useState('');
   const validPhone = /^\+?\d[\d\s-]{6,16}\d$/.test(phone.trim());
   const [loc, setLoc] = useState<LocCheck>('idle');
+  const [myName, setMyName] = useState(people.myName ?? '');
+  const saveName = () => { const v = myName.replace(/\s+/g, ' ').trim(); if (v !== (people.myName ?? '')) void savePeople({ ...people, myName: v || undefined }); };
 
   useEffect(() => {
     let dead = false;
@@ -52,6 +54,13 @@ export function PeopleScreen() {
       <input aria-label={s.name} placeholder={s.name} value={name} onChange={(e) => setName(e.target.value)} className={input} autoComplete="off" />
       <input aria-label={s.phone} placeholder="09…" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^\d+\s-]/g, ''))} className={input} autoComplete="off" />
       <Btn variant="dark" disabled={!name.trim() || !validPhone} onClick={add}>{s.addPerson}</Btn>
+
+      {/* Alerts the server sends (decoy, timer) come from another number: her name tells them who it is. */}
+      <label htmlFor="my-name" className="text-[17px] font-semibold mt-3">{s.myName}</label>
+      <input id="my-name" value={myName} maxLength={30} autoComplete="off" className={input}
+        onChange={(e) => setMyName(e.target.value.replace(/[^\p{L}\p{M} .'-]/gu, ''))} onBlur={saveName}
+        onKeyDown={(e) => { if (e.key === 'Enter') saveName(); }} />
+      <div className="text-[14px] text-muted leading-normal -mt-1">{s.myNameSub}</div>
 
       <label htmlFor="alert-area" className="text-[17px] font-semibold mt-3">{s.usualArea}</label>
       <select id="alert-area" value={people.area} onChange={(e) => savePeople({ ...people, area: e.target.value })} className="h-[54px] px-3.5 rounded-2xl border border-line2 bg-white text-[16px]">

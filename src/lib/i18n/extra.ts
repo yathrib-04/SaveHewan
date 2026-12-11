@@ -305,6 +305,11 @@ export const EXTRA = {
   seeCert: ["View certificate", "የምስክር ወረቀትሽን እዪ", "Waraqaa ragaa kee ilaali"],
   // REVIEW: native speaker
   digTitle: ["Keep learning", "የበለጠ ማወቅ ትፈልጊያለሽ? ጠለቅ ብለሽ ተማሪ፦", "Dabalataan beekuu barbaadda? Gadi fageessii baradhu:"],
+  // ---- Her name for alerts the server sends (Dec 2026) ----
+  // REVIEW: native speaker
+  myName: ['Your name (as your trusted people know you)', 'ስምሽ (የምታምኛቸው ሰዎች በሚያውቁሽ)', 'Maqaa kee (akka namoonni amanamoon si beekan)'],
+  // REVIEW: native speaker
+  myNameSub: ['Added to the decoy and safety timer alerts. They come from another number, so this tells them it is you. Optional.', 'በማታለያ ኮድና በደህንነት ሰዓት ማንቂያዎች ላይ ይጨመራል። እነዚህ ከሌላ ቁጥር ስለሚመጡ አንቺ መሆንሽን ያሳውቃቸዋል። አማራጭ ነው።', "Akeekkachiisa koodii gowwoomsaa fi sa'aatii nageenyaa irratti dabalama. Isaan lakkoofsa biraa irraa waan dhufaniif, kun akka ati taate isaan beeksisa. Filannoo dha."],
   // ---- Location: usual area and live location (Dec 2026) ----
   // REVIEW: native speaker
   usualArea: ['Your usual area', 'ብዙ ጊዜ የምትገኚበት አካባቢ', "Naannoo kee isa yeroo baay'ee"],

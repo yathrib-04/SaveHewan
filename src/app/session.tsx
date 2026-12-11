@@ -7,7 +7,8 @@ import { useLang } from '../lib/i18n/index.ts';
 import { metresBetween, watchLocation } from '../lib/location.ts';
 import { vaultAuthStorage, type DuressCopy } from '../lib/vaultAuth.ts';
 
-export interface People { contacts: Contact[]; area: string; precise: boolean }
+/** myName: her name as her trusted people know her, for alerts the server sends (optional; older data has none). */
+export interface People { contacts: Contact[]; area: string; precise: boolean; myName?: string }
 export interface VoiceNote { sec: number; mime: string; data: string }
 /** place: "Where did it happen?" (added later: stories saved before have none). */
 /** counted: she opted in once to the anonymous counts (sub-city + types only), so it is never counted twice. */
@@ -85,7 +86,7 @@ export function SessionProvider({ unlocked, children }: { unlocked: Unlocked; ch
   const savePeople = useCallback(async (p: People) => {
     setPeople(p);
     await vault.setOne('people', p);
-    await vault.setDuressCopy({ contacts: p.contacts, area: p.area, lang, precise: p.precise } satisfies DuressCopy);
+    await vault.setDuressCopy({ contacts: p.contacts, area: p.area, lang, precise: p.precise, myName: p.myName } satisfies DuressCopy);
   }, [vault, lang]);
 
   const saveStory = useCallback(async (s: Story) => { setStory(s); await vault.setOne('story', s); }, [vault]);

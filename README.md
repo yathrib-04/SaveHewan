@@ -57,7 +57,7 @@ Three barriers keep women silent:
 | **Counsellor screen** | At `/centre`, a centre signs in, enters her code, and reads the story only after her yes. The centre's private key is created in its own browser and cannot be exported. |
 | **Anonymous insights** | At `/insights`, partner organisations see counts by month, sub-city and type of abuse. Any count under 10 shows as "fewer than 10", and a second count is hidden when a total would reveal it. The rule runs on the server. Counts come only from stories she chose to add and from USSD reports. Demo data is labelled SYNTHETIC. |
 
-The decoy alert and the safety timer still send through the server, which uses a mock SMS provider in this prototype; see [Honest limitations](#honest-limitations).
+The decoy alert and the safety timer are sent by the server, because she cannot press Send herself in those moments. With `SMS_PROVIDER=textbee` they arrive as real SMS, sent from an Android phone with an Ethiopian SIM that runs the [textbee](https://textbee.dev) gateway app (see [Real SMS for the decoy code and the safety timer](#real-sms-for-the-decoy-code-and-the-safety-timer)). Because these SMS come from that phone's number, not hers, they start with her name if she gave one ("From [name]: …"). Without a provider the server uses a mock that sends nothing.
 
 <!-- TODO: uncomment when the screenshots exist (current UI, synthetic data only).
 <p>
@@ -88,7 +88,7 @@ Our answers to the organisers' six Do No Harm questions, taken from what the cod
 | Question | Our answer |
 |---|---|
 | **1. If someone picks up her phone, what can they see?** | A weather site. Its name, tab title and install name all say "Weather", and its icon is a sun and a cloud. Every in-app screen uses the address `/`, so browser history shows nothing. A wrong code just says "No city found"; there is no PIN screen. The app locks after 2 minutes idle or the moment she switches away, and locking drops the key and all decrypted data. If she is forced to open it, the decoy code shows a plain notes page and silently alerts her trusted people. |
-| **2. What is the least data we collect and still help?** | No account, name or phone number for her. Her phone signs in anonymously, and even that session is kept inside her encrypted storage. A story is a few choices plus a sub-city, never GPS; words and a voice note are optional. Trusted people stay encrypted on her phone. The silent alert SMS goes from her own phone, so their numbers and her location never reach our server; numbers reach the server only for the decoy alert and the safety timer. Those send a sub-city, plus her exact location only if she turns it on; the timer deletes it when she checks in or once the alert is sent. Server events hold an event name and a language, and are deleted after 30 days. |
+| **2. What is the least data we collect and still help?** | No account, name or phone number for her. Her phone signs in anonymously, and even that session is kept inside her encrypted storage. A story is a few choices plus a sub-city, never GPS; words and a voice note are optional. Trusted people stay encrypted on her phone. The silent alert SMS goes from her own phone, so their numbers and her location never reach our server; numbers reach the server only for the decoy alert and the safety timer. Those send a sub-city, plus her exact location and her name only if she adds them; the timer keeps them encrypted and deletes them when she checks in or once the alert is sent. Server events hold an event name and a language, and are deleted after 30 days. |
 | **3. Where is data stored and who can read it?** | On her phone, in IndexedDB, encrypted with AES-256-GCM under a key derived from her code (PBKDF2-SHA256, 150,000 iterations). The key is never stored. On the server, only share ciphertext and, after her yes, the share key wrapped with the chosen centre's RSA-OAEP public key. Only that centre's browser holds the private key. Row-level security limits each share to her device and that centre. Every open is logged and shown to her. |
 | **4. What does the AI do when someone is in danger?** | The AI is not asked. A reviewed keyword check runs on her phone and again on the server. Danger words show the danger card at once: silent alert, 991, 7711. Self-harm words show a support card with Talk to a person and 7711, and that message is never sent to the AI. Otherwise Gemini answers under fixed rules (no legal or medical verdicts, no invented services, no numbers except 991 and 7711), and the reply is filtered again before she sees it. |
 | **5. Does it work in her language, on her phone?** | Amharic by default, plus Afaan Oromoo and English. An installable web app, about 1.2 MB cached on the first visit, with self-hosted fonts and no third-party scripts. It works offline after one visit. Basic phones without data get the USSD menu. |
@@ -126,7 +126,7 @@ flowchart TB
   end
 
   gem["Gemini API"]
-  sms["SMS provider<br/>(mock today)"]
+  sms["SMS gateway<br/>(textbee phone, or mock)"]
   centre["Centre browser at /centre<br/>private key never leaves it"]
   basic["Basic phone<br/>USSD aggregator"]
 
@@ -253,9 +253,12 @@ With the Supabase values empty, everything runs inside one browser and nothing l
 | `VITE_DEMO_SPEED` | `.env.local` | `1` runs the safety timer at demo speed (1 minute = 1 second), on the phone. |
 | `GEMINI_API_KEY` | Edge Function secret | Key for Hewan's free-text replies. Never in a `VITE_` variable. |
 | `GEMINI_MODEL` | Edge Function secret | Required, no default. `.env.example` uses `gemini-3.8-flash`. |
-| `SMS_PROVIDER` | Edge Function secret | `mock`, the only provider today: logs a masked number and sends nothing. |
+| `SMS_PROVIDER` | Edge Function secret | `textbee` sends real SMS through the gateway phone; `mock` (the default) logs a masked number and sends nothing. |
+| `TEXTBEE_API_KEY` | Edge Function secret | API key from the textbee dashboard. Needed when `SMS_PROVIDER=textbee`. |
+| `TEXTBEE_DEVICE_ID` | Edge Function secret | Optional: which registered phone sends. Without it, textbee uses the default device. |
+| `SMS_DAILY_LIMIT` | Edge Function secret | Optional, default 40: real SMS per 24 hours across all users, so a public demo cannot drain the SIM. textbee's free plan allows 50 a day and 300 a month. |
 | `USSD_SHARED_SECRET` | Edge Function secret | The USSD aggregator sends it in the `x-ussd-secret` header. Only those calls can trigger an SMS. |
-| `CHECKIN_SECRET` | Edge Function secret | 32 or more random characters. Encrypts trusted-people numbers, and her location if she shares it, held by the server timer. |
+| `CHECKIN_SECRET` | Edge Function secret | 32 or more random characters. Encrypts what the server timer holds until it ends: trusted-people numbers, and her location and name if she gave them. |
 | `CRON_SECRET` | Edge Function secret and Vault (`cron_secret`) | Lets pg_cron call `checkin-tick`. |
 
 Supabase gives Edge Functions their project URL and server key automatically. `.env`, `.env.local` and every `.env.*` file except `.env.example` are git-ignored.
@@ -278,6 +281,24 @@ supabase secrets set GEMINI_API_KEY=<your-key> GEMINI_MODEL=gemini-3.8-flash SMS
 supabase functions deploy hewan send-alert checkin count-story insights
 supabase functions deploy ussd checkin-tick --no-verify-jwt   # each checks its own secret
 ```
+
+### Real SMS for the decoy code and the safety timer
+
+The server sends these alerts through an Android phone with an Ethiopian SIM and SMS credit, using the textbee gateway app. No sender name has to be registered, because the SMS go out as ordinary messages from that SIM.
+
+1. On the Android phone, install the textbee app from [textbee.dev](https://textbee.dev), sign in, and allow it to send SMS. Keep the phone charged and online.
+2. In the textbee dashboard, check that the phone is listed, then create an API key.
+3. Set the secrets and redeploy the three functions that send SMS:
+
+```bash
+supabase secrets set SMS_PROVIDER=textbee TEXTBEE_API_KEY=<key-from-dashboard> SMS_DAILY_LIMIT=40
+supabase functions deploy send-alert
+supabase functions deploy ussd checkin-tick --no-verify-jwt
+```
+
+4. Test: add a phone you have with you as a trusted person, then type the decoy code, or start a 1-minute safety timer and do not check in.
+
+Never commit the API key or the gateway phone's number. To go back to the mock, run `supabase secrets set SMS_PROVIDER=mock`.
 
 Then:
 
@@ -352,7 +373,7 @@ docs/           copy waiting for native-speaker review
 
 ## Honest limitations
 
-- **Server SMS is a mock.** The silent alert is real (an SMS from her own phone), but the decoy alert, the safety timer and USSD SMS go through the server, which logs a masked number and sends nothing.
+- **Server SMS runs on one Android phone.** With `SMS_PROVIDER=textbee`, the decoy alert and the safety timer send real SMS, but only while the gateway phone is on, charged and online, and within textbee's free plan (50 a day, 300 a month) and our daily limit. The SMS come from that phone's number, so they rely on her name to say who needs help. This suits a demo and a small pilot, not a national service. An Ethiopian SMS company (for example AfroMessage) is the next step; its API is not public, so it is not connected yet. Without a provider, the server uses a mock that sends nothing.
 - **The silent alert is not silent on screen.** Her SMS app opens and she presses Send herself, and the message stays in her sent messages until she deletes it. Group SMS links (`sms:` with several numbers) behave differently across Android and iPhone apps; the one-button-per-person list is the fallback. TODO: record the results of the real-phone tests (Android and iPhone).
 - **USSD is not on a live short code.** It runs in the simulator and through the Edge Function. The "I am in danger" option shows 991 and 7711 but cannot alert trusted people, because basic-phone users cannot register them yet; its menu text must change before launch. A one-time code from "save my story" cannot be opened at a centre yet.
 - **"Talk to a person" call-back is simulated.** Calling 7711 is the real route today.
@@ -380,7 +401,7 @@ docs/           copy waiting for native-speaker review
 
 **Next 6 months**
 - Live USSD short code: an aggregator, then approval on Ethio Telecom and Safaricom Ethiopia, then free access through partners.
-- A server SMS gateway, so alerts are truly silent.
+- An Ethiopian SMS company in place of the gateway phone, with a registered sender name, so server alerts scale and come from a known sender.
 - Data hosted in Ethiopia.
 - A counsellor dashboard aligned with the National GBV Case Management Guideline.
 - A directory beyond Addis Ababa.

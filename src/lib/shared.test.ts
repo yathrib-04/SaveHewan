@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import { chipsFor, cleanReply, detectCrisis, filterOutput, parseTurns, scrub } from '../../supabase/functions/_shared/hewanCore.ts';
 import { canOpenLevel, hasCertificate } from '../features/learn/progress.ts';
 import { handleUssd } from '../../supabase/functions/_shared/ussd.ts';
-import { parseAlert, parseLocation } from '../../supabase/functions/_shared/alertInput.ts';
+import { parseAlert, parseLocation, parseSender } from '../../supabase/functions/_shared/alertInput.ts';
 import { alertMessage } from '../../supabase/functions/_shared/alertText.ts';
-import { maskPhone } from '../../supabase/functions/_shared/sms.ts';
+import { getProvider, maskPhone, textbeeProvider, toInternational } from '../../supabase/functions/_shared/sms.ts';
 
 const deps = { makeCode: () => 'ABC-DEF', makeAppt: () => '1234' };
 
@@ -287,5 +287,58 @@ describe('offline silent alert (SMS)', () => {
     }
     const a = parseAlert({ lang: 'en', trigger: 'timer', subcity: 'Bole', contacts: [{ name: 'Test User 01', phone: '0900000000' }], location: { lat: 9.01, lng: 38.76 } });
     expect(alertMessage('en', a!.subcity, a!.location)).toBe('I need help. This is an automatic message. My area: Bole https://maps.google.com/?q=9.01000,38.76000');
+  });
+});
+
+describe('server SMS (decoy code and safety timer)', () => {
+  it('writes Ethiopian numbers in international format for the gateway', () => {
+    expect(toInternational('0911 22 33 44')).toBe('+251911223344');
+    expect(toInternational('0711-223344')).toBe('+251711223344');
+    expect(toInternational('911223344')).toBe('+251911223344');
+    expect(toInternational('251911223344')).toBe('+251911223344');
+    expect(toInternational('+251911223344')).toBe('+251911223344');
+    expect(toInternational('00441234567890')).toBe('+441234567890');
+  });
+
+  it('sends through textbee with the key in a header and never logs the message', async () => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const fakeFetch = (async (url: string, init: RequestInit) => {
+      calls.push({ url, init });
+      return new Response(JSON.stringify({ data: { success: true } }), { status: 200 });
+    }) as unknown as typeof fetch;
+    const logs: string[] = [];
+    const orig = console.info;
+    console.info = (m: string) => { logs.push(m); };
+    try {
+      const r = await textbeeProvider('test-key', 'device-1', fakeFetch).send('0900000000', 'From Test: I need help.');
+      expect(r.ok).toBe(true);
+    } finally { console.info = orig; }
+    expect(calls[0].url).toBe('https://api.textbee.dev/api/v1/gateway/send-sms');
+    expect((calls[0].init.headers as Record<string, string>)['x-api-key']).toBe('test-key');
+    expect(JSON.parse(calls[0].init.body as string)).toEqual({ recipients: ['+251900000000'], message: 'From Test: I need help.', deviceId: 'device-1' });
+    expect(logs.join(' ')).not.toContain('I need help');
+    expect(logs.join(' ')).not.toContain('0900000000');
+  });
+
+  it('reports failure instead of pretending, when textbee refuses or is not set up', async () => {
+    const refuse = (async () => new Response('{}', { status: 401 })) as unknown as typeof fetch;
+    const orig = console.info;
+    console.info = () => {};
+    try {
+      expect((await textbeeProvider('bad', undefined, refuse).send('0900000000', 'x')).ok).toBe(false);
+      expect((await getProvider('textbee', () => undefined).send('0900000000', 'x')).ok).toBe(false);
+    } finally { console.info = orig; }
+    expect(getProvider(undefined).name).toBe('mock');
+  });
+
+  it('accepts only a plain name for "From …", so the sender cannot carry other text', () => {
+    expect(parseSender('  Test   Name ')).toBe('Test Name');
+    expect(parseSender('ሙከራ ስም')).toBe('ሙከራ ስም');
+    for (const bad of ['', '   ', 'Call 0911223344', 'see https://x.example', 'A'.repeat(31), '...', 42, null]) {
+      expect(parseSender(bad)).toBeNull();
+    }
+    const a = parseAlert({ lang: 'en', trigger: 'decoy', subcity: 'Bole', from: 'Test Name', contacts: [{ name: 'Test User 01', phone: '0900000000' }] });
+    expect(alertMessage('en', a!.subcity, a!.location, a!.from)).toBe('From Test Name: I need help. This is an automatic message. My area: Bole');
+    for (const lang of ['am', 'om'] as const) expect(alertMessage(lang, 'Bole', null, 'Test')).toContain('Test');
   });
 });

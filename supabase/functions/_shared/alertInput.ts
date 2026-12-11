@@ -3,7 +3,18 @@ import { SUBCITIES } from './alertText.ts';
 import { validPhone } from './sms.ts';
 
 export interface AlertContact { name: string; phone: string }
-export interface ValidAlert { contacts: AlertContact[]; subcity: string; lang: 'am' | 'om' | 'en'; trigger: 'sos' | 'decoy' | 'timer'; location: { lat: number; lng: number } | null }
+/** from: her name as her trusted people know her, or null. Server SMS do not come from her number, so this says who needs help. */
+export interface ValidAlert { contacts: AlertContact[]; subcity: string; lang: 'am' | 'om' | 'en'; trigger: 'sos' | 'decoy' | 'timer'; location: { lat: number; lng: number } | null; from: string | null }
+
+/**
+ * Her name for the alert: letters (any script, Ethiopic included), spaces, . ' - only, at most 30 characters.
+ * No digits or links, so nobody can use our SMS sender to send other text to other people.
+ */
+export function parseSender(v: unknown): string | null {
+  if (typeof v !== 'string') return null;
+  const t = v.normalize('NFC').replace(/\s+/g, ' ').trim();
+  return t.length >= 1 && t.length <= 30 && /^[\p{L}\p{M} .'-]+$/u.test(t) && /\p{L}/u.test(t) ? t : null;
+}
 
 /** A real latitude/longitude, or null. */
 export function parseLocation(v: unknown): { lat: number; lng: number } | null {
@@ -25,5 +36,5 @@ export function parseAlert(b: unknown): ValidAlert | null {
     .slice(0, 5)
     .map((c) => ({ name: String(c.name ?? '').slice(0, 40), phone: c.phone.trim() }));
   if (!contacts.length) return null;
-  return { contacts, subcity, lang, trigger, location: parseLocation(o.location) };
+  return { contacts, subcity, lang, trigger, location: parseLocation(o.location), from: parseSender(o.from) };
 }

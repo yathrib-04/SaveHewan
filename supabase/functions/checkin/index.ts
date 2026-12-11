@@ -1,6 +1,7 @@
 // Safety timer on the server: start / ok / extend / location. The scheduled `checkin-tick` fires overdue timers.
 // subcity = where she said she is going. Her exact location is held only if she chose to share it, sealed,
-// and deleted with the row (on "I am OK", or by checkin-tick once the alert is sent).
+// and deleted with the row (on "I am OK", or by checkin-tick once the alert is sent). Her name, if she gave
+// one, is sealed the same way so the alert says who it is from.
 import { parseAlert, parseLocation } from '../_shared/alertInput.ts';
 import { seal } from '../_shared/sealed.ts';
 import { json, makeLimiter, preflight } from '../_shared/server.ts';
@@ -30,6 +31,7 @@ Deno.serve(async (req) => {
       device_id: uid, due_at: due, subcity: a.subcity, lang: a.lang,
       contacts_encrypted_for_send: await seal(SECRET, a.contacts),
       location_sealed: a.location ? await seal(SECRET, a.location) : null,
+      from_sealed: a.from ? await seal(SECRET, a.from) : null,
     }).select('id, due_at').single();
     if (error) return json({ error: 'db' }, 500);
     await logEvent('timer_started', a.lang);

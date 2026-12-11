@@ -1,14 +1,14 @@
-// Silent alert: SMS to her trusted people through a pluggable provider ("mock" for the hackathon).
-// Only the sub-city is sent, never GPS unless she switched precise location on.
+// Server alert (decoy code; the timer goes through checkin-tick): SMS to her trusted people through the
+// configured provider (SMS_PROVIDER: "mock" sends nothing, "textbee" sends a real SMS from the gateway phone).
+// A sub-city, her exact location only if she switched it on, and her name only if she gave one.
 // Numbers are used for sending and then dropped: never stored, never logged unmasked.
 import { alertMessage } from '../_shared/alertText.ts';
 import { parseAlert } from '../_shared/alertInput.ts';
-import { getProvider } from '../_shared/sms.ts';
 import { json, makeLimiter, preflight } from '../_shared/server.ts';
-import { callerId, logEvent } from '../_shared/supa.ts';
+import { callerId, logEvent, smsSender } from '../_shared/supa.ts';
 
 const limit = makeLimiter(6, 10 * 60 * 1000);
-const provider = getProvider(Deno.env.get('SMS_PROVIDER'));
+const provider = smsSender();
 
 Deno.serve(async (req) => {
   const pre = preflight(req); if (pre) return pre;
@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
   if (!limit(uid)) return json({ ok: false, error: 'rate' }, 429);
   const a = parseAlert(await req.json().catch(() => null));
   if (!a) return json({ ok: false, error: 'invalid' }, 400);
-  const body = alertMessage(a.lang, a.subcity, a.location);
+  const body = alertMessage(a.lang, a.subcity, a.location, a.from);
   const results = await Promise.all(a.contacts.map((c) => provider.send(c.phone, body).catch(() => ({ ok: false }))));
   const ok = results.some((r) => r.ok);
   await logEvent(ok ? `alert_${a.trigger}` : 'alert_failed', a.lang);

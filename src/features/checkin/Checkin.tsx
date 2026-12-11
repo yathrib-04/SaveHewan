@@ -58,7 +58,7 @@ export function CheckinScreen() {
     (async () => {
       if (!checkin.id) {
         const location = checkin.shareLoc ? await getLocationSilently() : null;
-        await api.sendAlert({ contacts: people.contacts, subcity: checkin.area ?? people.area, lang, trigger: 'timer', location }).catch(() => undefined);
+        await api.sendAlert({ contacts: people.contacts, subcity: checkin.area ?? people.area, lang, trigger: 'timer', location, from: people.myName || null }).catch(() => undefined);
       }
       await saveCheckin(null);
       setEnd('alert');
@@ -74,7 +74,7 @@ export function CheckinScreen() {
       const location = shareLoc ? await getLocation(6000) : null;
       const startedAt = Date.now();
       if (clientSide) return await saveCheckin({ id: null, dueAt: startedAt + mins * (DEMO ? 1000 : 60_000), demo: DEMO, startedAt, area: dest, shareLoc });
-      const r = await api.startCheckin({ minutes: mins, subcity: dest, lang, contacts: people.contacts, location });
+      const r = await api.startCheckin({ minutes: mins, subcity: dest, lang, contacts: people.contacts, location, from: people.myName || null });
       if (!r) throw new Error('no checkin');
       await saveCheckin({ id: r.id, dueAt: new Date(r.due_at).getTime(), demo: false, startedAt, area: dest, shareLoc });
     } catch { setErr(true); } finally { setStarting(false); }

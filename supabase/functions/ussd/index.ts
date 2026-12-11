@@ -2,12 +2,12 @@
 // as form data or JSON and answers in plain text starting with "CON " or "END ".
 // The phone number is never stored with a report and is masked in logs.
 import { formatUssd, handleUssd } from '../_shared/ussd.ts';
-import { getProvider, maskPhone, validPhone } from '../_shared/sms.ts';
+import { maskPhone, validPhone } from '../_shared/sms.ts';
 import { corsHeaders, preflight } from '../_shared/server.ts';
-import { adminClient, callerId, logEvent } from '../_shared/supa.ts';
+import { adminClient, callerId, logEvent, smsSender } from '../_shared/supa.ts';
 import { ABUSE_TYPES } from '../_shared/taxonomy.ts';
 
-const provider = getProvider(Deno.env.get('SMS_PROVIDER'));
+const provider = smsSender();
 const SHARED = Deno.env.get('USSD_SHARED_SECRET');
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 

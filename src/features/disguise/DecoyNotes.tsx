@@ -40,7 +40,7 @@ export function DecoyNotes({ unlocked, onExit }: { unlocked: Unlocked; onExit: (
       const api = makeSurvivorApi(vaultAuthStorage(vault, auth));
       close = () => api.close();
       const location = copy.precise ? await getLocationSilently() : null;
-      const r = await api.sendAlert({ contacts: copy.contacts, subcity: copy.area, lang: copy.lang, trigger: 'decoy', location }).catch(() => null);
+      const r = await api.sendAlert({ contacts: copy.contacts, subcity: copy.area, lang: copy.lang, trigger: 'decoy', location, from: copy.myName || null }).catch(() => null);
       console.info(r?.ok ? `[demo] decoy: silent alert sent${r.simulated ? ' (simulated: no SMS provider)' : ''}` : '[demo] decoy: silent alert failed');
       if (!dead) setAlert(r?.ok ? 'sent' : 'failed');
     })().catch(() => { if (!dead) setAlert('failed'); });
