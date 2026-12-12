@@ -315,9 +315,13 @@ export const EXTRA = {
   digTitle: ["Keep learning", "የበለጠ ማወቅ ትፈልጊያለሽ? ጠለቅ ብለሽ ተማሪ፦", "Dabalataan beekuu barbaadda? Gadi fageessii baradhu:"],
   // ---- Her name for alerts the server sends (Dec 2026) ----
   // REVIEW: native speaker
-  myName: ["Nickname (what your close people call you)", "የቅጽል ስምሽ (የቅርብ ሰዎችሽ የሚጠሩሽ)", "Maqaa waamichaa (akka namoonni sitti dhihoo si waaman)"],
+  myName: ["Nickname", "የቅጽል ስም", "Maqaa waamichaa"],
+  // REVIEW: native speaker. Placeholder inside the field.
+  myNamePh: ["What close people call you", "የቅርብ ሰዎችሽ የሚጠሩሽ", "Akka namoonni sitti dhihoo si waaman"],
   // REVIEW: native speaker. Label for the optional code word on the trusted people screen.
-  codeWord: ["Code word (agree on it with your trusted people)", "የሚስጥር ቃል (ከምታምኛቸው ሰዎች ጋር ተስማሙበት)", "Jecha icciitii (namoota amanamoo wajjin irratti waliigalaa)"],
+  codeWord: ["Code word", "የሚስጥር ቃል", "Jecha icciitii"],
+  // REVIEW: native speaker. Placeholder inside the field.
+  codeWordPh: ["Agreed with trusted people", "ከምታምኛቸው ሰዎች ጋር ተስማሙበት", "Namoota amanamoo wajjin irratti waliigalaa"],
   // REVIEW: native speaker. Section title on the trusted people screen.
   peopleList: ["People who get your alerts", "ማንቂያሽን የሚቀበሉ ሰዎች", "Namoota akeekkachiisa kee argatan"],
   // REVIEW: native speaker
