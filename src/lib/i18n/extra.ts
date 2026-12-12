@@ -210,11 +210,15 @@ export const EXTRA = {
   // REVIEW: native speaker
   smsSub: ['Your SMS app opens with the message ready. Press Send there. It uses the normal phone network, not data.', 'የኤስኤምኤስ መተግበሪያሽ መልእክቱ ተዘጋጅቶ ይከፈታል። እዚያ «ላክ»ን ተጫኚ። የሚጠቀመው መደበኛውን የስልክ መስመር ነው እንጂ ዳታ አይደለም።', "Appiin SMS kee ergaa qophaa'een bana. Achitti 'Ergi' tuqi. Kun sarara bilbilaa idilee fayyadama, daataa miti."],
   // REVIEW: native speaker. The SMS she sends; {area} is her sub-city. Plural "you" in am/om: it may go to several people.
-  smsAlertMsg: ['I need help. I am near {area}. Please call me or come.', 'እርዳታ እፈልጋለሁ። {area} አካባቢ ነኝ። እባካችሁ ደውሉልኝ ወይም ኑ።', 'Gargaarsa nan barbaada. Naannoo {area} nan jira. Maaloo naaf bilbilaa ykn kottaa.'],
+  smsAlertMsg: ["I am in danger and need help now. I am near {area}. Please come, or call the police on 991. Do not call me, it may not be safe to answer.", "አደጋ ላይ ነኝ፤ አሁኑኑ እርዳታ እፈልጋለሁ። {area} አካባቢ ነኝ። እባካችሁ ኑ፣ ወይም ለፖሊስ በ991 ደውሉ። አትደውሉልኝ፤ ስልኩን ማንሳት ለእኔ አደገኛ ሊሆን ይችላል።", "Balaa keessan jira, amma gargaarsa nan barbaada. Naannoo {area} nan jira. Maaloo kottaa, ykn poolisiidhaaf 991 irratti bilbilaa. Anaaf hin bilbilinaa, bilbila kaasuun naaf balaa ta'uu danda'a."],
   // REVIEW: native speaker. Sent when only her usual area (from setup) is known; {area} is that sub-city.
-  smsAlertUsual: ['I need help. My usual area is {area}. Please call me or come.', 'እርዳታ እፈልጋለሁ። ብዙ ጊዜ የምገኘው {area} አካባቢ ነው። እባካችሁ ደውሉልኝ ወይም ኑ።', "Gargaarsa nan barbaada. Naannoon ani yeroo baay'ee itti argamu {area} dha. Maaloo naaf bilbilaa ykn kottaa."],
+  smsAlertUsual: ["I am in danger and need help now. My usual area is {area}. Please come, or call the police on 991. Do not call me, it may not be safe to answer.", "አደጋ ላይ ነኝ፤ አሁኑኑ እርዳታ እፈልጋለሁ። ብዙ ጊዜ የምገኘው {area} አካባቢ ነው። እባካችሁ ኑ፣ ወይም ለፖሊስ በ991 ደውሉ። አትደውሉልኝ፤ ስልኩን ማንሳት ለእኔ አደገኛ ሊሆን ይችላል።", "Balaa keessan jira, amma gargaarsa nan barbaada. Naannoon ani yeroo baay'ee itti argamu {area} dha. Maaloo kottaa, ykn poolisiidhaaf 991 irratti bilbilaa. Anaaf hin bilbilinaa, bilbila kaasuun naaf balaa ta'uu danda'a."],
   // REVIEW: native speaker. Sent when her phone found where she is; a map link follows the colon.
-  smsAlertLoc: ['I need help. Please call me or come. My location:', 'እርዳታ እፈልጋለሁ። እባካችሁ ደውሉልኝ ወይም ኑ። ያለሁበት ቦታ፦', 'Gargaarsa nan barbaada. Maaloo naaf bilbilaa ykn kottaa. Bakki ani jiru:'],
+  smsAlertLoc: ["I am in danger and need help now. Please come, or call the police on 991. Do not call me, it may not be safe to answer. My location on Google Maps:", "አደጋ ላይ ነኝ፤ አሁኑኑ እርዳታ እፈልጋለሁ። እባካችሁ ኑ፣ ወይም ለፖሊስ በ991 ደውሉ። አትደውሉልኝ፤ ስልኩን ማንሳት ለእኔ አደገኛ ሊሆን ይችላል። ያለሁበት ቦታ (Google Maps)፦", "Balaa keessan jira, amma gargaarsa nan barbaada. Maaloo kottaa, ykn poolisiidhaaf 991 irratti bilbilaa. Anaaf hin bilbilinaa, bilbila kaasuun naaf balaa ta'uu danda'a. Bakki ani jiru (Google Maps):"],
+  // REVIEW: native speaker. First line of her SMS when she gave her name on the trusted people screen.
+  smsFrom: ["This is {name}.", "እኔ {name} ነኝ።", "Ani {name} dha."],
+  // REVIEW: native speaker. The code word alone, after her name in the SMS: never labelled as a code word.
+  smsCode: ["{word}.", "{word}።", "{word}."],
   // REVIEW: native speaker
   smsAreaNow: ['Where are you now?', 'አሁን የት ነሽ?', 'Amma eessa jirta?'],
   // REVIEW: native speaker
@@ -307,9 +311,13 @@ export const EXTRA = {
   digTitle: ["Keep learning", "የበለጠ ማወቅ ትፈልጊያለሽ? ጠለቅ ብለሽ ተማሪ፦", "Dabalataan beekuu barbaadda? Gadi fageessii baradhu:"],
   // ---- Her name for alerts the server sends (Dec 2026) ----
   // REVIEW: native speaker
-  myName: ['Your name (as your trusted people know you)', 'ስምሽ (የምታምኛቸው ሰዎች በሚያውቁሽ)', 'Maqaa kee (akka namoonni amanamoon si beekan)'],
+  myName: ["Nickname (what your close people call you)", "የቅጽል ስምሽ (የቅርብ ሰዎችሽ የሚጠሩሽ)", "Maqaa waamichaa (akka namoonni sitti dhihoo si waaman)"],
   // REVIEW: native speaker
-  myNameSub: ['Added to the decoy and safety timer alerts. They come from another number, so this tells them it is you. Optional.', 'በማታለያ ኮድና በደህንነት ሰዓት ማንቂያዎች ላይ ይጨመራል። እነዚህ ከሌላ ቁጥር ስለሚመጡ አንቺ መሆንሽን ያሳውቃቸዋል። አማራጭ ነው።', "Akeekkachiisa koodii gowwoomsaa fi sa'aatii nageenyaa irratti dabalama. Isaan lakkoofsa biraa irraa waan dhufaniif, kun akka ati taate isaan beeksisa. Filannoo dha."],
+  myNameSub: ["Added to the start of your alerts (\"This is …\"), so they know it is you. Optional.", "አንቺ መሆንሽን እንዲያውቁ በማንቂያዎችሽ መጀመሪያ ላይ ይጨመራል (\"እኔ … ነኝ\")። አማራጭ ነው።", "Akka si ta'uu beekaniif, jalqaba akeekkachiisa keetii irratti dabalama (\"Ani … dha\"). Filannoodha."],
+  // REVIEW: native speaker. Label for the optional code word on the trusted people screen.
+  codeWord: ["Code word (agree on it with your trusted people)", "የሚስጥር ቃል (ከምታምኛቸው ሰዎች ጋር ተስማሙበት)", "Jecha icciitii (namoota amanamoo wajjin irratti waliigalaa)"],
+  // REVIEW: native speaker
+  codeWordSub: ["A word you agree on with them in person. Your SMS alert includes just the word, so they know it is really you and not a scam. Not your secret code. Optional.", "ከእነሱ ጋር በአካል የምትስማሙበት ቃል። እውነትም አንቺ መሆንሽን እንጂ ማጭበርበር አለመሆኑን እንዲያውቁ የኤስኤምኤስ ማንቂያሽ ቃሉን ብቻ ይይዛል። የመክፈቻ ኮድሽ አይደለም። አማራጭ ነው።", "Jecha isaan wajjin fuulduraan irratti waliigaltan. Akka dhugumaan si ta'uu fi gowwoomsaa akka hin taane beekaniif, ergaan SMS kee jecha qofa of keessaa qaba. Koodii icciitii kee miti. Filannoodha."],
   // ---- Location: usual area and live location (Dec 2026) ----
   // REVIEW: native speaker
   usualArea: ['Your usual area', 'ብዙ ጊዜ የምትገኚበት አካባቢ', "Naannoo kee isa yeroo baay'ee"],

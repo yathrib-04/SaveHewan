@@ -19,6 +19,8 @@ export function PeopleScreen() {
   const validPhone = /^\+?\d[\d\s-]{6,16}\d$/.test(phone.trim());
   const [loc, setLoc] = useState<LocCheck>('idle');
   const [myName, setMyName] = useState(people.myName ?? '');
+  const [codeWord, setCodeWord] = useState(people.codeWord ?? '');
+  const saveCode = () => { const v = codeWord.replace(/\s+/g, ' ').trim(); if (v !== (people.codeWord ?? '')) void savePeople({ ...people, codeWord: v || undefined }); };
   const saveName = () => { const v = myName.replace(/\s+/g, ' ').trim(); if (v !== (people.myName ?? '')) void savePeople({ ...people, myName: v || undefined }); };
 
   useEffect(() => {
@@ -61,6 +63,13 @@ export function PeopleScreen() {
         onChange={(e) => setMyName(e.target.value.replace(/[^\p{L}\p{M} .'-]/gu, ''))} onBlur={saveName}
         onKeyDown={(e) => { if (e.key === 'Enter') saveName(); }} />
       <div className="text-[14px] text-muted leading-normal -mt-1">{s.myNameSub}</div>
+
+      <label htmlFor="code-word" className="text-[17px] font-semibold mt-3">{s.codeWord}</label>
+      {/* Letters only: no digits, so her unlock code can never end up in an SMS. */}
+      <input id="code-word" value={codeWord} maxLength={30} autoComplete="off" className={input}
+        onChange={(e) => setCodeWord(e.target.value.replace(/[^\p{L}\p{M} .'-]/gu, ''))} onBlur={saveCode}
+        onKeyDown={(e) => { if (e.key === 'Enter') saveCode(); }} />
+      <div className="text-[14px] text-muted leading-normal -mt-1">{s.codeWordSub}</div>
 
       <label htmlFor="alert-area" className="text-[17px] font-semibold mt-3">{s.usualArea}</label>
       <select id="alert-area" value={people.area} onChange={(e) => savePeople({ ...people, area: e.target.value })} className="h-[54px] px-3.5 rounded-2xl border border-line2 bg-white text-[16px]">

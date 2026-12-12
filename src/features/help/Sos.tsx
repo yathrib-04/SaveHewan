@@ -49,7 +49,7 @@ export function Sos() {
   // Ask where she is only when no position will come (switched off or not found), not while it is still loading,
   // so the screen does not jump under her finger.
   const askArea = !useLoc || fix === null;
-  const msg = alertSmsText({ located: s.smsAlertLoc, near: s.smsAlertMsg, usual: s.smsAlertUsual }, here ?? people.area, useLoc ? fix : null, here !== null);
+  const msg = alertSmsText({ located: s.smsAlertLoc, near: s.smsAlertMsg, usual: s.smsAlertUsual, from: s.smsFrom, code: s.smsCode }, here ?? people.area, useLoc ? fix : null, here !== null, people.myName, people.codeWord);
   const several = contacts.length > 1;
   // With several people she may need to come back and send one by one, so opening the SMS app
   // must not lock the app. With one person the normal lock applies: she comes back to the weather.

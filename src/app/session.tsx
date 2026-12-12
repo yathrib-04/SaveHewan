@@ -8,7 +8,8 @@ import { metresBetween, watchLocation } from '../lib/location.ts';
 import { vaultAuthStorage, type DuressCopy } from '../lib/vaultAuth.ts';
 
 /** myName: her name as her trusted people know her, for alerts the server sends (optional; older data has none). */
-export interface People { contacts: Contact[]; area: string; precise: boolean; myName?: string }
+/** codeWord: a word she agreed on with her trusted people, added to her SMS alert so they know it is really her (optional). */
+export interface People { contacts: Contact[]; area: string; precise: boolean; myName?: string; codeWord?: string }
 export interface VoiceNote { sec: number; mime: string; data: string }
 /** place: "Where did it happen?" (added later: stories saved before have none). */
 /** counted: she opted in once to the anonymous counts (sub-city + types only), so it is never counted twice. */

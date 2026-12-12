@@ -258,16 +258,23 @@ describe('offline silent alert (SMS)', () => {
   it('uses her current location when the phone found it, otherwise an honest sub-city', async () => {
     const { alertSmsText } = await import('./offline.ts');
     const s = strings('en');
-    const t = { located: s.smsAlertLoc, near: s.smsAlertMsg, usual: s.smsAlertUsual };
+    const t = { located: s.smsAlertLoc, near: s.smsAlertMsg, usual: s.smsAlertUsual, from: s.smsFrom, code: s.smsCode };
     // Position found: the map link says where she is, so no sub-city that may be out of date.
     expect(alertSmsText(t, 'Bole', { lat: 9.0123456, lng: 38.7612345 }))
-      .toBe('I need help. Please call me or come. My location: https://maps.google.com/?q=9.01235,38.76123');
+      .toBe('I am in danger and need help now. Please come, or call the police on 991. Do not call me, it may not be safe to answer. My location on Google Maps: https://maps.google.com/?q=9.01235,38.76123');
     // No position: her usual area from setup, said as such...
-    expect(alertSmsText(t, 'Bole')).toBe('I need help. My usual area is Bole. Please call me or come.');
+    expect(alertSmsText(t, 'Bole')).toBe('I am in danger and need help now. My usual area is Bole. Please come, or call the police on 991. Do not call me, it may not be safe to answer.');
     expect(alertSmsText(t, 'Bole', null)).not.toContain('maps');
     expect(alertSmsText(t, 'Bole', { lat: NaN, lng: 38.7 })).not.toContain('maps');
     // ...or the sub-city she picked on the alert screen just now.
-    expect(alertSmsText(t, 'Lideta', null, true)).toBe('I need help. I am near Lideta. Please call me or come.');
+    expect(alertSmsText(t, 'Lideta', null, true)).toContain('I am near Lideta.');
+    // Her name first when she gave one; nothing when she did not.
+    expect(alertSmsText(t, 'Bole', null, false, 'Sara')).toMatch(/^This is Sara\. I am in danger/);
+    expect(alertSmsText(t, 'Bole', null, false, '  ')).toMatch(/^I am in danger/);
+    // The code word they agreed on, alone after her name: never labelled as a code word.
+    expect(alertSmsText(t, 'Bole', null, false, 'Sara', 'mango')).toMatch(/^This is Sara\. Mango\. I am in danger/);
+    expect(alertSmsText(t, 'Bole', null, false, undefined, 'mango')).toMatch(/^Mango\. I am in danger/);
+    expect(alertSmsText(t, 'Bole', null, false, 'Sara', 'mango')).not.toMatch(/code word/i);
     expect(alertSmsText(t, '')).toContain('Addis Ababa');
   });
 
@@ -276,7 +283,10 @@ describe('offline silent alert (SMS)', () => {
       const s = strings(lang);
       for (const msg of [s.smsAlertMsg, s.smsAlertUsual]) expect(msg).toContain('{area}');
       expect(s.smsAlertLoc).not.toContain('{area}');
-      for (const msg of [s.smsAlertMsg, s.smsAlertUsual, s.smsAlertLoc]) expect(msg).not.toMatch(/\d/); // no phone numbers in the message itself
+      expect(s.smsFrom).toContain('{name}');
+      expect(s.smsCode).toContain('{word}');
+      // The only number in the message is the real police number, 991.
+      for (const msg of [s.smsAlertMsg, s.smsAlertUsual, s.smsAlertLoc]) expect(msg.replace('991', '')).not.toMatch(/\d/);
     }
   });
 
