@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
   if (!limit(uid)) return json({ ok: false, error: 'rate' }, 429);
   const a = parseAlert(await req.json().catch(() => null));
   if (!a) return json({ ok: false, error: 'invalid' }, 400);
-  const body = alertMessage(a.lang, a.subcity, a.location, a.from);
+  const body = alertMessage(a.lang, a.subcity, a.location, a.from, a.code, a.trigger === 'timer');
   const results = await Promise.all(a.contacts.map((c) => provider.send(c.phone, body).catch(() => ({ ok: false }))));
   const ok = results.some((r) => r.ok);
   await logEvent(ok ? `alert_${a.trigger}` : 'alert_failed', a.lang);

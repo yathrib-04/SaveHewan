@@ -87,7 +87,7 @@ export function SessionProvider({ unlocked, children }: { unlocked: Unlocked; ch
   const savePeople = useCallback(async (p: People) => {
     setPeople(p);
     await vault.setOne('people', p);
-    await vault.setDuressCopy({ contacts: p.contacts, area: p.area, lang, precise: p.precise, myName: p.myName } satisfies DuressCopy);
+    await vault.setDuressCopy({ contacts: p.contacts, area: p.area, lang, precise: p.precise, myName: p.myName, codeWord: p.codeWord } satisfies DuressCopy);
   }, [vault, lang]);
 
   const saveStory = useCallback(async (s: Story) => { setStory(s); await vault.setOne('story', s); }, [vault]);

@@ -69,7 +69,7 @@ export function localSurvivor(): SurvivorApi {
   return {
     ...publicApi,
     async sendAlert(input) {
-      console.info(`[local demo] alert NOT sent: trigger=${input.trigger} contacts=${input.contacts.length} subcity=${input.subcity} location=${input.location ? 'yes' : 'no'} name=${input.from ? 'yes' : 'no'}`);
+      console.info(`[local demo] alert NOT sent: trigger=${input.trigger} contacts=${input.contacts.length} subcity=${input.subcity} location=${input.location ? 'yes' : 'no'} name=${input.from ? 'yes' : 'no'} code=${input.code ? 'yes' : 'no'}`);
       await delay(300);
       return { ok: true, simulated: true };
     },

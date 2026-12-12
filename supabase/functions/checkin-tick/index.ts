@@ -29,8 +29,12 @@ Deno.serve(async (req) => {
     try {
       const contacts = await unseal<AlertContact[]>(SECRET, r.contacts_encrypted_for_send);
       const location = r.location_sealed ? await unseal<{ lat: number; lng: number }>(SECRET, r.location_sealed).catch(() => null) : null;
-      const from = r.from_sealed ? await unseal<string>(SECRET, r.from_sealed).catch(() => null) : null;
-      const body = alertMessage(r.lang, r.subcity, location, from);
+      // Older rows sealed only her name (a string); newer ones seal { name, code }.
+      const sender = r.from_sealed ? await unseal<string | { name?: string | null; code?: string | null }>(SECRET, r.from_sealed).catch(() => null) : null;
+      const from = typeof sender === 'string' ? sender : sender?.name ?? null;
+      const code = sender && typeof sender === 'object' ? sender.code ?? null : null;
+      // The timer's sub-city is where she said she was going.
+      const body = alertMessage(r.lang, r.subcity, location, from, code, true);
       await Promise.all(contacts.map((c) => provider.send(c.phone, body).catch(() => ({ ok: false }))));
       fired++;
       await logEvent('timer_fired', r.lang);

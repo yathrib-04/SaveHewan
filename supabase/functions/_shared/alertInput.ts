@@ -4,7 +4,7 @@ import { validPhone } from './sms.ts';
 
 export interface AlertContact { name: string; phone: string }
 /** from: her name as her trusted people know her, or null. Server SMS do not come from her number, so this says who needs help. */
-export interface ValidAlert { contacts: AlertContact[]; subcity: string; lang: 'am' | 'om' | 'en'; trigger: 'sos' | 'decoy' | 'timer'; location: { lat: number; lng: number } | null; from: string | null }
+export interface ValidAlert { contacts: AlertContact[]; subcity: string; lang: 'am' | 'om' | 'en'; trigger: 'sos' | 'decoy' | 'timer'; location: { lat: number; lng: number } | null; from: string | null; code: string | null }
 
 /**
  * Her name for the alert: letters (any script, Ethiopic included), spaces, . ' - only, at most 30 characters.
@@ -36,5 +36,5 @@ export function parseAlert(b: unknown): ValidAlert | null {
     .slice(0, 5)
     .map((c) => ({ name: String(c.name ?? '').slice(0, 40), phone: c.phone.trim() }));
   if (!contacts.length) return null;
-  return { contacts, subcity, lang, trigger, location: parseLocation(o.location), from: parseSender(o.from) };
+  return { contacts, subcity, lang, trigger, location: parseLocation(o.location), from: parseSender(o.from), code: parseSender(o.code) };
 }

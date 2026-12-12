@@ -8,7 +8,7 @@ export interface Contact { id: number; name: string; phone: string }
 export interface GeoPoint { lat: number; lng: number }
 
 /** from: her name as her trusted people know her (server SMS do not come from her number). */
-export interface AlertInput { contacts: Contact[]; subcity: string; lang: Lang; /** What fired the alert. 'decoy' = her decoy code was typed (sent silently). */ trigger: 'sos' | 'decoy' | 'timer'; location?: GeoPoint | null; from?: string | null }
+export interface AlertInput { contacts: Contact[]; subcity: string; lang: Lang; /** What fired the alert. 'decoy' = her decoy code was typed (sent silently). */ trigger: 'sos' | 'decoy' | 'timer'; location?: GeoPoint | null; from?: string | null; code?: string | null }
 export interface AlertResult { ok: boolean; simulated: boolean }
 
 export type ShareStatus = 'waiting' | 'requested' | 'granted' | 'denied' | 'revoked';
@@ -20,7 +20,7 @@ export interface AccessEntry { action: string; at: string }
 export interface NewShare { code_hash: string; centre_id: string; ciphertext: string; iv: string; expires_at: string }
 
 /** subcity: where she is going. location: only if she chose to share her exact location with this timer. */
-export interface CheckinStart { minutes: number; subcity: string; lang: Lang; contacts: Contact[]; location?: GeoPoint | null; from?: string | null }
+export interface CheckinStart { minutes: number; subcity: string; lang: Lang; contacts: Contact[]; location?: GeoPoint | null; from?: string | null; code?: string | null }
 
 export interface UssdRequest { sessionId: string; serviceCode: string; phoneNumber: string; text: string }
 

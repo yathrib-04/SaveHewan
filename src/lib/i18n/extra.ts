@@ -1,6 +1,8 @@
 // NEW COPY that the prototype did not contain but the build spec requires.
 // Triples are [en, am, om]. Every am/om string here MUST be checked by a native speaker
 // on the team before launch (listed in docs/NEW_COPY_REVIEW.md).
+import { ALERT_SMS } from '../../../supabase/functions/_shared/alertText.ts';
+
 export const EXTRA = {
   suWelcome: ['Welcome to SaveHewan', 'እንኳን ወደ SaveHewan በደህና መጣሽ', 'Baga gara SaveHewan dhufte'],
   suIntro: [
@@ -209,16 +211,16 @@ export const EXTRA = {
   smsTitle: ['Send an SMS to your trusted people', 'ለምታምኛቸው ሰዎች ኤስኤምኤስ ላኪ', 'Namoota amanamoo keetiif SMS ergi'],
   // REVIEW: native speaker
   smsSub: ['Your SMS app opens with the message ready. Press Send there. It uses the normal phone network, not data.', 'የኤስኤምኤስ መተግበሪያሽ መልእክቱ ተዘጋጅቶ ይከፈታል። እዚያ «ላክ»ን ተጫኚ። የሚጠቀመው መደበኛውን የስልክ መስመር ነው እንጂ ዳታ አይደለም።', "Appiin SMS kee ergaa qophaa'een bana. Achitti 'Ergi' tuqi. Kun sarara bilbilaa idilee fayyadama, daataa miti."],
-  // REVIEW: native speaker. The SMS she sends; {area} is her sub-city. Plural "you" in am/om: it may go to several people.
-  smsAlertMsg: ["I am in danger and need help now. I am near {area}. Please come, or call the police on 991. Do not call me, it may not be safe to answer.", "አደጋ ላይ ነኝ፤ አሁኑኑ እርዳታ እፈልጋለሁ። {area} አካባቢ ነኝ። እባካችሁ ኑ፣ ወይም ለፖሊስ በ991 ደውሉ። አትደውሉልኝ፤ ስልኩን ማንሳት ለእኔ አደገኛ ሊሆን ይችላል።", "Balaa keessan jira, amma gargaarsa nan barbaada. Naannoo {area} nan jira. Maaloo kottaa, ykn poolisiidhaaf 991 irratti bilbilaa. Anaaf hin bilbilinaa, bilbila kaasuun naaf balaa ta'uu danda'a."],
-  // REVIEW: native speaker. Sent when only her usual area (from setup) is known; {area} is that sub-city.
-  smsAlertUsual: ["I am in danger and need help now. My usual area is {area}. Please come, or call the police on 991. Do not call me, it may not be safe to answer.", "አደጋ ላይ ነኝ፤ አሁኑኑ እርዳታ እፈልጋለሁ። ብዙ ጊዜ የምገኘው {area} አካባቢ ነው። እባካችሁ ኑ፣ ወይም ለፖሊስ በ991 ደውሉ። አትደውሉልኝ፤ ስልኩን ማንሳት ለእኔ አደገኛ ሊሆን ይችላል።", "Balaa keessan jira, amma gargaarsa nan barbaada. Naannoon ani yeroo baay'ee itti argamu {area} dha. Maaloo kottaa, ykn poolisiidhaaf 991 irratti bilbilaa. Anaaf hin bilbilinaa, bilbila kaasuun naaf balaa ta'uu danda'a."],
-  // REVIEW: native speaker. Sent when her phone found where she is; a map link follows the colon.
-  smsAlertLoc: ["I am in danger and need help now. Please come, or call the police on 991. Do not call me, it may not be safe to answer. My location on Google Maps:", "አደጋ ላይ ነኝ፤ አሁኑኑ እርዳታ እፈልጋለሁ። እባካችሁ ኑ፣ ወይም ለፖሊስ በ991 ደውሉ። አትደውሉልኝ፤ ስልኩን ማንሳት ለእኔ አደገኛ ሊሆን ይችላል። ያለሁበት ቦታ (Google Maps)፦", "Balaa keessan jira, amma gargaarsa nan barbaada. Maaloo kottaa, ykn poolisiidhaaf 991 irratti bilbilaa. Anaaf hin bilbilinaa, bilbila kaasuun naaf balaa ta'uu danda'a. Bakki ani jiru (Google Maps):"],
-  // REVIEW: native speaker. Her nickname alone, after the code word, at the start of her SMS (no "This is").
-  smsFrom: ["{name}.", "{name}።", "{name}."],
-  // REVIEW: native speaker. The code word alone, first in her SMS: never labelled as a code word.
-  smsCode: ["{word}.", "{word}።", "{word}."],
+  // The alert message: shared with the server alerts, edited (and reviewed) in supabase/functions/_shared/alertText.ts.
+  smsAlertMsg: [ALERT_SMS.near.en, ALERT_SMS.near.am, ALERT_SMS.near.om],
+  // The alert message: shared with the server alerts, edited (and reviewed) in supabase/functions/_shared/alertText.ts.
+  smsAlertUsual: [ALERT_SMS.usual.en, ALERT_SMS.usual.am, ALERT_SMS.usual.om],
+  // The alert message: shared with the server alerts, edited (and reviewed) in supabase/functions/_shared/alertText.ts.
+  smsAlertLoc: [ALERT_SMS.located.en, ALERT_SMS.located.am, ALERT_SMS.located.om],
+  // The alert message: shared with the server alerts, edited (and reviewed) in supabase/functions/_shared/alertText.ts.
+  smsFrom: [ALERT_SMS.name.en, ALERT_SMS.name.am, ALERT_SMS.name.om],
+  // The alert message: shared with the server alerts, edited (and reviewed) in supabase/functions/_shared/alertText.ts.
+  smsCode: [ALERT_SMS.code.en, ALERT_SMS.code.am, ALERT_SMS.code.om],
   // REVIEW: native speaker
   smsAreaNow: ['Where are you now?', 'አሁን የት ነሽ?', 'Amma eessa jirta?'],
   // REVIEW: native speaker

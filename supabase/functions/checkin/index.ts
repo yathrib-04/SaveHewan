@@ -31,7 +31,8 @@ Deno.serve(async (req) => {
       device_id: uid, due_at: due, subcity: a.subcity, lang: a.lang,
       contacts_encrypted_for_send: await seal(SECRET, a.contacts),
       location_sealed: a.location ? await seal(SECRET, a.location) : null,
-      from_sealed: a.from ? await seal(SECRET, a.from) : null,
+      // Her nickname and code word, sealed together; deleted with the row.
+      from_sealed: a.from || a.code ? await seal(SECRET, { name: a.from, code: a.code }) : null,
     }).select('id, due_at').single();
     if (error) return json({ error: 'db' }, 500);
     await logEvent('timer_started', a.lang);

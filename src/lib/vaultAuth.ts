@@ -5,7 +5,7 @@ import type { Vault } from './db.ts';
 
 /** Her trusted people, copied under the duress key so the decoy code can alert them. */
 /** precise: she turned on her exact location for automatic alerts. myName: her name for those alerts. Both absent in older copies. */
-export interface DuressCopy { contacts: Contact[]; area: string; lang: Lang; precise?: boolean; myName?: string }
+export interface DuressCopy { contacts: Contact[]; area: string; lang: Lang; precise?: boolean; myName?: string; codeWord?: string }
 
 /** Supabase auth storage that lives in memory and is persisted only inside the encrypted vault. */
 export function vaultAuthStorage(vault: Vault, initial: Record<string, string>): SupportedStorage {
