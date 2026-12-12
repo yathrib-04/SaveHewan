@@ -252,7 +252,7 @@ With the Supabase values empty, everything runs inside one browser and nothing l
 |---|---|---|
 | `VITE_SUPABASE_URL` | `.env.local` | Supabase project URL. Empty means local demo mode. |
 | `VITE_SUPABASE_ANON_KEY` | `.env.local` | The project's publishable (anon) key. Public by design; row-level security protects every table. |
-| `VITE_DEMO_SPEED` | `.env.local` | `1` runs the safety timer at demo speed (1 minute = 1 second), on the phone. |
+| `VITE_DEMO_SPEED` | `.env.local` | `1` runs the safety timer at demo speed (1 minute = 1 second), on the phone. Opening the app with `?demo=1` does the same without a rebuild. |
 | `GEMINI_API_KEY` | Edge Function secret | Key for Hewan's free-text replies. Never in a `VITE_` variable. |
 | `GEMINI_MODEL` | Edge Function secret | Required, no default. We use `gemini-3.5-flash`: in our tests on 12 Dec 2026 it answered in about 2 seconds with minimal thinking, while `gemini-3.8-flash` took 40 to 75 seconds per reply, longer than Hewan's 15-second limit. On a free-tier key Google allows only 20 requests per day per project for this model; turn on billing for anything beyond a demo. |
 | `SMS_PROVIDER` | Edge Function secret | `smsgate` or `textbee` send real SMS through the gateway phone; `mock` (the default) logs a masked number and sends nothing. |

@@ -8,8 +8,10 @@ import { peopleLabel } from '../help/Help.tsx';
 import { useOnline } from '../../lib/offline.ts';
 import { getQuickLocation, getQuickLocationSilently } from '../../lib/location.ts';
 import { SUBCITIES } from '../../lib/sampleData.ts';
+import { DEMO as DEMO_URL } from '../../lib/demo.ts';
 
-const DEMO = import.meta.env.VITE_DEMO_SPEED === '1';
+/** Demo speed (1 minute = 1 second): with ?demo=1 in the URL (judges), or VITE_DEMO_SPEED=1 in a build. */
+const DEMO = DEMO_URL || import.meta.env.VITE_DEMO_SPEED === '1';
 const PRESETS = [5, 15, 30];
 /** Same limit as the server (checkin function MAX_MIN). */
 const MAX_MIN = 240;
@@ -159,6 +161,7 @@ export function CheckinScreen() {
         </label>
         <div className="text-[14px] text-muted">{peopleLabel(s, people.contacts.map((c) => c.name))}</div>
         {clientSide && !DEMO && <DemoNote>Local demo mode: this timer runs on the phone only. With Supabase it runs on the server.</DemoNote>}
+        {DEMO && <DemoNote>Demo speed: 1 minute = 1 second. This demo timer runs on the phone, so keep the app open; the alert is still a real SMS.</DemoNote>}
       </div>
       <div className="flex flex-col gap-2.5">
         {needsNet && <div role="status" className="p-3.5 rounded-[16px] bg-chip text-[15px] font-semibold leading-snug">{s.needsNet}</div>}

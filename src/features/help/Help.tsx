@@ -1,4 +1,5 @@
-import { MapPin, Phone } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, MapPin, Phone } from 'lucide-react';
 import { ListenButton } from '../../components/ui.tsx';
 import { useNav } from '../../app/nav.ts';
 import { useSession } from '../../app/session.tsx';
@@ -11,6 +12,7 @@ export function peopleLabel(s: { alertsGoTo: string; noPeople: string }, names: 
 
 export function Help() {
   const { s, L } = useLang();
+  const [more, setMore] = useState(false);
   const { go, openCall } = useNav();
   const { people } = useSession();
   return (
@@ -31,9 +33,12 @@ export function Help() {
         <button type="button" onClick={() => go('finder')} className="min-h-16 rounded-2xl glass text-[17px] font-semibold flex items-center gap-3 p-4 text-left hover:border-accent">
           <MapPin size={22} strokeWidth={1.8} aria-hidden className="shrink-0 text-accent" />{s.findPlace}
         </button>
-        <div className="md:col-span-2 flex flex-col gap-2">
-          <h3 className="m-0 text-[16px] font-bold">{s.moreSupport}</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="md:col-span-2 flex flex-col gap-3">
+          <button type="button" onClick={() => setMore(!more)} aria-expanded={more} aria-controls="more-support"
+            className="self-start min-h-11 px-4 rounded-full glass text-[15px] font-semibold flex items-center gap-2 hover:border-accent">
+            {s.moreSupport}<ChevronDown size={18} aria-hidden className={more ? 'rotate-180 transition-transform' : 'transition-transform'} />
+          </button>
+          {more && <div id="more-support" className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {VERIFIED_SERVICES.map((v) => (
               <button key={v.id} type="button" onClick={() => openCall(v.tel)} className="min-h-16 rounded-2xl glass flex items-center gap-3 p-4 text-left hover:border-accent">
                 <Phone size={20} strokeWidth={1.8} aria-hidden className="shrink-0 text-accent" />
@@ -41,7 +46,7 @@ export function Help() {
                 <span className="text-[16px] font-bold whitespace-nowrap">{v.display}</span>
               </button>
             ))}
-          </div>
+          </div>}
         </div>
         <button type="button" onClick={() => go('people')} className="md:col-span-2 min-h-12 bg-transparent border-0 text-[15px] font-semibold underline">
           {peopleLabel(s, people.contacts.map((c) => c.name))}
