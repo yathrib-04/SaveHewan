@@ -14,7 +14,8 @@ export interface Nav {
   back: () => void;
   home: () => void;
   exit: () => void;
-  openCall: (num: '991' | '7711') => void;
+  /** 991, 7711, or the `tel` of a verified service (content.ts VERIFIED_SERVICES). */
+  openCall: (num: string) => void;
   /** A screen can take over the Back button (return true if it handled it). */
   setBackOverride: (fn: (() => boolean) | null) => void;
   /** Keep auto-lock from firing while the system file / camera picker hides the page. */

@@ -45,11 +45,11 @@ Three barriers keep women silent:
 
 | Feature | What it does |
 |---|---|
-| **Help now** | **Silent alert by SMS:** her own SMS app opens with her trusted people already addressed and the message written. Where she is comes from her phone at that moment, not from setup, because she may be far from her usual area: "[Word]. [Her nickname]. I am in danger and need help now. Please come, or call the police on 991. Do not call me, it may not be safe to answer. My location on Google Maps: [map link]" (first a code word she agreed on with them in advance, then her nickname, each only if she set it; the word appears alone, never labelled, so they know it is really her). If the phone cannot find her (or she switches location off), she can pick where she is now and the message says "I am near [sub-city]". Her usual area is never sent: her trusted people already know it, and she may be somewhere else. A warning comes first: the SMS will stay in her sent messages. She presses Send, so a real SMS arrives, with no server, no data and no paid SMS service. With several trusted people, there is also one button per person, in case a group SMS does not reach everyone. **Call 991 or 7711:** before dialling, a warning that the call will show in her call log, with the option to send a silent alert instead. **Find a safe place:** services by need (medical, legal, counselling, a safe place to stay, work and money support) and by sub-city. Shelter addresses are never shown, only "Address shared by phone after a safety check". |
+| **Help now** | **Silent alert by SMS:** her own SMS app opens with her trusted people already addressed and the message written. Where she is comes from her phone at that moment, not from setup, because she may be far from her usual area: "[Word]. [Her nickname]. I am in danger and need help now. Please come, or call the police on 991. Do not call me, it may not be safe to answer. My location on Google Maps: [map link]" (first a code word she agreed on with them in advance, then her nickname, each only if she set it on the trusted people screen; the word appears alone, never labelled, so they know it is really her). The location is ready within about 2 seconds: the phone's latest position first, replaced by a precise GPS fix if one comes. If the phone cannot find her (or she switches location off), she can pick where she is now and the message says "I am near [sub-city]". Her usual area is never sent: her trusted people already know it, and she may be somewhere else. A warning comes first: the SMS will stay in her sent messages. She presses Send, so a real SMS arrives, with no server, no data and no paid SMS service. With several trusted people, there is also one button per person, in case a group SMS does not reach everyone. **Call 991, 7711 or a verified service** (ELiDA 943, EWLA legal aid office): before dialling, a warning that the call will show in her call log, with the option to send a silent alert instead. **Find a safe place:** services by need (medical, legal, counselling, a safe place to stay, work and money support) and by sub-city. Shelter addresses are never shown, only "Address shared by phone after a safety check". |
 | **Tell your story once** | Five short steps, one question per screen: what happened (the 8 forms of abuse from the organisers' training), where (home, online, work, other), when, which sub-city, then optional words or a voice note of up to 2 minutes. Saved encrypted on the phone. To share, she picks a centre and gets a one-time code (single use, valid 24 hours). When the counsellor enters it, a consent prompt appears on her phone. After her yes, an access log shows each time the centre opened it, and **Stop sharing** ends access. |
 | **Proof stamp** | Each photo or note gets a SHA-256 fingerprint and a timestamp, and is stored encrypted. A printable evidence summary lists every item with its time and full fingerprint. |
 | **Hewan, AI companion** | Answers in Amharic, Afaan Oromoo or English. Eight starter questions (such as "Is this abuse?" and "After sexual assault") give vetted, pre-written answers with no AI. For free text, the crisis and self-harm check runs on the phone before anything is sent, personal details are hidden, and the AI is called only from our server. Replies are filtered, and every reply offers **Talk to a person**. The chat lives only in memory: Exit, lock or refresh clears it. |
-| **Safety timer** | She picks 5, 15 or 30 minutes, or her own time up to 4 hours, and can add 30 minutes, and says which sub-city she is going to. If she does not check in, her trusted people get the alert with that sub-city. She can also choose to share her exact location: it is updated to her latest position while the app is open, and deleted when she taps "I am OK" or once the alert is sent. With the backend connected, the timer runs on the server, so it fires even if her phone is switched off. |
+| **Safety timer** | She picks 5, 15 or 30 minutes, or her own time up to 4 hours, and can add 30 minutes, and says which sub-city she is going to. If she does not check in, her trusted people get the alert with that sub-city. She can also choose to share her exact location: it is updated to her latest position while the app is open, and deleted when she taps "I am OK" or once the alert is sent. With the backend connected, the timer runs on the server, so it fires even if her phone is switched off. The server checks once a minute, so the alert can arrive up to a minute after the time runs out. |
 | **Learn game** | Five levels in strict order (Know the signs, Not your fault, Money and control, Safe online, Getting help), 12 questions with explanations, and a certificate after level 5. **Dig deeper** has five card decks: Recognise abuse, Help a friend, Make a safety plan, Stay safe online, and Your rights, which uses only the legal facts from the organisers' training. Everything is in all three languages, with a **Listen** button. |
 | **Instant SOS guide** | Step-by-step set-up of the phone's own lock-screen emergency features: Android Emergency SOS (press the power button 5 times) and iPhone Back Tap with a Shortcut, plus the basic-phone USSD route. |
 | **USSD menu** | A stateless menu in three languages: I am in danger (shows 991 and 7711), help near me (sample services), save my story (type and time, with a one-time code), and "Is this abuse?". The same code runs in the `ussd` Edge Function and in the simulator at `/ussd-demo`. |
@@ -57,7 +57,7 @@ Three barriers keep women silent:
 | **Counsellor screen** | At `/centre`, a centre signs in, enters her code, and reads the story only after her yes. The centre's private key is created in its own browser and cannot be exported. |
 | **Anonymous insights** | At `/insights`, partner organisations see counts by month, sub-city and type of abuse. Any count under 10 shows as "fewer than 10", and a second count is hidden when a total would reveal it. The rule runs on the server. Counts come only from stories she chose to add and from USSD reports. Demo data is labelled SYNTHETIC. |
 
-The decoy alert and the safety timer are sent by the server, because she cannot press Send herself in those moments. With `SMS_PROVIDER=smsgate` they arrive as real SMS, sent from an Android phone with an Ethiopian SIM that runs the [SMS Gateway for Android](https://sms-gate.app) app (see [Real SMS for the decoy code and the safety timer](#real-sms-for-the-decoy-code-and-the-safety-timer)). They carry exactly the same message as her own silent alert SMS (code word, nickname, then the message), which matters more here because they come from that phone's number, not hers. Without a provider the server uses a mock that sends nothing.
+The decoy alert and the safety timer are sent by the server, because she cannot press Send herself in those moments. With `SMS_PROVIDER=smsgate` they arrive as real SMS, sent from an Android phone with an Ethiopian SIM that runs the [SMS Gateway for Android](https://sms-gate.app) app (see [Real SMS for the decoy code and the safety timer](#real-sms-for-the-decoy-code-and-the-safety-timer)). They carry exactly the same message as her own silent alert SMS (code word, nickname, then the message), which matters more here because they come from that phone's number, not hers. The decoy waits at most about 1.5 seconds for her location, never with a prompt, so the alert leaves her phone within about 2 seconds. Without a provider the server uses a mock that sends nothing.
 
 <!-- TODO: uncomment when the screenshots exist (current UI, synthetic data only).
 <p>
@@ -78,8 +78,9 @@ The decoy alert and the safety timer are sent by the server, because she cannot 
 | National GBV hotline, run by EWLA with Ethio Telecom (Amharic, Afaan Oromoo, Tigrigna) | **7711** | [Addis Fortune](https://addisfortune.news/lawyers-association-inaugurates-national-hotline) · [UNFPA Ethiopia](https://ethiopia.unfpa.org/en/news/ethiopian-women-lawyers-association-ewla-championing-justice-and-empowerment-gbv-survivors) | TODO: date |
 | National anti-trafficking hotline (with IOM support), toll-free, 4 languages | **8797** | [UN Ethiopia](https://ethiopia.un.org/en/node/293683) | TODO: date |
 | EWLA free legal aid office, Addis Ababa | **+251 11 550 8783** | [EWLA: About us](https://ewla-et.org/about-us/) | TODO: date |
+| ELiDA, women-led NGO supporting women | **943** | Team call-test | 12 Dec 2026 |
 
-Inside the app, 991 and 7711 are the only real numbers. All other services in the app are synthetic sample entries, marked `(sample)` and `[verify]`, until verified with partners.
+Inside the app, Help now shows 991 and 7711, plus ELiDA (943) and the EWLA legal aid office under "More verified support", each behind the call-log warning. All other services in the app are synthetic sample entries, marked `(sample)` and `[verify]`, until verified with partners.
 
 ## Safe by design
 
@@ -88,7 +89,7 @@ Our answers to the organisers' six Do No Harm questions, taken from what the cod
 | Question | Our answer |
 |---|---|
 | **1. If someone picks up her phone, what can they see?** | A weather site. Its name, tab title and install name all say "Weather", and its icon is a sun and a cloud. Every in-app screen uses the address `/`, so browser history shows nothing. A wrong code just says "No city found"; there is no PIN screen. The app locks after 2 minutes idle or the moment she switches away, and locking drops the key and all decrypted data. If she is forced to open it, the decoy code shows a plain notes page and silently alerts her trusted people. |
-| **2. What is the least data we collect and still help?** | No account, name or phone number for her. Her phone signs in anonymously, and even that session is kept inside her encrypted storage. A story is a few choices plus a sub-city, never GPS; words and a voice note are optional. Trusted people stay encrypted on her phone. The silent alert SMS goes from her own phone, so their numbers and her location never reach our server; numbers reach the server only for the decoy alert and the safety timer. Those send a sub-city, plus her exact location and her name only if she adds them; the timer keeps them encrypted and deletes them when she checks in or once the alert is sent. Server events hold an event name and a language, and are deleted after 30 days. |
+| **2. What is the least data we collect and still help?** | No account, name or phone number for her. Her phone signs in anonymously, and even that session is kept inside her encrypted storage. A story is a few choices plus a sub-city, never GPS; words and a voice note are optional. Trusted people stay encrypted on her phone. The silent alert SMS goes from her own phone, so their numbers and her location never reach our server; numbers reach the server only for the decoy alert and the safety timer. Those carry a sub-city, plus her exact location, nickname and code word only if she set them; the timer keeps them encrypted and deletes them when she checks in or once the alert is sent. Her usual area is never put in an alert. Server events hold an event name and a language, and are deleted after 30 days. |
 | **3. Where is data stored and who can read it?** | On her phone, in IndexedDB, encrypted with AES-256-GCM under a key derived from her code (PBKDF2-SHA256, 150,000 iterations). The key is never stored. On the server, only share ciphertext and, after her yes, the share key wrapped with the chosen centre's RSA-OAEP public key. Only that centre's browser holds the private key. Row-level security limits each share to her device and that centre. Every open is logged and shown to her. |
 | **4. What does the AI do when someone is in danger?** | The AI is not asked. A reviewed keyword check runs on her phone and again on the server. Danger words show the danger card at once: silent alert, 991, 7711. Self-harm words show a support card with Talk to a person and 7711, and that message is never sent to the AI. Otherwise Gemini answers under fixed rules (no legal or medical verdicts, no invented services, no numbers except 991 and 7711), and the reply is filtered again before she sees it. |
 | **5. Does it work in her language, on her phone?** | Amharic by default, plus Afaan Oromoo and English. An installable web app, about 1.2 MB cached on the first visit, with self-hosted fonts and no third-party scripts. It works offline after one visit. Basic phones without data get the USSD menu. |
@@ -187,7 +188,8 @@ flowchart LR
 ```
 
 - The keyword list is one reviewed file, `src/lib/safety/keywords.ts`. The Edge Functions use a generated copy, and a unit test fails if the two differ.
-- The server allows 20 messages per 10 minutes per anonymous session and times out after 15 seconds. A timeout, an empty answer or a missing key gives a safe fallback with the starter chips.
+- The server allows 20 messages per 10 minutes per anonymous session and times out after 15 seconds. A timeout, an empty answer, a used-up AI quota or a missing key gives a safe fallback with the starter chips.
+- The model runs with minimal thinking, so a reply takes about 2 seconds. Safety does not depend on the model thinking: the crisis check runs first on her phone, and the output filter checks every reply.
 
 ### Crisis check: measured, not assumed
 
@@ -252,7 +254,7 @@ With the Supabase values empty, everything runs inside one browser and nothing l
 | `VITE_SUPABASE_ANON_KEY` | `.env.local` | The project's publishable (anon) key. Public by design; row-level security protects every table. |
 | `VITE_DEMO_SPEED` | `.env.local` | `1` runs the safety timer at demo speed (1 minute = 1 second), on the phone. |
 | `GEMINI_API_KEY` | Edge Function secret | Key for Hewan's free-text replies. Never in a `VITE_` variable. |
-| `GEMINI_MODEL` | Edge Function secret | Required, no default. We use `gemini-3.5-flash`: in our tests on 12 Dec 2026, `gemini-3.8-flash` took 40 to 75 seconds per reply on a free-tier key, longer than Hewan's 15-second limit, while `gemini-3.5-flash` answered in about 4 seconds. |
+| `GEMINI_MODEL` | Edge Function secret | Required, no default. We use `gemini-3.5-flash`: in our tests on 12 Dec 2026 it answered in about 2 seconds with minimal thinking, while `gemini-3.8-flash` took 40 to 75 seconds per reply, longer than Hewan's 15-second limit. On a free-tier key Google allows only 20 requests per day per project for this model; turn on billing for anything beyond a demo. |
 | `SMS_PROVIDER` | Edge Function secret | `smsgate` or `textbee` send real SMS through the gateway phone; `mock` (the default) logs a masked number and sends nothing. |
 | `SMSGATE_USERNAME`, `SMSGATE_PASSWORD` | Edge Function secrets | Shown in the SMS Gateway for Android app under Cloud Server. Needed when `SMS_PROVIDER=smsgate`. `SMSGATE_DEVICE_ID` is optional. |
 | `TEXTBEE_API_KEY` | Edge Function secret | API key from the textbee dashboard, when `SMS_PROVIDER=textbee`. `TEXTBEE_DEVICE_ID` is optional. |
@@ -294,7 +296,7 @@ The server sends these alerts through an Android phone with an Ethiopian SIM and
 supabase secrets set SMS_PROVIDER=smsgate SMSGATE_USERNAME=<username> SMSGATE_PASSWORD=<password> SMS_DAILY_LIMIT=40
 ```
 
-4. Test: add a phone you have with you as a trusted person, then type the decoy code, or start a 1-minute safety timer and do not check in.
+4. Test: add a phone you have with you as a trusted person, set a nickname and code word, then type the decoy code, or start a 1-minute safety timer and do not check in. The gateway app's Messages list shows each SMS as Sent, Delivered or Failed. "Failed" with a generic failure usually means the gateway SIM has no credit or no signal.
 
 The [textbee](https://textbee.dev) app works the same way: `SMS_PROVIDER=textbee TEXTBEE_API_KEY=<key>`. Never commit the credentials or the gateway phone's number. To go back to the mock, run `supabase secrets set SMS_PROVIDER=mock`.
 
@@ -348,7 +350,21 @@ After editing `src/lib/safety/keywords.ts`, run `npm run sync:keywords`. After e
 
 Open issues: low contrast on the subtitle of the orange Help now card, and the language and Exit buttons have accessible names that differ from their visible text.
 
-**Translation review.** The base copy comes from the team's prototype. Every string added since then is listed in [docs/NEW_COPY_REVIEW.md](docs/NEW_COPY_REVIEW.md) for review. None of those strings has been signed off by a native speaker yet.
+**Speed.** Measured on the live site with a slowed phone profile (4× slower processor, fast 4G), 12 December 2026. Our goal is under 2 seconds for every action.
+
+| Action | Time |
+|---|---|
+| Weather page loads (Lighthouse mobile performance 99) | 1.7 s |
+| Secret code → home | 0.6 s |
+| Opening a screen, saving, Exit → weather | under 0.1 s |
+| Decoy code → "My notes" page | 0.4 s |
+| Decoy code → alert leaves her phone (GPS slowed to 10 s) | 2.1 s |
+| Silent alert → her location in the message (GPS slowed to 10 s) | 1.9 s |
+| Hewan answer from the AI | about 2 s (varies on the free tier) |
+
+Outside the app: the gateway phone takes about 7 seconds to pick up each server SMS, and the safety timer is checked once a minute.
+
+**Translation review.** The base copy comes from the team's prototype. Every string added since then is listed in the team's translation review list (kept outside the repository) for review. None of those strings has been signed off by a native speaker yet.
 
 ## Project structure
 
@@ -366,21 +382,22 @@ supabase/
   seed.sql      synthetic directory, centres and insight counts (generated)
 scripts/        Hewan eval, keyword sync, seed generator, icon generator
 public/         icons, offline directory snapshot, audio folders, background video
-docs/           copy waiting for native-speaker review
+docs/           screenshots
 ```
 
 ## Honest limitations
 
-- **Server SMS runs on one Android phone.** With `SMS_PROVIDER=smsgate` (or `textbee`), the decoy alert and the safety timer send real SMS, but only while the gateway phone is on, charged and online, and within our daily limit. The gateway's cloud service passes the message text and numbers on to the phone, so it can read them. The SMS come from that phone's number, so they rely on her name to say who needs help. This suits a demo and a small pilot, not a national service. An Ethiopian SMS company (for example AfroMessage) is the next step; its API is not public, so it is not connected yet. Without a provider, the server uses a mock that sends nothing.
+- **Server SMS runs on one Android phone.** With `SMS_PROVIDER=smsgate` (or `textbee`), the decoy alert and the safety timer send real SMS, but only while the gateway phone is on, charged and online, and within our daily limit. The gateway's cloud service passes the message text and numbers on to the phone, so it can read them. The SMS come from that phone's number, so they rely on her nickname and code word to show who needs help. This suits a demo and a small pilot, not a national service. An Ethiopian SMS company (for example AfroMessage) is the next step; its API is not public, so it is not connected yet. Without a provider, the server uses a mock that sends nothing.
 - **The silent alert is not silent on screen.** Her SMS app opens and she presses Send herself, and the message stays in her sent messages until she deletes it. Group SMS links (`sms:` with several numbers) behave differently across Android and iPhone apps; the one-button-per-person list is the fallback. TODO: record the results of the real-phone tests (Android and iPhone).
 - **USSD is not on a live short code.** It runs in the simulator and through the Edge Function. The "I am in danger" option shows 991 and 7711 but cannot alert trusted people, because basic-phone users cannot register them yet; its menu text must change before launch. A one-time code from "save my story" cannot be opened at a centre yet.
 - **"Talk to a person" call-back is simulated.** Calling 7711 is the real route today.
 - **A share carries the story and the proof list** (titles, times, fingerprints), not the photos or the voice note.
 - **Stop sharing cannot undo reading.** It removes access, but a counsellor may already have read the story.
 - **Hiding personal details is rule-based.** It catches phone numbers, emails, ID-like codes and capitalised names in Latin script. Names written in Ge'ez script are not caught.
+- **Hewan's AI has a small free quota.** On a free-tier Gemini key, Google allows 20 requests per day for the whole project; after that Hewan falls back to the starter chips until the next day. Billing on the key's Google project removes this limit.
 - **The crisis check is keyword matching.** It misses some messages (see the eval above) and was tested only on synthetic sentences.
 - **Content is not reviewed yet.** New Amharic and Afaan Oromoo copy needs native speakers. Your rights needs the legal lead, the after-assault answer needs the medical lead, and the self-harm card and crisis keywords need the domain lead.
-- **No recorded audio yet.** Most phones have no Amharic or Afaan Oromoo voice, so Listen mostly says "coming soon".
+- **No recorded audio yet.** Listen uses the device's own voice when it has one for the language; on devices without an Amharic or Afaan Oromoo voice it says "coming soon".
 - **Sample data.** The directory (12 services) and the 3 centres are synthetic, and cover Addis Ababa only. The weather forecasts are invented.
 - **The first set-up screen shows the SaveHewan name.** She sees it once, when she installs the app.
 - **Data cost.** A 1.4 MB background video loads on the unlocked screens. It is not cached and does not play offline.

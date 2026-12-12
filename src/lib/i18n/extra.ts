@@ -351,4 +351,6 @@ export const EXTRA = {
   ciWhere: ['Where are you going?', 'ወዴት ነው የምትሄጂው?', 'Eessa deemaa jirta?'],
   // REVIEW: native speaker
   ciLoc: ['Also share my exact location', 'ትክክለኛ ቦታዬንም አጋሪ', 'Bakka koo sirrii illee qoodi'],
+  // REVIEW: native speaker. Heading above the verified services on Help now.
+  moreSupport: ["More verified support", "ሌሎች የተረጋገጡ ድጋፎች", "Deeggarsa mirkanaa'e biroo"],
 } as const satisfies Record<string, readonly [string, string, string]>;

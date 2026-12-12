@@ -573,3 +573,31 @@ export const CENTRE_NAMES: string[][] = [
   "Deeggarsa seeraa bilisaa Araadaa (fakkeenya)"
  ]
 ];
+
+/**
+ * Verified support services beyond 991 and 7711, shown on Help now. Add a number here only with a source
+ * (a team call-test or the organisation's own page). `tel` is what the phone dials.
+ */
+export interface VerifiedService { id: string; name: Tri; what: Tri; tel: string; display: string; source: string }
+export const VERIFIED_SERVICES: VerifiedService[] = [
+  {
+    id: 'elida',
+    // REVIEW: native speaker
+    name: ['ELiDA', 'ELiDA', 'ELiDA'],
+    // REVIEW: native speaker
+    what: ['Support for women (NGO)', 'ለሴቶች ድጋፍ (ግብረ ሰናይ ድርጅት)', 'Deeggarsa dubartootaaf (dhaabbata miti-mootummaa)'],
+    tel: '943',
+    display: '943',
+    source: 'Team call-test, 12 Dec 2026',
+  },
+  {
+    id: 'ewla',
+    // REVIEW: native speaker
+    name: ['EWLA legal aid office', 'የኢትዮጵያ ሴቶች ጠበቆች ማኅበር (ኢሴጠማ) የሕግ ድጋፍ ቢሮ', 'Waajjira gargaarsa seeraa EWLA'],
+    // REVIEW: native speaker. Legal lead to confirm "free".
+    what: ['Free legal aid, Addis Ababa', 'ነፃ የሕግ ድጋፍ፣ አዲስ አበባ', 'Gargaarsa seeraa bilisaa, Finfinnee'],
+    tel: '+251115508783',
+    display: '011 550 8783',
+    source: 'EWLA: About us (ewla-et.org/about-us)',
+  },
+];

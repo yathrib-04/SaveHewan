@@ -19,6 +19,7 @@ import { NavContext, type Nav, type NavParams, type ScreenName } from './nav.ts'
 import { useSession } from './session.tsx';
 import { useOnline } from '../lib/offline.ts';
 import { HeroVideo } from '../components/HeroVideo.tsx';
+import { VERIFIED_SERVICES } from '../lib/content.ts';
 
 const IDLE_MS = 2 * 60 * 1000;
 
@@ -29,7 +30,7 @@ export function AppShell({ onExit }: { onExit: () => void }) {
   const [screen, setScreen] = useState<ScreenName>('home');
   const [hist, setHist] = useState<ScreenName[]>([]);
   const [params, setParams] = useState<NavParams>({});
-  const [call, setCall] = useState<'991' | '7711' | null>(null);
+  const [call, setCall] = useState<string | null>(null);
   const [consentBusy, setConsentBusy] = useState(false);
   const [consentHidden, setConsentHidden] = useState<string | null>(null);
   const backOverride = useRef<(() => boolean) | null>(null);
@@ -149,7 +150,7 @@ export function AppShell({ onExit }: { onExit: () => void }) {
           <Sheet onClose={() => setCall(null)} closeLabel={s.cancel}>
             <div className="text-[22px] font-bold leading-snug">{s.callWarnTitle}</div>
             <div className="text-[16px] text-muted leading-normal">{s.callWarnBody}</div>
-            <a href={`tel:${call}`} onClick={() => setCall(null)} className="min-h-[60px] rounded-[18px] bg-ink text-white text-[18px] font-bold flex items-center justify-center no-underline">{s.callNow + call}</a>
+            <a href={`tel:${call}`} onClick={() => setCall(null)} className="min-h-[60px] rounded-[18px] bg-ink text-white text-[18px] font-bold flex items-center justify-center no-underline">{s.callNow + (VERIFIED_SERVICES.find((v) => v.tel === call)?.display ?? call)}</a>
             <Btn variant="accent" onClick={() => { setCall(null); go('sos'); }}>{s.useAlert}</Btn>
           </Sheet>
         )}
