@@ -49,7 +49,7 @@ export function Sos() {
   // Ask where she is only when no position will come (switched off or not found), not while it is still loading,
   // so the screen does not jump under her finger.
   const askArea = !useLoc || fix === null;
-  const msg = alertSmsText({ located: s.smsAlertLoc, near: s.smsAlertMsg, usual: s.smsAlertUsual, from: s.smsFrom, code: s.smsCode }, here ?? people.area, useLoc ? fix : null, here !== null, people.myName, people.codeWord);
+  const msg = alertSmsText({ located: s.smsAlertLoc, near: s.smsAlertMsg, plain: s.smsAlertPlain, from: s.smsFrom, code: s.smsCode }, here ?? '', useLoc ? fix : null, here !== null, people.myName, people.codeWord);
   const several = contacts.length > 1;
   // With several people she may need to come back and send one by one, so opening the SMS app
   // must not lock the app. With one person the normal lock applies: she comes back to the weather.
@@ -87,7 +87,8 @@ export function Sos() {
         {askArea && (
           <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-line">
             <label htmlFor="sos-area" className="text-[15px] font-semibold">{s.smsAreaNow}</label>
-            <select id="sos-area" value={here ?? people.area} onChange={(e) => setHere(e.target.value)} className="h-12 w-[52%] max-w-[220px] px-3 rounded-xl border border-line2 bg-white text-[16px]">
+            <select id="sos-area" value={here ?? ''} onChange={(e) => setHere(e.target.value || null)} className="h-12 w-[52%] max-w-[220px] px-3 rounded-xl border border-line2 bg-white text-[16px]">
+              <option value="">{s.smsAreaSkip}</option>
               {SUBCITIES.map((v) => <option key={v} value={v}>{v}</option>)}
             </select>
           </div>

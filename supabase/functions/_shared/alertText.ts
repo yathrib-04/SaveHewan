@@ -11,8 +11,8 @@ export const ALERT_SMS = {
   located: { en: "I am in danger and need help now. Please come, or call the police on 991. Do not call me, it may not be safe to answer. My location on Google Maps:", am: "አደጋ ላይ ነኝ፤ አሁኑኑ እርዳታ እፈልጋለሁ። እባካችሁ ኑ፣ ወይም ለፖሊስ በ991 ደውሉ። አትደውሉልኝ፤ ስልኩን ማንሳት ለእኔ አደገኛ ሊሆን ይችላል። ያለሁበት ቦታ (Google Maps)፦", om: "Balaa keessan jira, amma gargaarsa nan barbaada. Maaloo kottaa, ykn poolisiidhaaf 991 irratti bilbilaa. Anaaf hin bilbilinaa, bilbila kaasuun naaf balaa ta'uu danda'a. Bakki ani jiru (Google Maps):" },
   /** She chose the sub-city just now (alert screen, or "Where are you going?" for the timer). */
   near: { en: "I am in danger and need help now. I am near {area}. Please come, or call the police on 991. Do not call me, it may not be safe to answer.", am: "አደጋ ላይ ነኝ፤ አሁኑኑ እርዳታ እፈልጋለሁ። {area} አካባቢ ነኝ። እባካችሁ ኑ፣ ወይም ለፖሊስ በ991 ደውሉ። አትደውሉልኝ፤ ስልኩን ማንሳት ለእኔ አደገኛ ሊሆን ይችላል።", om: "Balaa keessan jira, amma gargaarsa nan barbaada. Naannoo {area} nan jira. Maaloo kottaa, ykn poolisiidhaaf 991 irratti bilbilaa. Anaaf hin bilbilinaa, bilbila kaasuun naaf balaa ta'uu danda'a." },
-  /** Only her usual area from setup is known: said as such, because she may be elsewhere. */
-  usual: { en: "I am in danger and need help now. My usual area is {area}. Please come, or call the police on 991. Do not call me, it may not be safe to answer.", am: "አደጋ ላይ ነኝ፤ አሁኑኑ እርዳታ እፈልጋለሁ። ብዙ ጊዜ የምገኘው {area} አካባቢ ነው። እባካችሁ ኑ፣ ወይም ለፖሊስ በ991 ደውሉ። አትደውሉልኝ፤ ስልኩን ማንሳት ለእኔ አደገኛ ሊሆን ይችላል።", om: "Balaa keessan jira, amma gargaarsa nan barbaada. Naannoon ani yeroo baay'ee itti argamu {area} dha. Maaloo kottaa, ykn poolisiidhaaf 991 irratti bilbilaa. Anaaf hin bilbilinaa, bilbila kaasuun naaf balaa ta'uu danda'a." },
+  /** No place she gave just now: no sub-city at all. Her usual area is left out; they already know it. */
+  plain: { en: "I am in danger and need help now. Please come, or call the police on 991. Do not call me, it may not be safe to answer.", am: "አደጋ ላይ ነኝ፤ አሁኑኑ እርዳታ እፈልጋለሁ። እባካችሁ ኑ፣ ወይም ለፖሊስ በ991 ደውሉ። አትደውሉልኝ፤ ስልኩን ማንሳት ለእኔ አደገኛ ሊሆን ይችላል።", om: "Balaa keessan jira, amma gargaarsa nan barbaada. Maaloo kottaa, ykn poolisiidhaaf 991 irratti bilbilaa. Anaaf hin bilbilinaa, bilbila kaasuun naaf balaa ta'uu danda'a." },
   /** Her nickname alone, exactly as she wrote it (no "This is"). */
   name: { en: "{name}.", am: "{name}።", om: "{name}." },
   /** The code word she agreed on with them, alone: never labelled as a code word. */
@@ -23,10 +23,10 @@ export const SUBCITIES = [
   'Addis Ketema', 'Akaky Kaliti', 'Arada', 'Bole', 'Gulele', 'Kirkos', 'Kolfe Keranio', 'Lemi Kura', 'Lideta', 'Nifas Silk-Lafto', 'Yeka',
 ] as const;
 
-export interface AlertTexts { located: string; near: string; usual: string; from?: string; code?: string }
+export interface AlertTexts { located: string; near: string; plain: string; from?: string; code?: string }
 
 export function alertTexts(lang: Lang): AlertTexts {
-  return { located: ALERT_SMS.located[lang], near: ALERT_SMS.near[lang], usual: ALERT_SMS.usual[lang], from: ALERT_SMS.name[lang], code: ALERT_SMS.code[lang] };
+  return { located: ALERT_SMS.located[lang], near: ALERT_SMS.near[lang], plain: ALERT_SMS.plain[lang], from: ALERT_SMS.name[lang], code: ALERT_SMS.code[lang] };
 }
 
 type Point = { lat: number; lng: number };
@@ -50,18 +50,18 @@ export function alertSmsPrefix(t: Pick<AlertTexts, 'from' | 'code'>, name?: stri
     + (name?.trim() && t.from ? t.from.replace('{name}', name.trim()) + ' ' : '');
 }
 
-/** The whole message. With a position: the map link, no sub-city. Without: the sub-city, said honestly. */
+/** The whole message. With a position: the map link. Without: the sub-city only if she gave it just now, else none. */
 export function alertSmsText(t: AlertTexts, area: string, loc?: Point | null, areaPicked = false, name?: string | null, codeWord?: string | null): string {
   const from = alertSmsPrefix(t, name, codeWord);
   if (validPoint(loc)) return `${from}${t.located} ${mapLink(loc)}`;
-  return from + (areaPicked ? t.near : t.usual).replace('{area}', area.trim() || 'Addis Ababa');
+  return from + (areaPicked && area.trim() ? t.near.replace('{area}', area.trim()) : t.plain);
 }
 
 /**
  * The server's alert (decoy, safety timer): the same message as her own SMS. Only known sub-cities are used.
- * areaPicked: the timer's sub-city is where she said she was going; the decoy's is her usual area.
+ * areaPicked: the timer's sub-city is where she said she was going. The decoy's is only her usual area, so it is left out.
  */
 export function alertMessage(lang: Lang, subcity: string, location?: Point | null, from?: string | null, code?: string | null, areaPicked = false): string {
-  const area = (SUBCITIES as readonly string[]).includes(subcity) ? subcity : 'Addis Ababa';
+  const area = (SUBCITIES as readonly string[]).includes(subcity) ? subcity : '';
   return alertSmsText(alertTexts(lang), area, location, areaPicked, from, code);
 }

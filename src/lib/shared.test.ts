@@ -86,7 +86,7 @@ describe('alerts', () => {
   it('validates and caps contacts; sub-city only by default', () => {
     const a = parseAlert({ lang: 'en', trigger: 'sos', subcity: 'Bole', contacts: [{ name: 'Test User 01', phone: '0900000000' }, { name: 'x', phone: 'abc' }] });
     expect(a?.contacts).toHaveLength(1);
-    expect(alertMessage('en', a!.subcity, a!.location)).toBe('I am in danger and need help now. My usual area is Bole. Please come, or call the police on 991. Do not call me, it may not be safe to answer.');
+    expect(alertMessage('en', a!.subcity, a!.location)).toBe('I am in danger and need help now. Please come, or call the police on 991. Do not call me, it may not be safe to answer.');
     expect(parseAlert({ lang: 'xx', trigger: 'sos', contacts: [] })).toBeNull();
   });
   it('masks phone numbers in logs', () => {
@@ -255,15 +255,15 @@ describe('offline silent alert (SMS)', () => {
     expect(smsHref(['0911112222'], 'hi', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)')).toBe('sms:0911112222&body=hi');
   });
 
-  it('uses her current location when the phone found it, otherwise an honest sub-city', async () => {
+  it('uses her current location when the phone found it, else only a sub-city she picked just now', async () => {
     const { alertSmsText } = await import('./offline.ts');
     const s = strings('en');
-    const t = { located: s.smsAlertLoc, near: s.smsAlertMsg, usual: s.smsAlertUsual, from: s.smsFrom, code: s.smsCode };
+    const t = { located: s.smsAlertLoc, near: s.smsAlertMsg, plain: s.smsAlertPlain, from: s.smsFrom, code: s.smsCode };
     // Position found: the map link says where she is, so no sub-city that may be out of date.
     expect(alertSmsText(t, 'Bole', { lat: 9.0123456, lng: 38.7612345 }))
       .toBe('I am in danger and need help now. Please come, or call the police on 991. Do not call me, it may not be safe to answer. My location on Google Maps: https://maps.google.com/?q=9.01235,38.76123');
-    // No position: her usual area from setup, said as such...
-    expect(alertSmsText(t, 'Bole')).toBe('I am in danger and need help now. My usual area is Bole. Please come, or call the police on 991. Do not call me, it may not be safe to answer.');
+    // No position and no place picked just now: no sub-city at all (her usual area is never sent)...
+    expect(alertSmsText(t, 'Bole')).toBe('I am in danger and need help now. Please come, or call the police on 991. Do not call me, it may not be safe to answer.');
     expect(alertSmsText(t, 'Bole', null)).not.toContain('maps');
     expect(alertSmsText(t, 'Bole', { lat: NaN, lng: 38.7 })).not.toContain('maps');
     // ...or the sub-city she picked on the alert screen just now.
@@ -275,18 +275,20 @@ describe('offline silent alert (SMS)', () => {
     expect(alertSmsText(t, 'Bole', null, false, 'Sara', 'mango')).toMatch(/^Mango\. Sara\. I am in danger/);
     expect(alertSmsText(t, 'Bole', null, false, undefined, 'mango')).toMatch(/^Mango\. I am in danger/);
     expect(alertSmsText(t, 'Bole', null, false, 'Sara', 'mango')).not.toMatch(/code word|this is/i);
-    expect(alertSmsText(t, '')).toContain('Addis Ababa');
+    expect(alertSmsText(t, '', null, true)).not.toMatch(/near|Addis/); // 'Not sure': no place at all
+    expect(alertSmsText(t, 'Bole')).not.toContain('Bole'); // her usual area alone is never sent
   });
 
   it('has the alert messages, with a place for the sub-city where needed, in all three languages', () => {
     for (const lang of ['en', 'am', 'om'] as const) {
       const s = strings(lang);
-      for (const msg of [s.smsAlertMsg, s.smsAlertUsual]) expect(msg).toContain('{area}');
+      expect(s.smsAlertMsg).toContain('{area}');
+      expect(s.smsAlertPlain).not.toContain('{area}'); // her usual area is never sent
       expect(s.smsAlertLoc).not.toContain('{area}');
       expect(s.smsFrom).toContain('{name}');
       expect(s.smsCode).toContain('{word}');
       // The only number in the message is the real police number, 991.
-      for (const msg of [s.smsAlertMsg, s.smsAlertUsual, s.smsAlertLoc]) expect(msg.replace('991', '')).not.toMatch(/\d/);
+      for (const msg of [s.smsAlertMsg, s.smsAlertPlain, s.smsAlertLoc]) expect(msg.replace('991', '')).not.toMatch(/\d/);
     }
   });
 
@@ -369,11 +371,11 @@ describe('server SMS (decoy code and safety timer)', () => {
       expect(parseSender(bad)).toBeNull();
     }
     const a = parseAlert({ lang: 'en', trigger: 'decoy', subcity: 'Bole', from: 'Test Name', contacts: [{ name: 'Test User 01', phone: '0900000000' }] });
-    expect(alertMessage('en', a!.subcity, a!.location, a!.from)).toBe('Test Name. I am in danger and need help now. My usual area is Bole. Please come, or call the police on 991. Do not call me, it may not be safe to answer.');
+    expect(alertMessage('en', a!.subcity, a!.location, a!.from)).toBe('Test Name. I am in danger and need help now. Please come, or call the police on 991. Do not call me, it may not be safe to answer.');
     // The server's decoy and timer alerts are the same message as her own SMS: code word, nickname, message.
     const { alertSmsText } = await import('./offline.ts');
     const s = strings('en');
-    const own = alertSmsText({ located: s.smsAlertLoc, near: s.smsAlertMsg, usual: s.smsAlertUsual, from: s.smsFrom, code: s.smsCode }, 'Bole', null, false, 'Sara', 'mango');
+    const own = alertSmsText({ located: s.smsAlertLoc, near: s.smsAlertMsg, plain: s.smsAlertPlain, from: s.smsFrom, code: s.smsCode }, 'Bole', null, false, 'Sara', 'mango');
     expect(alertMessage('en', 'Bole', null, 'Sara', 'mango')).toBe(own);
     expect(alertMessage('en', 'Lideta', null, 'Sara', 'mango', true)).toMatch(/^Mango\. Sara\. I am in danger.*I am near Lideta\./);
     expect(parseAlert({ lang: 'en', trigger: 'decoy', subcity: 'Bole', code: 'mango 123', contacts: [{ name: 'Test User 01', phone: '0900000000' }] })!.code).toBeNull(); // letters only, like her nickname

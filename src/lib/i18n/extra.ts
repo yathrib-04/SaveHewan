@@ -214,7 +214,7 @@ export const EXTRA = {
   // The alert message: shared with the server alerts, edited (and reviewed) in supabase/functions/_shared/alertText.ts.
   smsAlertMsg: [ALERT_SMS.near.en, ALERT_SMS.near.am, ALERT_SMS.near.om],
   // The alert message: shared with the server alerts, edited (and reviewed) in supabase/functions/_shared/alertText.ts.
-  smsAlertUsual: [ALERT_SMS.usual.en, ALERT_SMS.usual.am, ALERT_SMS.usual.om],
+  smsAlertPlain: [ALERT_SMS.plain.en, ALERT_SMS.plain.am, ALERT_SMS.plain.om],
   // The alert message: shared with the server alerts, edited (and reviewed) in supabase/functions/_shared/alertText.ts.
   smsAlertLoc: [ALERT_SMS.located.en, ALERT_SMS.located.am, ALERT_SMS.located.om],
   // The alert message: shared with the server alerts, edited (and reviewed) in supabase/functions/_shared/alertText.ts.
@@ -223,6 +223,8 @@ export const EXTRA = {
   smsCode: [ALERT_SMS.code.en, ALERT_SMS.code.am, ALERT_SMS.code.om],
   // REVIEW: native speaker
   smsAreaNow: ['Where are you now?', 'አሁን የት ነሽ?', 'Amma eessa jirta?'],
+  // REVIEW: native speaker. First choice in "Where are you now?": no sub-city goes in the SMS.
+  smsAreaSkip: ["Not sure", "እርግጠኛ አይደለሁም", "Hin beeku"],
   // REVIEW: native speaker
   smsLoc: ['Add my exact location', 'ትክክለኛ ቦታዬን ጨምሪ', 'Bakka koo sirrii dabali'],
   // REVIEW: native speaker
@@ -340,7 +342,7 @@ export const EXTRA = {
   // REVIEW: native speaker
   usualArea: ['Your usual area', 'ብዙ ጊዜ የምትገኚበት አካባቢ', "Naannoo kee isa yeroo baay'ee"],
   // REVIEW: native speaker
-  usualAreaSub: ['Used in an alert only when your phone cannot find where you are.', 'ስልክሽ ያለሽበትን ቦታ ማግኘት ካልቻለ ብቻ በማንቂያ ውስጥ ይገባል።', 'Yoo bilbilli kee bakka ati jirtu argachuu baate qofa akeekkachiisa keessa galcha.'],
+  usualAreaSub: ["Pre-selected for safe places and the safety timer. It is not sent in your alerts.", "ለቅርብ ቦታዎችና ለደህንነት ሰዓት አስቀድሞ ይመረጣል። በማንቂያዎችሽ ውስጥ አይላክም።", "Bakkeewwan nagaa fi sa'aatii nageenyaatiif dursee filatama. Akeekkachiisa kee keessatti hin ergamu."],
   // REVIEW: native speaker
   locTitle: ['Location for alerts', 'ለማንቂያዎች ቦታ', 'Bakka akeekkachiisaaf'],
   // REVIEW: native speaker
