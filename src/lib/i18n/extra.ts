@@ -210,7 +210,7 @@ export const EXTRA = {
   // REVIEW: native speaker
   smsTitle: ['Send an SMS to your trusted people', 'ለምታምኛቸው ሰዎች ኤስኤምኤስ ላኪ', 'Namoota amanamoo keetiif SMS ergi'],
   // REVIEW: native speaker
-  smsSub: ['Your SMS app opens with the message ready. Press Send there. It uses the normal phone network, not data.', 'የኤስኤምኤስ መተግበሪያሽ መልእክቱ ተዘጋጅቶ ይከፈታል። እዚያ «ላክ»ን ተጫኚ። የሚጠቀመው መደበኛውን የስልክ መስመር ነው እንጂ ዳታ አይደለም።', "Appiin SMS kee ergaa qophaa'een bana. Achitti 'Ergi' tuqi. Kun sarara bilbilaa idilee fayyadama, daataa miti."],
+  smsSub: ["Press Send in your SMS app.", "በኤስኤምኤስ መተግበሪያሽ ውስጥ ላኪን ተጫኚ።", "App SMS kee keessatti Ergi tuqi."],
   // The alert message: shared with the server alerts, edited (and reviewed) in supabase/functions/_shared/alertText.ts.
   smsAlertMsg: [ALERT_SMS.near.en, ALERT_SMS.near.am, ALERT_SMS.near.om],
   // The alert message: shared with the server alerts, edited (and reviewed) in supabase/functions/_shared/alertText.ts.
@@ -240,7 +240,7 @@ export const EXTRA = {
   // REVIEW: native speaker
   smsToAll: ["Message all {n}", 'ኤስኤምኤሱን ለሁሉም ({n}) ክፈቺ', 'SMS hunda isaaniif ({n}) bani'],
   // REVIEW: native speaker
-  smsEach: ['If it does not reach everyone, send to one person at a time:', 'ለሁሉም ካልደረሰ፣ ለእያንዳንዱ ሰው ለየብቻ ላኪ፦', 'Yoo hunda isaanii hin geenye, nama tokko tokkoof ergi:'],
+  smsEach: ["Or one person at a time:", "ወይም አንድ በአንድ፦", "Ykn nama tokko tokkoon:"],
   // REVIEW: native speaker
   smsOpened: ['Opened', 'ተከፍቷል', 'Banameera'],
   // REVIEW: native speaker
@@ -316,12 +316,8 @@ export const EXTRA = {
   // ---- Her name for alerts the server sends (Dec 2026) ----
   // REVIEW: native speaker
   myName: ["Nickname (what your close people call you)", "የቅጽል ስምሽ (የቅርብ ሰዎችሽ የሚጠሩሽ)", "Maqaa waamichaa (akka namoonni sitti dhihoo si waaman)"],
-  // REVIEW: native speaker
-  myNameSub: ["Added to the start of your alerts, exactly as you write it, so they know it is you. Optional.", "አንቺ መሆንሽን እንዲያውቁ፣ እንደጻፍሽው በማንቂያዎችሽ መጀመሪያ ላይ ይጨመራል። አማራጭ ነው።", "Akka si ta'uu beekaniif, akkuma barreessitetti jalqaba akeekkachiisa keetii irratti dabalama. Filannoodha."],
   // REVIEW: native speaker. Label for the optional code word on the trusted people screen.
   codeWord: ["Code word (agree on it with your trusted people)", "የሚስጥር ቃል (ከምታምኛቸው ሰዎች ጋር ተስማሙበት)", "Jecha icciitii (namoota amanamoo wajjin irratti waliigalaa)"],
-  // REVIEW: native speaker
-  codeWordSub: ["A word you agree on with them in person. Your SMS alert includes just the word, so they know it is really you and not a scam. Not your secret code. Optional.", "ከእነሱ ጋር በአካል የምትስማሙበት ቃል። እውነትም አንቺ መሆንሽን እንጂ ማጭበርበር አለመሆኑን እንዲያውቁ የኤስኤምኤስ ማንቂያሽ ቃሉን ብቻ ይይዛል። የመክፈቻ ኮድሽ አይደለም። አማራጭ ነው።", "Jecha isaan wajjin fuulduraan irratti waliigaltan. Akka dhugumaan si ta'uu fi gowwoomsaa akka hin taane beekaniif, ergaan SMS kee jecha qofa of keessaa qaba. Koodii icciitii kee miti. Filannoodha."],
   // REVIEW: native speaker. Section title on the trusted people screen.
   peopleList: ["People who get your alerts", "ማንቂያሽን የሚቀበሉ ሰዎች", "Namoota akeekkachiisa kee argatan"],
   // REVIEW: native speaker
@@ -336,17 +332,9 @@ export const EXTRA = {
   saveBtn: ["Save", "አስቀምጪ", "Olkaa'i"],
   // REVIEW: native speaker
   savedOk: ["Saved", "ተቀምጧል", "Olkaa'ameera"],
-  // REVIEW: native speaker. Footer of the trusted people screen.
-  savedHere: ["Everything on this screen is saved encrypted, on this phone only.", "በዚህ ገጽ ያለው ሁሉ በዚህ ስልክ ላይ ብቻ በምስጢር ይቀመጣል።", "Wanti fuula kana irra jiru hundi bilbila kana qofa irratti icciitiidhaan olkaa'ama."],
   // ---- Location: usual area and live location (Dec 2026) ----
   // REVIEW: native speaker
-  usualArea: ['Your usual area', 'ብዙ ጊዜ የምትገኚበት አካባቢ', "Naannoo kee isa yeroo baay'ee"],
-  // REVIEW: native speaker
-  usualAreaSub: ["Pre-selected for safe places and the safety timer. It is not sent in your alerts.", "ለቅርብ ቦታዎችና ለደህንነት ሰዓት አስቀድሞ ይመረጣል። በማንቂያዎችሽ ውስጥ አይላክም።", "Bakkeewwan nagaa fi sa'aatii nageenyaatiif dursee filatama. Akeekkachiisa kee keessatti hin ergamu."],
-  // REVIEW: native speaker
   locTitle: ['Location for alerts', 'ለማንቂያዎች ቦታ', 'Bakka akeekkachiisaaf'],
-  // REVIEW: native speaker
-  locWhy: ['Allow location now, on a calm day. Then an alert can add where you are without asking you in an emergency.', 'አሁን በተረጋጋ ጊዜ ቦታ መጠቀምን ፍቀጂ። ከዚያ በአደጋ ጊዜ ሳይጠይቅሽ ማንቂያው ያለሽበትን ቦታ ሊጨምር ይችላል።', "Amma yeroo tasgabbii bakka fayyadamuu heyyami. Achiin booda yeroo balaa osoo si hin gaafatin akeekkachiisni bakka ati jirtu dabaluu danda'a."],
   // REVIEW: native speaker
   locCheck: ['Check my location', 'ቦታዬን አረጋግጪ', 'Bakka koo mirkaneessi'],
   // REVIEW: native speaker
@@ -356,11 +344,7 @@ export const EXTRA = {
   // REVIEW: native speaker
   locFail: ['Your location could not be found right now. Try again later.', 'ቦታሽ አሁን ሊገኝ አልቻለም። ቆይተሽ እንደገና ሞክሪ።', "Bakki kee amma argamuu hin dandeenye. Booda irra deebi'ii yaali."],
   // REVIEW: native speaker
-  autoLocSub: ['For the decoy code and the safety timer. Off: only a sub-city is sent.', 'ለማታለያ ኮዱና ለደህንነት ሰዓቱ። ጠፍቶ ከሆነ፦ የሚላከው ክፍለ ከተማ ብቻ ነው።', "Koodii gowwoomsaa fi sa'aatii nageenyaatiif. Yoo cufame: kan ergamu kutaa magaalaa qofa."],
-  // REVIEW: native speaker
   ciWhere: ['Where are you going?', 'ወዴት ነው የምትሄጂው?', 'Eessa deemaa jirta?'],
   // REVIEW: native speaker
   ciLoc: ['Also share my exact location', 'ትክክለኛ ቦታዬንም አጋሪ', 'Bakka koo sirrii illee qoodi'],
-  // REVIEW: native speaker
-  ciLocSub: ['Your latest location goes with the alert only if you do not check in. It is deleted when you tap "I am OK" or once the alert is sent.', 'ካልተመለስሽ ብቻ የቅርብ ጊዜ ቦታሽ ከማንቂያው ጋር ይላካል። «ደህና ነኝ»ን ስትጫኚ ወይም ማንቂያው እንደተላከ ይጠፋል።', "Yoo mirkaneessuu baatte qofa bakki kee isa dhumaa akeekkachiisa wajjin ergama. Yeroo \"Nagaa dha\" tuqxu ykn akeekkachiisni akkuma ergameen ni haqama."],
 } as const satisfies Record<string, readonly [string, string, string]>;

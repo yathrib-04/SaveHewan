@@ -153,7 +153,7 @@ export function CheckinScreen() {
         <label className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-[18px] glass min-h-14 cursor-pointer">
           <span className="flex items-start gap-2.5">
             <MapPin size={20} className="shrink-0 mt-0.5 text-accent" aria-hidden />
-            <span className="flex flex-col gap-0.5"><span className="text-[16px] font-semibold">{s.ciLoc}</span><span className="text-[13px] text-muted leading-snug">{s.ciLocSub}</span></span>
+            <span className="text-[16px] font-semibold">{s.ciLoc}</span>
           </span>
           <input type="checkbox" className="w-6 h-6 shrink-0 accent-[#C2410C]" checked={shareLoc} onChange={(e) => setShareLoc(e.target.checked)} />
         </label>
