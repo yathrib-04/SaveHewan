@@ -19,7 +19,7 @@ export function mapLink(p: { lat: number; lng: number }): string {
 export interface AlertTexts {
   /** Her phone found where she is: the map link says it, so no sub-city that could be out of date. */
   located: string;
-  /** "This is {name}." Used only when she gave her name. */
+  /** "{name}.": her nickname alone. Used only when she gave one. */
   from?: string;
   /** "{word}.": the code word alone, never labelled as one. Used only when she set one. */
   code?: string;
@@ -35,11 +35,17 @@ export interface AlertTexts {
  */
 const capitalise = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 
+/**
+ * How her SMS starts: the code word she agreed on with them first (alone, never labelled), which a
+ * scammer cannot know, then her nickname exactly as she wrote it, so it reads as a message from her.
+ */
+export function alertSmsPrefix(t: Pick<AlertTexts, 'from' | 'code'>, name?: string, codeWord?: string): string {
+  return (codeWord?.trim() && t.code ? t.code.replace('{word}', capitalise(codeWord.trim())) + ' ' : '')
+    + (name?.trim() && t.from ? t.from.replace('{name}', name.trim()) + ' ' : '');
+}
+
 export function alertSmsText(t: AlertTexts, area: string, loc?: { lat: number; lng: number } | null, areaPicked = false, name?: string, codeWord?: string): string {
-  // Her name first, so it reads as a message from her and not a stranger's or a scam text.
-  // Then the code word she agreed on with them, which a scammer cannot know.
-  const from = (name?.trim() && t.from ? t.from.replace('{name}', name.trim()) + ' ' : '')
-    + (codeWord?.trim() && t.code ? t.code.replace('{word}', capitalise(codeWord.trim())) + ' ' : '');
+  const from = alertSmsPrefix(t, name, codeWord);
   if (validPoint(loc)) return `${from}${t.located} ${mapLink(loc)}`;
   return from + (areaPicked ? t.near : t.usual).replace('{area}', area.trim() || 'Addis Ababa');
 }

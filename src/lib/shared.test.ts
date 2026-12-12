@@ -268,13 +268,13 @@ describe('offline silent alert (SMS)', () => {
     expect(alertSmsText(t, 'Bole', { lat: NaN, lng: 38.7 })).not.toContain('maps');
     // ...or the sub-city she picked on the alert screen just now.
     expect(alertSmsText(t, 'Lideta', null, true)).toContain('I am near Lideta.');
-    // Her name first when she gave one; nothing when she did not.
-    expect(alertSmsText(t, 'Bole', null, false, 'Sara')).toMatch(/^This is Sara\. I am in danger/);
+    // Her nickname, exactly as she wrote it, when she gave one; nothing when she did not.
+    expect(alertSmsText(t, 'Bole', null, false, 'Sara')).toMatch(/^Sara\. I am in danger/);
     expect(alertSmsText(t, 'Bole', null, false, '  ')).toMatch(/^I am in danger/);
-    // The code word they agreed on, alone after her name: never labelled as a code word.
-    expect(alertSmsText(t, 'Bole', null, false, 'Sara', 'mango')).toMatch(/^This is Sara\. Mango\. I am in danger/);
+    // The code word first, alone and never labelled, then her nickname, then the message.
+    expect(alertSmsText(t, 'Bole', null, false, 'Sara', 'mango')).toMatch(/^Mango\. Sara\. I am in danger/);
     expect(alertSmsText(t, 'Bole', null, false, undefined, 'mango')).toMatch(/^Mango\. I am in danger/);
-    expect(alertSmsText(t, 'Bole', null, false, 'Sara', 'mango')).not.toMatch(/code word/i);
+    expect(alertSmsText(t, 'Bole', null, false, 'Sara', 'mango')).not.toMatch(/code word|this is/i);
     expect(alertSmsText(t, '')).toContain('Addis Ababa');
   });
 

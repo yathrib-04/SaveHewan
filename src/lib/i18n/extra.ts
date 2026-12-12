@@ -215,9 +215,9 @@ export const EXTRA = {
   smsAlertUsual: ["I am in danger and need help now. My usual area is {area}. Please come, or call the police on 991. Do not call me, it may not be safe to answer.", "አደጋ ላይ ነኝ፤ አሁኑኑ እርዳታ እፈልጋለሁ። ብዙ ጊዜ የምገኘው {area} አካባቢ ነው። እባካችሁ ኑ፣ ወይም ለፖሊስ በ991 ደውሉ። አትደውሉልኝ፤ ስልኩን ማንሳት ለእኔ አደገኛ ሊሆን ይችላል።", "Balaa keessan jira, amma gargaarsa nan barbaada. Naannoon ani yeroo baay'ee itti argamu {area} dha. Maaloo kottaa, ykn poolisiidhaaf 991 irratti bilbilaa. Anaaf hin bilbilinaa, bilbila kaasuun naaf balaa ta'uu danda'a."],
   // REVIEW: native speaker. Sent when her phone found where she is; a map link follows the colon.
   smsAlertLoc: ["I am in danger and need help now. Please come, or call the police on 991. Do not call me, it may not be safe to answer. My location on Google Maps:", "አደጋ ላይ ነኝ፤ አሁኑኑ እርዳታ እፈልጋለሁ። እባካችሁ ኑ፣ ወይም ለፖሊስ በ991 ደውሉ። አትደውሉልኝ፤ ስልኩን ማንሳት ለእኔ አደገኛ ሊሆን ይችላል። ያለሁበት ቦታ (Google Maps)፦", "Balaa keessan jira, amma gargaarsa nan barbaada. Maaloo kottaa, ykn poolisiidhaaf 991 irratti bilbilaa. Anaaf hin bilbilinaa, bilbila kaasuun naaf balaa ta'uu danda'a. Bakki ani jiru (Google Maps):"],
-  // REVIEW: native speaker. First line of her SMS when she gave her name on the trusted people screen.
-  smsFrom: ["This is {name}.", "እኔ {name} ነኝ።", "Ani {name} dha."],
-  // REVIEW: native speaker. The code word alone, after her name in the SMS: never labelled as a code word.
+  // REVIEW: native speaker. Her nickname alone, after the code word, at the start of her SMS (no "This is").
+  smsFrom: ["{name}.", "{name}።", "{name}."],
+  // REVIEW: native speaker. The code word alone, first in her SMS: never labelled as a code word.
   smsCode: ["{word}.", "{word}።", "{word}."],
   // REVIEW: native speaker
   smsAreaNow: ['Where are you now?', 'አሁን የት ነሽ?', 'Amma eessa jirta?'],
@@ -313,11 +313,27 @@ export const EXTRA = {
   // REVIEW: native speaker
   myName: ["Nickname (what your close people call you)", "የቅጽል ስምሽ (የቅርብ ሰዎችሽ የሚጠሩሽ)", "Maqaa waamichaa (akka namoonni sitti dhihoo si waaman)"],
   // REVIEW: native speaker
-  myNameSub: ["Added to the start of your alerts (\"This is …\"), so they know it is you. Optional.", "አንቺ መሆንሽን እንዲያውቁ በማንቂያዎችሽ መጀመሪያ ላይ ይጨመራል (\"እኔ … ነኝ\")። አማራጭ ነው።", "Akka si ta'uu beekaniif, jalqaba akeekkachiisa keetii irratti dabalama (\"Ani … dha\"). Filannoodha."],
+  myNameSub: ["Added to the start of your alerts, exactly as you write it, so they know it is you. Optional.", "አንቺ መሆንሽን እንዲያውቁ፣ እንደጻፍሽው በማንቂያዎችሽ መጀመሪያ ላይ ይጨመራል። አማራጭ ነው።", "Akka si ta'uu beekaniif, akkuma barreessitetti jalqaba akeekkachiisa keetii irratti dabalama. Filannoodha."],
   // REVIEW: native speaker. Label for the optional code word on the trusted people screen.
   codeWord: ["Code word (agree on it with your trusted people)", "የሚስጥር ቃል (ከምታምኛቸው ሰዎች ጋር ተስማሙበት)", "Jecha icciitii (namoota amanamoo wajjin irratti waliigalaa)"],
   // REVIEW: native speaker
   codeWordSub: ["A word you agree on with them in person. Your SMS alert includes just the word, so they know it is really you and not a scam. Not your secret code. Optional.", "ከእነሱ ጋር በአካል የምትስማሙበት ቃል። እውነትም አንቺ መሆንሽን እንጂ ማጭበርበር አለመሆኑን እንዲያውቁ የኤስኤምኤስ ማንቂያሽ ቃሉን ብቻ ይይዛል። የመክፈቻ ኮድሽ አይደለም። አማራጭ ነው።", "Jecha isaan wajjin fuulduraan irratti waliigaltan. Akka dhugumaan si ta'uu fi gowwoomsaa akka hin taane beekaniif, ergaan SMS kee jecha qofa of keessaa qaba. Koodii icciitii kee miti. Filannoodha."],
+  // REVIEW: native speaker. Section title on the trusted people screen.
+  peopleList: ["People who get your alerts", "ማንቂያሽን የሚቀበሉ ሰዎች", "Namoota akeekkachiisa kee argatan"],
+  // REVIEW: native speaker
+  noPeopleYet: ["No one added yet.", "እስካሁን ማንም አልተጨመረም።", "Hanga ammaatti namni hin dabalamne."],
+  // REVIEW: native speaker. Label for the phone field when adding a trusted person.
+  phoneNumber: ["Phone number", "ስልክ ቁጥር", "Lakkoofsa bilbilaa"],
+  // REVIEW: native speaker. Section title: nickname and code word.
+  itsYou: ["How they know it is you", "አንቺ መሆንሽን እንዴት ያውቃሉ", "Akkamitti akka si taate beeku"],
+  // REVIEW: native speaker. Before a preview of how her SMS alert starts.
+  smsStarts: ["Your SMS alert starts:", "የኤስኤምኤስ ማንቂያሽ እንዲህ ይጀምራል፦", "Ergaan SMS kee akkas jalqaba:"],
+  // REVIEW: native speaker
+  saveBtn: ["Save", "አስቀምጪ", "Olkaa'i"],
+  // REVIEW: native speaker
+  savedOk: ["Saved", "ተቀምጧል", "Olkaa'ameera"],
+  // REVIEW: native speaker. Footer of the trusted people screen.
+  savedHere: ["Everything on this screen is saved encrypted, on this phone only.", "በዚህ ገጽ ያለው ሁሉ በዚህ ስልክ ላይ ብቻ በምስጢር ይቀመጣል።", "Wanti fuula kana irra jiru hundi bilbila kana qofa irratti icciitiidhaan olkaa'ama."],
   // ---- Location: usual area and live location (Dec 2026) ----
   // REVIEW: native speaker
   usualArea: ['Your usual area', 'ብዙ ጊዜ የምትገኚበት አካባቢ', "Naannoo kee isa yeroo baay'ee"],
