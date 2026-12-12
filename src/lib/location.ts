@@ -9,16 +9,29 @@ export function validPoint(p: unknown): p is GeoPoint {
   return !!o && Number.isFinite(o.lat) && Number.isFinite(o.lng) && Math.abs(o.lat) <= 90 && Math.abs(o.lng) <= 180;
 }
 
-/** Her real position (GPS where available). If she has not allowed location yet, the browser asks her first. */
-export function getLocation(timeout = 15000): Promise<GeoPoint | null> {
+/** One attempt. Resolves the error code on failure (1 = permission denied). */
+function attempt(opts: PositionOptions): Promise<GeoPoint | number> {
   return new Promise((res) => {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) return res(null);
     navigator.geolocation.getCurrentPosition(
       (p) => res({ lat: p.coords.latitude, lng: p.coords.longitude }),
-      () => res(null),
-      { enableHighAccuracy: true, timeout, maximumAge: 30000 },
+      (e) => res(e.code),
+      opts,
     );
   });
+}
+
+/**
+ * Her real position. If she has not allowed location yet, the browser asks her first.
+ * First GPS (phones); if that fails, once more with the browser's rougher Wi-Fi/network position,
+ * which is what laptops have. Never an IP lookup: too rough for a sub-city, and it would tell a third party.
+ */
+export async function getLocation(timeout = 15000): Promise<GeoPoint | null> {
+  if (typeof navigator === 'undefined' || !navigator.geolocation) return null;
+  const precise = await attempt({ enableHighAccuracy: true, timeout: Math.min(timeout, 8000), maximumAge: 30000 });
+  if (typeof precise !== 'number') return precise;
+  if (precise === 1) return null; // she said no: do not ask again
+  const rough = await attempt({ enableHighAccuracy: false, timeout, maximumAge: 10 * 60 * 1000 });
+  return typeof rough === 'number' ? null : rough;
 }
 
 /** Whether this site may read her location. 'unknown' when the browser cannot tell without asking. */
