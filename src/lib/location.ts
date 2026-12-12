@@ -34,6 +34,25 @@ export async function getLocation(timeout = 15000): Promise<GeoPoint | null> {
   return typeof rough === 'number' ? null : rough;
 }
 
+/**
+ * A position within about 2 seconds, for alerts that must not wait on a slow GPS (indoors it can take
+ * 10+ seconds): a recent GPS fix if the phone has one, else a fresh one if it comes within `ms`,
+ * else the rougher network position if it comes at once. Null rather than a long wait.
+ */
+export async function getQuickLocation(ms = 1500): Promise<GeoPoint | null> {
+  if (typeof navigator === 'undefined' || !navigator.geolocation) return null;
+  const gps = await attempt({ enableHighAccuracy: true, timeout: ms, maximumAge: 2 * 60 * 1000 });
+  if (typeof gps !== 'number') return gps;
+  if (gps === 1) return null; // she said no: do not ask again
+  const rough = await attempt({ enableHighAccuracy: false, timeout: 700, maximumAge: 10 * 60 * 1000 });
+  return typeof rough === 'number' ? null : rough;
+}
+
+/** getQuickLocation, but only if she already allowed location: never a prompt (decoy, timer firing). */
+export async function getQuickLocationSilently(ms = 1500): Promise<GeoPoint | null> {
+  return (await locationPermission()) === 'granted' ? getQuickLocation(ms) : null;
+}
+
 /** Whether this site may read her location. 'unknown' when the browser cannot tell without asking. */
 export async function locationPermission(): Promise<LocPermission> {
   try {

@@ -3,7 +3,7 @@ import { Check, MapPin } from 'lucide-react';
 import { Btn } from '../../components/ui.tsx';
 import { useSession } from '../../app/session.tsx';
 import { useLang } from '../../lib/i18n/index.ts';
-import { getLocation, locationPermission } from '../../lib/location.ts';
+import { getLocation, getQuickLocation, locationPermission } from '../../lib/location.ts';
 import { alertSmsPrefix } from '../../lib/offline.ts';
 import { SUBCITIES } from '../../lib/sampleData.ts';
 import { maskPhone } from './Sos.tsx';
@@ -57,7 +57,7 @@ export function PeopleScreen() {
   // She allows location here, on a calm day, so an alert never has to ask her in an emergency.
   const checkLoc = async () => {
     setLoc('busy');
-    const p = await getLocation();
+    const p = (await getQuickLocation()) ?? (await getLocation());
     if (p) return setLoc('ok');
     setLoc((await locationPermission()) === 'denied' ? 'blocked' : 'fail');
   };

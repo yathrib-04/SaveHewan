@@ -3,7 +3,7 @@ import { ChevronLeft, Plus, StickyNote } from 'lucide-react';
 import { makeSurvivorApi } from '../../lib/backend/index.ts';
 import { Vault, type Unlocked } from '../../lib/db.ts';
 import { DEMO } from '../../lib/demo.ts';
-import { getLocationSilently } from '../../lib/location.ts';
+import { getQuickLocationSilently } from '../../lib/location.ts';
 import { vaultAuthStorage, type DuressCopy } from '../../lib/vaultAuth.ts';
 
 const IDLE_MS = 2 * 60 * 1000;
@@ -36,10 +36,12 @@ export function DecoyNotes({ unlocked, onExit }: { unlocked: Unlocked; onExit: (
         if (!dead) setAlert('none');
         return;
       }
+      // Her position (about 1.5 s at most, never a prompt) is looked up while the connection opens.
+      const where = copy.precise ? getQuickLocationSilently(1000) : Promise.resolve(null);
       const auth = (await vault.getOne<Record<string, string>>('auth')) ?? {};
       const api = makeSurvivorApi(vaultAuthStorage(vault, auth));
       close = () => api.close();
-      const location = copy.precise ? await getLocationSilently() : null;
+      const [location] = await Promise.all([where, api.ready().catch(() => undefined)]);
       const r = await api.sendAlert({ contacts: copy.contacts, subcity: copy.area, lang: copy.lang, trigger: 'decoy', location, from: copy.myName || null, code: copy.codeWord || null }).catch(() => null);
       console.info(r?.ok ? `[demo] decoy: silent alert sent${r.simulated ? ' (simulated: no SMS provider)' : ''}` : '[demo] decoy: silent alert failed');
       if (!dead) setAlert(r?.ok ? 'sent' : 'failed');

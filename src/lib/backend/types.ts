@@ -51,6 +51,8 @@ export interface SurvivorApi extends PublicApi {
   checkinLocation(id: string, location: GeoPoint): Promise<void>;
   /** Opt-in anonymous count of her story: sub-city + types only. Returns false if nothing was sent. */
   countStory(c: { subcity: string; types: string[] }): Promise<boolean>;
+  /** Opens the connection (anonymous sign-in) ahead of time, so an urgent call does not wait for it. */
+  ready(): Promise<void>;
   close(): void;
 }
 

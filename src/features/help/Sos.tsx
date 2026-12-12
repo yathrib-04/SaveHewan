@@ -5,7 +5,7 @@ import { useNav } from '../../app/nav.ts';
 import { useSession } from '../../app/session.tsx';
 import type { GeoPoint } from '../../lib/backend/index.ts';
 import { fill, useLang } from '../../lib/i18n/index.ts';
-import { getLocation } from '../../lib/location.ts';
+import { getLocation, getQuickLocation } from '../../lib/location.ts';
 import { alertSmsText, smsHref } from '../../lib/offline.ts';
 import { SUBCITIES } from '../../lib/sampleData.ts';
 
@@ -30,12 +30,23 @@ export function Sos() {
   /** The sub-city she picked on this screen; null = her usual area from setup. */
   const [here, setHere] = useState<string | null>(null);
 
+  /** Bumped by "Try again". */
+  const [tries, setTries] = useState(0);
+
   useEffect(() => {
-    if (!useLoc || fix !== undefined || !contacts.length) return;
+    if (!useLoc || !contacts.length) return;
     let dead = false;
-    void getLocation().then((p) => { if (!dead) setFix(p); });
+    void (async () => {
+      // A quick position first (about 2 s at most) so the message is ready at once,
+      // then a better GPS fix replaces it if one comes.
+      const quick = await getQuickLocation();
+      if (dead) return;
+      if (quick) setFix(quick);
+      const precise = await getLocation();
+      if (!dead) setFix((prev) => precise ?? quick ?? prev ?? null);
+    })();
     return () => { dead = true; };
-  }, [useLoc, fix, contacts.length]);
+  }, [useLoc, tries, contacts.length]);
 
   if (!contacts.length) {
     return (
@@ -77,7 +88,7 @@ export function Sos() {
                 {locText}
                 {/* A button inside the label: preventDefault so tapping it never flips the switch. */}
                 {useLoc && fix === null && (
-                  <> <button type="button" onClick={(e) => { e.preventDefault(); setFix(undefined); }} className="inline p-0 bg-transparent border-0 text-[13px] font-semibold text-ink underline">{s.smsLocRetry}</button></>
+                  <> <button type="button" onClick={(e) => { e.preventDefault(); setFix(undefined); setTries((n) => n + 1); }} className="inline p-0 bg-transparent border-0 text-[13px] font-semibold text-ink underline">{s.smsLocRetry}</button></>
                 )}
               </span>
             </span>

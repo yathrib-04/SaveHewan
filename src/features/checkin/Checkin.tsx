@@ -6,7 +6,7 @@ import { useSession } from '../../app/session.tsx';
 import { useLang } from '../../lib/i18n/index.ts';
 import { peopleLabel } from '../help/Help.tsx';
 import { useOnline } from '../../lib/offline.ts';
-import { getLocation, getLocationSilently } from '../../lib/location.ts';
+import { getQuickLocation, getQuickLocationSilently } from '../../lib/location.ts';
 import { SUBCITIES } from '../../lib/sampleData.ts';
 
 const DEMO = import.meta.env.VITE_DEMO_SPEED === '1';
@@ -57,7 +57,7 @@ export function CheckinScreen() {
     fired.current = true;
     (async () => {
       if (!checkin.id) {
-        const location = checkin.shareLoc ? await getLocationSilently() : null;
+        const location = checkin.shareLoc ? await getQuickLocationSilently() : null;
         await api.sendAlert({ contacts: people.contacts, subcity: checkin.area ?? people.area, lang, trigger: 'timer', location, from: people.myName || null, code: people.codeWord || null }).catch(() => undefined);
       }
       await saveCheckin(null);
@@ -70,8 +70,9 @@ export function CheckinScreen() {
     if (!validMins) return;
     setErr(false); fired.current = false; setEnd(null); setStarting(true);
     try {
-      // If she shares her location, ask for it now (she is still calm), waiting a few seconds at most.
-      const location = shareLoc ? await getLocation(6000) : null;
+      // If she shares her location, take it now, waiting about 2 seconds at most: while the app is open
+      // her latest position keeps being sent anyway.
+      const location = shareLoc ? await getQuickLocation() : null;
       const startedAt = Date.now();
       if (clientSide) return await saveCheckin({ id: null, dueAt: startedAt + mins * (DEMO ? 1000 : 60_000), demo: DEMO, startedAt, area: dest, shareLoc });
       const r = await api.startCheckin({ minutes: mins, subcity: dest, lang, contacts: people.contacts, location, from: people.myName || null, code: people.codeWord || null });

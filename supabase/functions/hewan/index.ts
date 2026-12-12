@@ -74,7 +74,9 @@ Deno.serve(async (req) => {
       config: {
         systemInstruction: SYSTEM_INSTRUCTION,
         maxOutputTokens: 1024, // includes any thinking; the visible reply is cut to ~130 words below
-        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        // Minimal thinking: replies in about 2 s instead of 3-6 s. Safety does not depend on it: the crisis
+        // check runs on her phone first, and cleanReply filters every reply on both sides.
+        thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
         abortSignal: ctrl.signal,
       },
     });

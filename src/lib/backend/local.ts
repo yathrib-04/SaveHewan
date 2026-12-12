@@ -97,6 +97,7 @@ export function localSurvivor(): SurvivorApi {
       console.info(`[local demo] story count NOT sent: ${c.types.length} type(s), sub-city only`);
       return false;
     },
+    async ready() {},
     close() {},
   };
 }
