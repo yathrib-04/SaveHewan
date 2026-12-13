@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { chipsFor, cleanReply, detectCrisis, filterOutput, parseTurns, scrub } from '../../supabase/functions/_shared/hewanCore.ts';
 import { canOpenLevel, hasCertificate } from '../features/learn/progress.ts';
 import { handleUssd } from '../../supabase/functions/_shared/ussd.ts';
-import { parseAlert, parseLocation, parseSender } from '../../supabase/functions/_shared/alertInput.ts';
+import { alertBody, parseAlert, parseLocation, parseSender } from '../../supabase/functions/_shared/alertInput.ts';
 import { alertMessage } from '../../supabase/functions/_shared/alertText.ts';
 import { getProvider, maskPhone, smsGateProvider, textbeeProvider, toInternational } from '../../supabase/functions/_shared/sms.ts';
 
@@ -380,5 +380,24 @@ describe('server SMS (decoy code and safety timer)', () => {
     expect(alertMessage('en', 'Lideta', null, 'Sara', 'mango', true)).toMatch(/^Mango\. Sara\. I am in danger.*I am near Lideta\./);
     expect(parseAlert({ lang: 'en', trigger: 'decoy', subcity: 'Bole', code: 'mango 123', contacts: [{ name: 'Test User 01', phone: '0900000000' }] })!.code).toBeNull(); // letters only, like her nickname
     for (const lang of ['am', 'om'] as const) expect(alertMessage(lang, 'Bole', null, 'Test')).toContain('Test');
+  });
+
+  it('the silent alert sent by the server is the message she sees on screen', async () => {
+    const { alertSmsText } = await import('./offline.ts');
+    const s = strings('en');
+    const t = { located: s.smsAlertLoc, near: s.smsAlertMsg, plain: s.smsAlertPlain, from: s.smsFrom, code: s.smsCode };
+    const contacts = [{ name: 'Test User 01', phone: '0900000000' }];
+    const req = (o: Record<string, unknown>) => alertBody(parseAlert({ lang: 'en', trigger: 'sos', contacts, from: 'Sara', code: 'mango', ...o })!);
+    // "Not sure": no sub-city at all.
+    expect(req({ subcity: '' })).toBe(alertSmsText(t, '', null, true, 'Sara', 'mango'));
+    expect(req({ subcity: '' })).not.toContain('near');
+    // A sub-city she picked just now.
+    expect(req({ subcity: 'Kirkos' })).toBe(alertSmsText(t, 'Kirkos', null, true, 'Sara', 'mango'));
+    expect(req({ subcity: 'Kirkos' })).toContain('I am near Kirkos.');
+    // Her exact location: the map link, no sub-city.
+    const loc = { lat: 9.01234, lng: 38.76543 };
+    expect(req({ subcity: 'Kirkos', location: loc })).toBe(alertSmsText(t, 'Kirkos', loc, true, 'Sara', 'mango'));
+    // The decoy never names her usual area.
+    expect(alertBody(parseAlert({ lang: 'en', trigger: 'decoy', contacts, subcity: 'Bole' })!)).not.toContain('Bole');
   });
 });
