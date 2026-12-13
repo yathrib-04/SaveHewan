@@ -206,7 +206,7 @@ export const EXTRA = {
   offline: ['Offline', 'ከመስመር ውጭ', 'Toora ala'],
   // ---- Silent alert by SMS (Help now): her own SMS app, no server ----
   // REVIEW: native speaker (overrides the prototype text "No sound, nothing on screen": her SMS app now opens)
-  silentAlertSub: ['An SMS with your location goes to your trusted people. No call, no sound.', 'ቦታሽን የያዘ ኤስኤምኤስ ለምታምኛቸው ሰዎች ይላካል። ጥሪ የለም፣ ድምፅ የለም።', "SMS bakka kee qabu namoota amanamoo keetiif ergama. Bilbila hin qabu, sagalee hin qabu."],
+  silentAlertSub: ['A ready SMS to your trusted people with your area and location. No call, no sound.', 'ለምታምኛቸው ሰዎች አካባቢሽንና ቦታሽን የያዘ የተዘጋጀ ኤስኤምኤስ። ጥሪ የለም፣ ድምፅ የለም።', "SMS qophaa'e kan naannoo fi bakka kee qabu, namoota amanamoo keetiif. Bilbila hin qabu, sagalee hin qabu."],
   // REVIEW: native speaker
   smsTitle: ['Send an SMS to your trusted people', 'ለምታምኛቸው ሰዎች ኤስኤምኤስ ላኪ', 'Namoota amanamoo keetiif SMS ergi'],
   // REVIEW: native speaker
@@ -245,19 +245,6 @@ export const EXTRA = {
   smsOpened: ['Opened', 'ተከፍቷል', 'Banameera'],
   // REVIEW: native speaker
   smsWarn: ['This SMS will stay in your sent messages. Delete it afterwards.', 'ይህ ኤስኤምኤስ በተላኩ መልእክቶችሽ ውስጥ ይቀራል። ከዚያ በኋላ አጥፊው።', "SMS kun ergaawwan erganne keessatti hafa. Booda haqi."],
-  // ---- Silent alert sent by our SMS service (online, one tap) ----
-  // REVIEW: native speaker
-  sosSend: ['Send alert now', 'ማንቂያውን አሁን ላኪ', 'Akeekkachiisa amma ergi'],
-  // REVIEW: native speaker. Under the button: the SMS comes from our service, so nothing stays in her messages.
-  sosSub: ['Nothing stays in your messages.', 'በመልእክቶችሽ ውስጥ ምንም አይቀርም።', 'Ergaawwan kee keessa homtuu hin hafu.'],
-  // REVIEW: native speaker
-  sosUseApp: ['Use my SMS app', 'የኤስኤምኤስ መተግበሪያዬን ልጠቀም', 'App SMS koo fayyadami'],
-  // REVIEW: native speaker. Shown before the "stays in your sent messages" warning.
-  sosOffline: ['No internet, so send it from your SMS app.', 'ኢንተርኔት ስለሌለ ከኤስኤምኤስ መተግበሪያሽ ላኪው።', 'Interneetiin waan hin jirreef, app SMS keetiin ergi.'],
-  // REVIEW: native speaker
-  sosFail: ['It could not be sent. Send it from your SMS app.', 'መላክ አልተቻለም። ከኤስኤምኤስ መተግበሪያሽ ላኪው።', "Erguun hin danda'amne. App SMS keetiin ergi."],
-  // REVIEW: native speaker. Server SMS come from our number, not hers: her nickname tells them who it is.
-  sosAddName: ['Add your nickname so they know it is you', 'አንቺ መሆንሽን እንዲያውቁ ቅጽል ስምሽን ጨምሪ', "Akka ati taate akka beekaniif maqaa waamichaa kee dabali"],
   // REVIEW: native speaker
   smsOpen: ["Open SMS app", 'ኤስኤምኤሱን ክፈቺ', 'SMS bani'],
   // REVIEW: native speaker
