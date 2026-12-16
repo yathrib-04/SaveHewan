@@ -1,5 +1,5 @@
 // Validation for alert payloads (Edge Functions). Pure, so it is unit-testable.
-import { SUBCITIES } from './alertText.ts';
+import { SUBCITIES, alertMessage } from './alertText.ts';
 import { validPhone } from './sms.ts';
 
 export interface AlertContact { name: string; phone: string }
@@ -37,4 +37,12 @@ export function parseAlert(b: unknown): ValidAlert | null {
     .map((c) => ({ name: String(c.name ?? '').slice(0, 40), phone: c.phone.trim() }));
   if (!contacts.length) return null;
   return { contacts, subcity, lang, trigger, location: parseLocation(o.location), from: parseSender(o.from), code: parseSender(o.code) };
+}
+
+/**
+ * The SMS for a send-alert request. The silent alert's and the timer's sub-city is one she chose just now
+ * ("Where are you now?", "Where are you going?"); the decoy's is only her usual area, so it is left out.
+ */
+export function alertBody(a: ValidAlert): string {
+  return alertMessage(a.lang, a.subcity, a.location, a.from, a.code, a.trigger !== 'decoy');
 }
